@@ -12327,7 +12327,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v347';
+const APP_VERSION='v348';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -20304,6 +20304,131 @@ function orgCofenDesfazer(){
   if(typeof renderMap==='function')renderMap();
   toast('Mundo voltou ao original.','var(--green)');
 }
+// ===== Informática: ligar cada assunto do edital de Campina Grande (IDECAN 01/2026) aos infográficos (v348) =====
+// O reino já tem 1 chefão por bloco do edital e 1 assunto por subitem. Aqui NÃO se renomeia nem se apaga nada: o botão só
+// escreve, na anotação de cada assunto, qual infográfico estudar (e avisa onde o edital pede e ainda não há infográfico).
+// Hardware (bloco 1) fica de fora de propósito. O que sobra da pasta e não está no edital vai para o chefão "Extras".
+// Cada chefão: [id conhecido, trechos do nome, itens]; cada item: [número, trechos do nome do assunto, infográficos, aviso de falta]
+const INF_P='03 - Informática/', INF_O='08 - COFEN/Office e IA/';
+const INF_ORG=[
+ ['_w9ug7mu',['sistema'],[
+  ['2.1',['pasta','diretorio','atalho'],[INF_P+'INF 02 - Windows 10 e 11 (parte 1)',INF_P+'INF 03 - Windows (parte 2)',INF_P+'INF CG 01 - Linux'],''],
+  ['2.2',['area de trabalho','transferencia'],[INF_P+'INF 02 - Windows 10 e 11 (parte 1)',INF_P+'INF 03 - Windows (parte 2)'],'área de transferência só é citada, sem folha própria'],
+  ['2.3',['manipula'],[INF_P+'INF 03 - Windows (parte 2)'],''],
+  ['2.4',['menu','programa','aplicativo'],[INF_P+'INF CG 02 - Windows: instalar, desinstalar, menus e atalhos'],'']]],
+ ['_hy5o3vh',['editor'],[
+  ['3.1',['estrutura'],[INF_O+'06 - Word: criação, formatação, tabelas, cabeçalho e rodapé'],''],
+  ['3.2',['edicao','formata'],[INF_O+'06 - Word: criação, formatação, tabelas, cabeçalho e rodapé',INF_O+'07 - Word: revisão e exportação para PDF'],''],
+  ['3.3',['cabecalho','paragrafo','fonte','coluna','marcador'],[INF_O+'06 - Word: criação, formatação, tabelas, cabeçalho e rodapé'],''],
+  ['3.4',['tabela','impress'],[INF_O+'06 - Word: criação, formatação, tabelas, cabeçalho e rodapé',INF_O+'07 - Word: revisão e exportação para PDF'],''],
+  ['3.5',['quebra','numeracao'],[INF_O+'06 - Word: criação, formatação, tabelas, cabeçalho e rodapé'],'numeração de páginas não aparece nas folhas'],
+  ['3.6',['legenda','indice','objeto','campo','caixa'],[],'sem infográfico: legendas, índices, campos predefinidos e caixas de texto (só o sumário aparece no Word 06)']]],
+ ['_22y7dcf',['planilha'],[
+  ['4.1',['estrutura'],[INF_O+'04 - Excel: fórmulas, referências e funções básicas'],''],
+  ['4.2',['celula','linha','coluna','pasta'],[INF_O+'04 - Excel: fórmulas, referências e funções básicas',INF_O+'05 - Excel: formatação, classificação, filtro, tabelas e gráficos'],''],
+  ['4.3',['elabora','grafico'],[INF_O+'05 - Excel: formatação, classificação, filtro, tabelas e gráficos'],''],
+  ['4.4',['formula','funcoes','macro'],[INF_O+'04 - Excel: fórmulas, referências e funções básicas'],'macros não têm infográfico'],
+  ['4.5',['impress','objeto','quebra'],[INF_O+'05 - Excel: formatação, classificação, filtro, tabelas e gráficos'],'numeração de páginas e campos predefinidos não aparecem nas folhas'],
+  ['4.6',['externo','classifica'],[INF_O+'05 - Excel: formatação, classificação, filtro, tabelas e gráficos'],'dados externos (importar) não têm infográfico; classificação sim']]],
+ ['_k97q44x',['correio'],[
+  ['5.1',['uso'],[INF_P+'INF 08 - E-mail: Outlook e webmail'],''],
+  ['5.2',['preparo','envio'],[INF_P+'INF 08 - E-mail: Outlook e webmail'],''],
+  ['5.3',['anex'],[INF_P+'INF 08 - E-mail: Outlook e webmail'],'']]],
+ ['_k5ubi54',['comunica'],[
+  ['6.1',['teams'],[INF_P+'INF 09 - Teams e Meet'],''],
+  ['6.2',['meet'],[INF_P+'INF 09 - Teams e Meet'],''],
+  ['6.3',['zoom'],[],'sem infográfico'],
+  ['6.4',['skype'],[],'sem infográfico'],
+  ['6.5',['hangout'],[],'sem infográfico']]],
+ ['_zv00nw3',['internet'],[
+  ['7.1',['intranet','extranet'],[INF_P+'INF 05 - Redes: internet, intranet, tipos de rede e protocolos'],''],
+  ['7.2',['protocolo','servico'],[INF_P+'INF 05 - Redes: internet, intranet, tipos de rede e protocolos'],''],
+  ['7.3',['busca','pesquisa','sitio'],[INF_P+'INF 07 - Pesquisa na internet, downloads e uploads'],''],
+  ['7.4',['url','link'],[INF_P+'INF 05 - Redes: internet, intranet, tipos de rede e protocolos',INF_P+'INF 06 - Navegadores'],''],
+  ['7.5',['navegador','firefox','chrome'],[INF_P+'INF 06 - Navegadores: Chrome, Firefox e Edge'],''],
+  ['7.6',['navegacao','impressao'],[INF_P+'INF 06 - Navegadores: Chrome, Firefox e Edge',INF_P+'INF 07 - Pesquisa na internet, downloads e uploads'],''],
+  ['7.7',['nuvem','rede social','redes sociais'],[INF_P+'INF 10 - Computação em nuvem, OneDrive e Google Drive'],'redes sociais não têm infográfico']]],
+ ['_uf4baim',['seguranc','tecnologia da informacao'],[
+  ['8.1',['tecnologia da informacao','seguranca de dados'],[INF_P+'INF 12 - Golpes, senhas e autenticação em dois fatores',INF_P+'INF 13 - Backup e recuperação de arquivos'],''],
+  ['8.2',['principio','confidencial','assinatura'],[INF_P+'INF 12 - Golpes, senhas e autenticação em dois fatores'],''],
+  ['8.3',['procedimento','backup'],[INF_P+'INF 13 - Backup e recuperação de arquivos'],''],
+  ['8.4',['ferramenta','antivirus','firewall'],[INF_P+'INF 11 - Malware, antivírus e firewall'],''],
+  ['8.5',['malware','ataque'],[INF_P+'INF 11 - Malware, antivírus e firewall',INF_P+'INF 12 - Golpes, senhas e autenticação em dois fatores'],'']]]
+];
+// folhas da pasta que não estão no edital de Campina Grande: vão para um chefão "Extras" no fim do reino
+const INF_EXTRAS_ID='_infextra';
+const INF_EXTRAS=[
+ [INF_P+'INF 04 - Sistemas móveis: Android e iOS','Sistemas móveis: Android e iOS'],
+ [INF_P+'INF 14 - Google Workspace e Microsoft 365 na prática','Google Workspace e Microsoft 365 na prática'],
+ [INF_P+'INF 15 - Itens reais da Quadrix resolvidos (Corens 2019 a 2026)','Itens reais da Quadrix resolvidos (treino)'],
+ [INF_O+'08 - PowerPoint: criação, formatação, inserção e exportação','PowerPoint: criação, formatação, inserção e exportação']];
+function infNota(i,antiga){
+  const lista=i[2],falta=i[3];
+  let txt='📄 '+(lista.length>1?'Infográficos':'Infográfico')+': '+(lista.length?lista.join(' + '):'ainda não existe')+(falta?'\n⚠ Lacuna: '+falta:'');
+  const limpa=(antiga||'').replace(/(^|\n\n)📄 Infográficos?:[^]*?(?=\n\n|$)/,'').trim();
+  return limpa?limpa+'\n\n'+txt:txt;
+}
+function infOrgPlano(k){
+  const chefes=db.topics[k.id]||[];
+  const blocos=INF_ORG.map(b=>{
+    const c=chefes.find(x=>x.id===b[0])||chefes.find(x=>b[1].some(t=>orgNorm(x.name).includes(t))&&!/hardware/.test(orgNorm(x.name)));
+    const r={b,c,pares:[],sem:[]};
+    if(!c)return r;
+    const subs=c.subtopics||[],itens=b[2],usados=new Set();
+    const pega=(s,i)=>{usados.add(i);r.pares.push({s,i:itens[i]});};
+    const resto=[];
+    subs.forEach(s=>{
+      const n=orgNorm(s.name),m=n.match(/^\s*(\d)\.(\d)/);
+      let ix=m?itens.findIndex(it=>it[0]===m[1]+'.'+m[2]&&!usados.has(itens.indexOf(it))):-1;
+      if(ix<0)ix=itens.findIndex((it,j)=>!usados.has(j)&&it[1].some(t=>n.includes(t)));
+      if(ix>=0)pega(s,ix);else resto.push(s);
+    });
+    // mesmo número de assuntos que de itens: o que não casou pelo nome casa pela posição (ordem do edital)
+    resto.forEach(s=>{
+      const j=subs.indexOf(s);
+      if(subs.length===itens.length&&!usados.has(j))pega(s,j);else r.sem.push(s);
+    });
+    return r;
+  });
+  return{blocos,chefes};
+}
+function infOrgAbrir(){
+  const k=currentKingdom;if(!k)return;
+  const p=infOrgPlano(k),u=db.orgMundoUndo&&db.orgMundoUndo[k.id];
+  const linhas=p.blocos.map(r=>`<li><b>${r.c?escapeHtml(r.c.name):'(chefão '+escapeHtml(r.b[1][0])+' não encontrado)'}</b>: ${r.pares.length} assunto${r.pares.length===1?'':'s'} ligado${r.pares.length===1?'':'s'}${r.sem.length?`, <span style="color:var(--red-t)">${r.sem.length} sem par (ficam como estão): ${r.sem.map(s=>escapeHtml(s.name)).join('; ')}</span>`:''}</li>`).join('');
+  const faltas=[];INF_ORG.forEach(b=>b[2].forEach(i=>{if(i[3])faltas.push(i[0]+' '+i[3]);}));
+  openModal('📂 Ligar assuntos aos infográficos',`
+    <div style="font-size:13px;line-height:1.5">
+      <p>Cada assunto do edital de Campina Grande ganha, na anotação, o infográfico a estudar. <b>Nomes, tempo, revisões e ✅ não mudam.</b> Hardware (bloco 1) não é mexido.</p>
+      <ul style="margin:8px 0 8px 18px">${linhas}</ul>
+      <p><b>Extras:</b> um chefão no fim com as folhas que não estão no edital (${INF_EXTRAS.map(e=>escapeHtml(e[1])).join('; ')}).</p>
+      <p><b>Ainda sem infográfico (${faltas.length}):</b> ${faltas.map(escapeHtml).join(' · ')}. Isso aparece como ⚠ na anotação do assunto.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn btn-primary" onclick="infOrgAplicar()">Aplicar</button>
+        ${u?`<button class="btn btn-ghost" onclick="orgCofenDesfazer()">Voltar ao original (${escapeHtml(u.em)})</button>`:''}
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      </div>
+      <p class="cron-sub" style="margin-top:8px">Pode aplicar de novo quando criar um infográfico novo: a anotação é refeita, sem duplicar.</p>
+    </div>`);
+}
+function infOrgAplicar(){
+  const k=currentKingdom;if(!k)return;
+  const p=infOrgPlano(k);
+  if(!db.orgMundoUndo)db.orgMundoUndo={};
+  // guarda só o PRIMEIRO retrato: é o "original" para onde o desfazer volta
+  if(!db.orgMundoUndo[k.id])db.orgMundoUndo[k.id]={em:todayStr(),topics:JSON.stringify(db.topics[k.id])};
+  p.blocos.forEach(r=>r.pares.forEach(x=>{x.s.note=infNota(x.i,x.s.note);}));
+  let ex=p.chefes.find(c=>c.id===INF_EXTRAS_ID);
+  if(!ex){ex={id:INF_EXTRAS_ID,name:'Extras (fora do edital de Campina Grande)',icon:'➕',priority:100,subtopics:[]};db.topics[k.id].push(ex);}
+  INF_EXTRAS.forEach(e=>{
+    const nota='📄 Infográfico: '+e[0];
+    if(!(ex.subtopics||[]).some(s=>s.note===nota))(ex.subtopics=ex.subtopics||[]).push({id:genId(),name:e[1],note:nota,priority:100,studied:false,createdAt:todayStr()});
+  });
+  saveDB();closeModal();
+  if(typeof renderTopics==='function')renderTopics();
+  if(typeof renderMap==='function')renderMap();
+  toast('Assuntos ligados aos infográficos.','var(--green)');
+}
 function renderReinoExternos(){
   const box=document.getElementById('kingdom-externos');
   if(!box)return;
@@ -20316,6 +20441,7 @@ function renderReinoExternos(){
       <span style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em"><i class="fa fa-pen-to-square"></i> Questões feitas fora daqui</span>
       ${st?`<span class="sim-stat-badge">${st.acertosTotal}/${st.questoesTotal} · <b style="color:${faixaCorTexto(ef.corrigido)}">${ef.corrigido}%</b>${ef.corrigido!==ef.bruto?` <i style="font-weight:600">(bruto ${ef.bruto}%)</i>`:''}</span>`:''}
       <button class="btn btn-xs btn-ghost" onclick="granAppAbrir('k')" title="Questões deste reino inteiro no Gran Questões"><i class="fa fa-link"></i> Questões no Gran</button>
+      ${/inform[aá]tica/i.test(k.name||'')?`<button class="btn btn-xs btn-ghost" onclick="infOrgAbrir()" title="Liga cada assunto do edital de Campina Grande ao infográfico da pasta 03 - Informática"><i class="fa fa-folder-tree"></i> Ligar aos infográficos</button>`:''}
       ${/cofen/i.test(k.name||'')?`<button class="btn btn-xs btn-ghost" onclick="orgCofenAbrir()" title="Arruma os chefões e assuntos pelos arquivos da pasta 08 - COFEN"><i class="fa fa-folder-tree"></i> Organizar pelos arquivos</button>`:''}
       ${reinoExtAberto?'':`<button class="btn btn-xs btn-ghost" onclick="reinoAbrirExterno()" title="Você fez questões deste reino inteiro, sem separar por assunto"><i class="fa fa-plus"></i> Registrar</button>`}
     </div>`;
