@@ -4116,6 +4116,7 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
 <!-- ===== EDITAIS ===== -->
 <div class="screen" id="screen-editais">
   <div class="sec-title">📋 Painel de Editais & Provas</div>
+  <div id="ed-cc-box"></div>
 
   <!-- Formulário de adição -->
   <details class="section-card ed-novo" id="ed-novo" style="margin-bottom:14px">
@@ -12327,7 +12328,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v348';
+const APP_VERSION='v349';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -38135,7 +38136,34 @@ function edLinhaFeitoHTML(e,today){
     ${edCartaoHTML(e,today,true)}
   </details>`;
 }
+// ===== Editais prontos: COREN-SP e COFEN (Quadrix, Edital nº 1 de 25/11/2026) — v349 =====
+// Só os dados que as notícias e a página da Quadrix confirmam (cargo, banca, datas). As disciplinas NÃO vão
+// inventadas: o conteúdo programático vem do PDF oficial pelo botão de importar do próprio cartão do edital.
+// Idempotente (acha pelo nome): clicar de novo não duplica, e quem apagou um dos dois pode recolocar.
+const ED_CC=[
+  {nome:'COFEN — Conselho Federal de Enfermagem',orgao:'COFEN',cargo:'Enfermeiro Fiscal (cód. 412) · Brasília',banca:'Quadrix',data:'2027-02-28',icon:'🏛️',color:'#0f9d7a',status:'inscricoes'},
+  {nome:'COREN-SP — Conselho Regional de Enfermagem de SP',orgao:'COREN-SP',cargo:'Enfermeiro Fiscal',banca:'Quadrix',data:'2027-03-07',icon:'🩺',color:'#2563eb',status:'inscricoes'}
+];
+function edCCFaltam(){
+  return ED_CC.filter(x=>!(db.editais||[]).some(e=>e.orgao===x.orgao&&/quadrix/i.test(e.banca||'')));}
+function edCCIncluir(){
+  const f=edCCFaltam();if(!f.length)return;
+  if(!db.editais)db.editais=[];
+  f.forEach(x=>db.editais.push({...x,id:genId(),createdAt:todayStr(),disciplinas:[]}));
+  db.editais.sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));
+  saveDB();renderEditais();updateEditaisBadge();
+  toast('📋 COREN-SP e COFEN adicionados. Importe o PDF do edital em cada cartão para trazer as disciplinas.','var(--green)');
+}
+function edCCBox(){
+  const b=document.getElementById('ed-cc-box');if(!b)return;
+  const f=edCCFaltam();
+  b.innerHTML=f.length?`<div class="section-card" style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px;font-size:13px;line-height:1.45"><b>Quadrix · Edital nº 1/2026</b> — ${f.map(x=>escapeHtml(x.orgao)).join(' e ')}, cargo Enfermeiro Fiscal.
+      Inscrições até 11/01/2027. Provas: COFEN 28/02/2027 e COREN-SP 07/03/2027 (confira no edital oficial).</div>
+    <button class="btn btn-primary" onclick="edCCIncluir()"><i class="fa fa-plus"></i> Adicionar ${f.length===2?'os dois':'o que falta'}</button></div>`:'';
+}
 function renderEditais(){
+  edCCBox();
   (db.editais||[]).forEach(e=>edVincular(edMigrar(e)));
   const today=todayStr();
   const all=db.editais||[];
