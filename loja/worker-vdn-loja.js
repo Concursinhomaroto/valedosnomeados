@@ -25,10 +25,10 @@
  */
 
 // Preços e arquivos moram AQUI (o servidor é quem manda; o navegador nunca decide o valor).
-// preco    = valor da promoção de lançamento. precoDe = valor cheio ("de R$ 49,99").
+// preco    = preço de lançamento. precoDe = preço normal, cobrado depois do fim do lançamento.
 // promoAte = data/hora de fim da promoção (ISO, ex. '2027-01-11T23:59:00-03:00') ou null = sem fim.
 // Passada a data, o valor cobrado passa a ser o precoDe sozinho. Para mudar o preço, edite só aqui.
-const PRECO_LANCAMENTO = 19.99, PRECO_CHEIO = 49.99, PROMO_ATE = null;
+const PRECO_LANCAMENTO = 19.99, PRECO_CHEIO = 29.99, PROMO_ATE = null;
 function precoAtual(p) {
   return (p.promoAte && Date.now() > Date.parse(p.promoAte)) ? p.precoDe : p.preco;
 }
