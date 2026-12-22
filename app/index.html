@@ -11846,6 +11846,17 @@ function applyDefaults(){
   if(typeof db.lifetimeSeconds!=='number')db.lifetimeSeconds=0;
   if(!db.xp)db.xp=0;
   if(!db.editais)db.editais=[];
+  // v350: edital de Campina Grande (IDECAN) foi alterado — prova passou para 21/02/2027. Roda uma vez só (flag),
+  // para não desfazer uma data que a pessoa mude depois. Se a data da prova do Painel era a do edital antigo, acompanha.
+  if(!db.edCampinaV350){
+    (db.editais||[]).forEach(e=>{
+      if(/campina/i.test((e.nome||'')+' '+(e.orgao||'')+' '+(e.cargo||''))&&e.data!=='2027-02-21'){
+        if(db.examDate&&db.examDate===e.data)db.examDate='2027-02-21';
+        e.data='2027-02-21';
+      }
+    });
+    db.edCampinaV350=true;
+  }
   if(!db.freeSessions)db.freeSessions=[];
   if(!db.weeklyPlan)db.weeklyPlan={};weeklyPlanNormalizar();
   if(!db.cronograma||typeof db.cronograma!=='object'||Array.isArray(db.cronograma))db.cronograma={ativo:false};
@@ -12328,7 +12339,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v349';
+const APP_VERSION='v350';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
