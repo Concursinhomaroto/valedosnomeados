@@ -16,6 +16,7 @@ Sem login. O id do pedido (128 bits) é a chave do download; os PDFs ficam priva
 
 ## Preço
 Só no topo do Worker: `PRECO_LANCAMENTO` (19,99), `PRECO_CHEIO` (29,99, vale depois do lançamento), `PROMO_ATE` (data de fim ou `null`).
+Promoção hoje vai até 01/01/2027 23:59 (Brasília); depois cobra o preço cheio sozinho.
 Passada a data, cobra o preço cheio sozinho.
 
 ## Links para o Instagram
