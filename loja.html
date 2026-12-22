@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material de estudo em PDF — Vale dos Nomeados</title>
+<meta name="description" content="Infográficos, cadernos de questões, gabarito comentado e macetes para concursos de Enfermagem. Pague no Pix e baixe na hora.">
+<meta property="og:title" content="Material completo de estudo — Vale dos Nomeados">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#0e1630;--card:#1a2547;--borda:#2f3d6b;--texto:#f2f5ff;--suave:#aab6dc;--verde:#2ec4a6;--ouro:#f5b94a;--erro:#ff8a8a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Sora',sans-serif;background:var(--fundo);color:var(--texto);line-height:1.55;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:480px}
+.marca{font-size:13px;font-weight:700;color:var(--verde);letter-spacing:.04em;margin-bottom:14px}
+h1{font-size:26px;line-height:1.2;margin-bottom:8px}
+.sub{color:var(--suave);font-size:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:18px;margin-bottom:14px}
+.preco{font-size:34px;font-weight:800;color:var(--ouro)}
+.promo{font-size:12px;font-weight:700;color:var(--verde);margin-bottom:2px}.promo s{color:var(--suave)}
+.preco small{font-size:13px;color:var(--suave);font-weight:600}
+ul{list-style:none;margin:10px 0 0}
+li{padding:4px 0 4px 24px;position:relative;font-size:14px}
+li::before{content:'✓';position:absolute;left:0;color:var(--verde);font-weight:800}
+label{display:block;font-size:12px;font-weight:700;color:var(--suave);margin:12px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--borda);background:#0e1630;color:var(--texto);font:inherit;font-size:16px}
+button,.btn{display:block;width:100%;text-align:center;text-decoration:none;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--ouro);color:#1b1500;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:transparent;border:1.5px solid var(--borda);color:var(--texto)}
+textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px solid var(--borda);background:#0e1630;color:var(--suave);font-family:monospace;font-size:12px;word-break:break-all}
+.qr{display:block;margin:0 auto 12px;width:210px;height:210px;background:#fff;border-radius:12px;padding:8px}
+.msg{font-size:13px;color:var(--suave);margin-top:10px;text-align:center}
+.erro{color:var(--erro)}
+.ok{color:var(--verde);font-weight:700}
+.rodape{font-size:11px;color:var(--suave);text-align:center;margin-top:20px}
+.rodape a{color:var(--suave)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">VALE DOS NOMEADOS</div>
+
+  <!-- Passo 1: produto + dados -->
+  <section id="s-produto" hidden>
+    <h1 id="p-titulo"></h1>
+    <p class="sub">Pague no Pix e baixe na hora. Sem cadastro, sem senha.</p>
+    <div class="card">
+      <div id="p-promo" class="promo" hidden>PROMOÇÃO DE LANÇAMENTO · de <s id="p-de"></s> por</div>
+      <div class="preco" id="p-preco"></div><small style="color:var(--suave)">pagamento único · Pix</small>
+      <ul>
+        <li>Infográficos por matéria</li>
+        <li>Cadernos de questões no estilo da banca</li>
+        <li>Gabarito comentado</li>
+        <li>Macetes e pegadinhas</li>
+        <li>Legislação conferida</li>
+      </ul>
+    </div>
+    <form id="f" class="card">
+      <label for="nome">Seu nome</label>
+      <input id="nome" autocomplete="name" required maxlength="60">
+      <label for="email">Seu e-mail (o link do material também vai pra ele)</label>
+      <input id="email" type="email" autocomplete="email" required maxlength="120">
+      <button id="b-gerar" type="submit">Gerar Pix</button>
+      <div class="msg erro" id="e-form" hidden></div>
+    </form>
+  </section>
+
+  <!-- Passo 2: pagar -->
+  <section id="s-pagar" hidden>
+    <h1>Pague no Pix</h1>
+    <p class="sub">Abra o app do seu banco, escolha Pix e leia o QR code ou use o Copia e Cola. A liberação é automática.</p>
+    <div class="card">
+      <img class="qr" id="qr" alt="QR code do Pix">
+      <textarea id="copia" readonly onclick="this.select()"></textarea>
+      <button id="b-copiar" type="button">Copiar código Pix</button>
+      <div class="msg" id="aguardando">Aguardando o pagamento… esta página atualiza sozinha.</div>
+    </div>
+  </section>
+
+  <!-- Passo 3: baixar -->
+  <section id="s-baixar" hidden>
+    <h1>Pagamento confirmado ✅</h1>
+    <p class="sub" id="b-titulo"></p>
+    <div class="card" id="lista"></div>
+    <p class="msg">Guarde esta página: o link continua valendo. Qualquer dúvida, é só chamar no Instagram.</p>
+  </section>
+
+  <section id="s-erro" hidden><h1>Ops</h1><p class="sub" id="m-erro"></p></section>
+
+  <p class="rodape"><a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></p>
+</main>
+<script>
+// Endereço do Worker da loja (ver loja/worker-vdn-loja.js). Trocar após publicar o Worker.
+const LOJA_URL = 'https://vdn-loja.leonardobrunotlc.workers.dev';
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const mostrar = id => ['s-produto','s-pagar','s-baixar','s-erro'].forEach(s => $(s).hidden = s !== id);
+const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+let pedido = null, timer = null;
+
+function erro(t){ $('m-erro').textContent = t; mostrar('s-erro'); }
+
+async function checar(){
+  try{
+    const r = await fetch(LOJA_URL + '/status?pedido=' + pedido);
+    const d = await r.json();
+    if(d.pago){
+      clearInterval(timer);
+      $('b-titulo').textContent = d.titulo;
+      $('lista').innerHTML = '';
+      d.arquivos.forEach(a => {
+        const l = document.createElement('a');
+        l.className = 'btn';
+        l.href = LOJA_URL + '/baixar?pedido=' + pedido + '&i=' + a.i;
+        l.textContent = '⬇ ' + a.nome;
+        $('lista').appendChild(l);
+      });
+      mostrar('s-baixar');
+      if(window.gtag) gtag('event', 'purchase_pix');
+    }
+  }catch(e){ /* tenta de novo no próximo ciclo */ }
+}
+function aguardar(){ clearInterval(timer); timer = setInterval(checar, 5000); checar(); }
+
+async function iniciar(){
+  // Volta pelo link do e-mail (?pedido=): mostra pagamento ou download.
+  if(q.get('pedido')){
+    pedido = q.get('pedido');
+    const r = await fetch(LOJA_URL + '/status?pedido=' + pedido).then(x => x.json()).catch(() => null);
+    if(!r || r.error) return erro('Pedido não encontrado.');
+    if(r.pago){ checar(); } else { erro('Pagamento ainda não confirmado. Se você já pagou, aguarde um minuto e recarregue.'); }
+    return;
+  }
+  const cat = await fetch(LOJA_URL + '/produtos').then(x => x.json()).catch(() => null);
+  const p = cat && cat[q.get('p')];
+  if(!p || !p.disponivel) return erro('Material indisponível no momento.');
+  $('p-titulo').textContent = p.titulo;
+  $('p-preco').textContent = brl(p.preco);
+  if(p.emPromocao){ $('p-de').textContent = brl(p.precoDe); $('p-promo').hidden = false; }
+  document.title = p.titulo + ' — Vale dos Nomeados';
+  mostrar('s-produto');
+  if(window.gtag) gtag('event', 'view_item', {item_id: q.get('p')});
+  $('f').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const b = $('b-gerar'); b.disabled = true; b.textContent = 'Gerando Pix…'; $('e-form').hidden = true;
+    try{
+      const r = await fetch(LOJA_URL + '/criar', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({produto: q.get('p'), nome: $('nome').value, email: $('email').value})});
+      const d = await r.json();
+      if(!r.ok) throw new Error(d.error || 'Falha ao gerar o Pix');
+      pedido = d.pedido;
+      history.replaceState(null, '', '?pedido=' + pedido); // se recarregar, não perde o pedido
+      $('qr').src = 'data:image/png;base64,' + d.qrBase64;
+      $('copia').value = d.copiaCola;
+      mostrar('s-pagar'); aguardar();
+      if(window.gtag) gtag('event', 'pix_generated', {item_id: q.get('p')});
+    }catch(e){
+      $('e-form').textContent = e.message; $('e-form').hidden = false;
+      b.disabled = false; b.textContent = 'Gerar Pix';
+    }
+  });
+  $('b-copiar').addEventListener('click', () => {
+    navigator.clipboard.writeText($('copia').value).then(() => { $('b-copiar').textContent = 'Copiado ✅'; }).catch(() => $('copia').select());
+  });
+}
+iniciar();
+</script>
+</body>
+</html>
