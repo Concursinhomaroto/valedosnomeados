@@ -12,7 +12,7 @@ Sem login. O id do pedido (128 bits) é a chave do download; os PDFs ficam priva
 4. Em `PRODUTOS` (topo do Worker), preencher `arquivos: [{nome, key}]` de cada produto.
 5. Secret `MP_ACCESS_TOKEN` (o mesmo do vdn-pix) e `ADMIN_KEY`. Opcional: `RESEND_API_KEY` + `EMAIL_REMETENTE`.
 6. Mercado Pago → Suas integrações → Webhooks: URL `https://<worker>/webhook`, evento Pagamentos.
-7. Se a URL do Worker não for `vdn-loja.leonardobrunotlc.workers.dev`, ajustar `LOJA_URL` em `loja.html`.
+7. Se a URL do Worker não for `vdn-loja.nomeadodescomplicado.workers.dev` (já publicado), ajustar `LOJA_URL` em `loja.html`.
 
 ## Preço
 Só no topo do Worker: `PRECO_LANCAMENTO` (19,99), `PRECO_CHEIO` (29,99, vale depois do lançamento), `PROMO_ATE` (data de fim ou `null`).
