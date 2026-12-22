@@ -20,7 +20,7 @@ h1{font-size:26px;line-height:1.2;margin-bottom:8px}
 .sub{color:var(--suave);font-size:14px;margin-bottom:18px}
 .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:18px;margin-bottom:14px}
 .preco{font-size:34px;font-weight:800;color:var(--ouro)}
-.promo{font-size:12px;font-weight:700;color:var(--verde);margin-bottom:2px}.promo s{color:var(--suave)}
+.promo{font-size:12px;font-weight:700;color:var(--verde);margin-bottom:2px}.promo span{color:var(--suave)}
 .preco small{font-size:13px;color:var(--suave);font-weight:600}
 ul{list-style:none;margin:10px 0 0}
 li{padding:4px 0 4px 24px;position:relative;font-size:14px}
@@ -49,7 +49,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
     <h1 id="p-titulo"></h1>
     <p class="sub">Pague no Pix e baixe na hora. Sem cadastro, sem senha.</p>
     <div class="card">
-      <div id="p-promo" class="promo" hidden>PROMOÇÃO DE LANÇAMENTO · de <s id="p-de"></s> por</div>
+      <div id="p-promo" class="promo" hidden>PREÇO DE LANÇAMENTO · depois <span id="p-de"></span></div>
       <div class="preco" id="p-preco"></div><small style="color:var(--suave)">pagamento único · Pix</small>
       <ul>
         <li>Infográficos por matéria</li>

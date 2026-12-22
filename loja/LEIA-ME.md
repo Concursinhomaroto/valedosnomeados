@@ -14,7 +14,7 @@ Sem login. O id do pedido (128 bits) é a chave do download; os PDFs ficam priva
 7. Se a URL do Worker não for `vdn-loja.leonardobrunotlc.workers.dev`, ajustar `LOJA_URL` em `loja.html`.
 
 ## Preço
-Só no topo do Worker: `PRECO_LANCAMENTO` (19,99), `PRECO_CHEIO` (49,99), `PROMO_ATE` (data de fim ou `null`).
+Só no topo do Worker: `PRECO_LANCAMENTO` (19,99), `PRECO_CHEIO` (29,99, vale depois do lançamento), `PROMO_ATE` (data de fim ou `null`).
 Passada a data, cobra o preço cheio sozinho.
 
 ## Links para o Instagram
