@@ -12345,7 +12345,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v351';
+const APP_VERSION='v352';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -14562,13 +14562,39 @@ function encerrarAgora(id){
   if(AGORA!==id)return;AGORA=null;
   try{if(typeof ftGetElapsed==='function'&&ftGetElapsed()>=10){if(ftRunning)floatTimerToggle();floatTimerSave();}}catch(e){}
 }
+// Descobre reino + chefão do cronômetro para um tema do Roteiro: 1º o vínculo que você fez (db.roteiro.m, chefão ou
+// miniboss), 2º o chefão de nome mais parecido (mesma pontuação da Auditoria). Sem parecido bom, devolve null e o
+// cronômetro fica como está: errar de chefão sujaria o tempo, então só preenche quando tem confiança.
+function agoraAlvo(it){
+  const cands=audCands();
+  const reinoDe=tid=>{const ks=Object.keys(db.topics||{});for(const k of ks){if((db.topics[k]||[]).some(t=>t.id===tid))return k;}return '';};
+  for(const r of (st.m[it.id]||[])){
+    if(r.indexOf('T:')===0){const tid=r.slice(2),k=reinoDe(tid);if(k)return{reino:k,chefao:tid};}
+    else{for(const k of Object.keys(db.topics||{})){const t=(db.topics[k]||[]).find(x=>(x.subtopics||[]).some(s=>s.id===r));if(t)return{reino:k,chefao:t.id};}}
+  }
+  const ch=cands.filter(c=>c.tipo==='chefão');
+  const df={};ch.forEach(c=>c.tk.forEach(t=>df[t]=(df[t]||0)+1));
+  const w=t=>1/Math.log(2+(df[t]||0));
+  const itk=new Set(audToks(it.t+' '+(it.gn||'')));let wi=0;itk.forEach(t=>wi+=w(t));
+  let best=null,bs=0;
+  ch.forEach(c=>{let sh=0,wc=0;c.tk.forEach(t=>{wc+=w(t);if(itk.has(t))sh+=w(t);});if(!sh)return;const s=sh/Math.sqrt(wi*wc);if(s>bs){bs=s;best=c;}});
+  if(!best||bs<0.3)return null;
+  const tid=best.ref.slice(2),k=reinoDe(tid);return k?{reino:k,chefao:tid}:null;
+}
 function estudarAgora(id){
   rtSync();
   try{
     AGORA=id;
+    let nome='';
+    // só troca o alvo se o cronômetro está zerado; mudar no meio de uma sessão jogaria o tempo no lugar errado
+    if(!ftRunning&&!(ftAccumulated>0)){
+      try{const it=ALL.find(s=>s.id===id),a=it&&agoraAlvo(it);
+        if(a){ftAlvo={reino:a.reino,chefao:a.chefao,tipo:ftAlvo.tipo||''};try{localStorage.setItem(FT_ALVO_KEY,JSON.stringify(ftAlvo));}catch(e){}
+          const t=(db.topics[a.reino]||[]).find(x=>x.id===a.chefao);nome=t?t.name:'';}}catch(e){console.warn(e);}
+    }
     if(!ftRunning&&!(ftAccumulated>0)){floatTimerOpen();floatTimerToggle();}
     else if(!ftRunning){floatTimerOpen();}
-    toast('⏱ Cronômetro rodando. Ao marcar o item como feito, o tempo é salvo.','var(--green)');
+    toast('⏱ Cronômetro rodando'+(nome?' em '+nome:'')+'. Ao marcar o item como feito, o tempo é salvo.','var(--green)');
   }catch(e){toast('Abra o cronômetro de sessão para contar o tempo.','var(--orange)');}
   render();roteiroCardRender();
 }
