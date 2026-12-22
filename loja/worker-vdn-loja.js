@@ -38,8 +38,15 @@ const PACOTE = {
   titulo: 'Material COFEN + COREN-SP — Enfermeiro Fiscal (Quadrix)',
   preco: PRECO_LANCAMENTO, precoDe: PRECO_CHEIO, promoAte: PROMO_ATE,
   arquivos: [
-    // { nome: 'Sumário do edital', key: 'fiscal/00-sumario-edital.pdf' },
-    // { nome: 'Língua Portuguesa (ZIP)', key: 'fiscal/portugues.zip' },
+    { nome: 'Sumário do edital', key: '00 - Sumário explicativo do edital - Cofen 412 e Coren-SP 407 (Enfermeiro Fiscal, Quadrix).pdf' },
+    { nome: 'Língua Portuguesa', key: 'Língua Portuguesa.zip' },
+    { nome: 'Raciocínio Lógico e Matemática', key: 'Raciocínio Lógico e Matemática.zip' },
+    { nome: 'Direito Constitucional', key: 'Direito Constitucional.zip' },
+    { nome: 'Direito Administrativo', key: 'Direito Administrativo.zip' },
+    { nome: 'Legislação de Enfermagem', key: 'Legislação Enfermagem.zip' },
+    { nome: 'Caderno de questões - Legislação de Enfermagem', key: 'Caderno de questões - Legislação de Enfermagem.zip' },
+    { nome: 'Parte técnica do Fiscal', key: 'Parte técnica do Fiscal.zip' },
+    { nome: 'Office e IA', key: 'Office e IA.zip' },
   ],
 };
 const PRODUTOS = { cofen: PACOTE, corensp: PACOTE };
@@ -170,7 +177,7 @@ export default {
       if (!p.pago) return new Response('Pagamento ainda não confirmado', { status: 402 });
       const arq = PRODUTOS[p.produto].arquivos[parseInt(url.searchParams.get('i') || '0', 10)];
       if (!arq) return new Response('Arquivo não encontrado', { status: 404 });
-      const obj = await env.ARQUIVOS.get(arq.key);
+      const obj = (await env.ARQUIVOS.get(arq.key.normalize('NFC'))) || (await env.ARQUIVOS.get(arq.key.normalize('NFD')));
       if (!obj) return new Response('Arquivo indisponível', { status: 404 });
       return new Response(obj.body, {
         headers: {
