@@ -63,7 +63,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
     <form id="f" class="card">
       <label for="nome">Seu nome</label>
       <input id="nome" autocomplete="name" required maxlength="60">
-      <label for="email">Seu e-mail (o link do material também vai pra ele)</label>
+      <label for="email">Seu e-mail (para o recibo do Mercado Pago)</label>
       <input id="email" type="email" autocomplete="email" required maxlength="120">
       <button id="b-gerar" type="submit">Gerar Pix</button>
       <div class="msg erro" id="e-form" hidden></div>
@@ -78,6 +78,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
       <img class="qr" id="qr" alt="QR code do Pix">
       <textarea id="copia" readonly onclick="this.select()"></textarea>
       <button id="b-copiar" type="button">Copiar código Pix</button>
+      <div class="msg" id="aviso-link">Dica: já deixe esta página nos favoritos. O link dela é o seu acesso ao material depois do pagamento.</div>
       <div class="msg" id="aguardando">Aguardando o pagamento… esta página atualiza sozinha.</div>
     </div>
   </section>
@@ -87,7 +88,14 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
     <h1>Pagamento confirmado ✅</h1>
     <p class="sub" id="b-titulo"></p>
     <div class="card" id="lista"></div>
-    <p class="msg">Guarde esta página: o link continua valendo. Qualquer dúvida, é só chamar no Instagram.</p>
+    <div class="card" id="guardar">
+      <strong>Guarde seu link de acesso</strong>
+      <p class="msg" style="margin:6px 0 10px">Ele não expira. Com ele você baixa o material de novo quando quiser, em qualquer aparelho.</p>
+      <button id="b-link" type="button">Copiar meu link</button>
+      <a class="btn sec" id="b-mail" href="#">Enviar o link para meu e-mail</a>
+      <a class="btn sec" id="b-zap" href="#" target="_blank" rel="noopener">Enviar para meu WhatsApp</a>
+    </div>
+    <p class="msg">Qualquer dúvida, é só chamar no Instagram.</p>
   </section>
 
   <section id="s-erro" hidden><h1>Ops</h1><p class="sub" id="m-erro"></p></section>
@@ -102,6 +110,15 @@ const q = new URLSearchParams(location.search);
 const mostrar = id => ['s-produto','s-pagar','s-baixar','s-erro'].forEach(s => $(s).hidden = s !== id);
 const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
 let pedido = null, timer = null;
+
+// Link permanente do pedido: copiar, mandar por e-mail (app de e-mail do cliente) ou WhatsApp.
+function prepararLink(){
+  const link = location.origin + location.pathname + '?pedido=' + pedido;
+  const txt = 'Meu acesso ao material Vale dos Nomeados: ' + link;
+  $('b-mail').href = 'mailto:?subject=' + encodeURIComponent('Meu acesso ao material Vale dos Nomeados') + '&body=' + encodeURIComponent(txt);
+  $('b-zap').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  $('b-link').onclick = () => navigator.clipboard.writeText(link).then(() => { $('b-link').textContent = 'Link copiado ✅'; }).catch(() => prompt('Copie seu link:', link));
+}
 
 function erro(t){ $('m-erro').textContent = t; mostrar('s-erro'); }
 
@@ -120,6 +137,7 @@ async function checar(){
         l.textContent = '⬇ ' + a.nome;
         $('lista').appendChild(l);
       });
+      prepararLink();
       mostrar('s-baixar');
       if(window.gtag) gtag('event', 'purchase_pix');
     }
