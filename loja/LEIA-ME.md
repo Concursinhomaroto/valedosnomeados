@@ -1,6 +1,7 @@
 # Loja de PDFs (venda avulsa pelo Instagram)
 
 Fluxo: link da bio → `loja.html?p=cofen` (ou `?p=corensp`) → nome + e-mail → Pix (Mercado Pago) → o Worker confirma
+Pacote único COFEN + COREN-SP: os dois links vendem o mesmo conteúdo (ver `PACOTE` no Worker).
 o pagamento direto no Mercado Pago → a página libera o download dos PDFs (e manda o link por e-mail, se configurado).
 Sem login. O id do pedido (128 bits) é a chave do download; os PDFs ficam privados no R2.
 

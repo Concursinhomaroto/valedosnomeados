@@ -32,22 +32,17 @@ const PRECO_LANCAMENTO = 19.99, PRECO_CHEIO = 29.99, PROMO_ATE = null;
 function precoAtual(p) {
   return (p.promoAte && Date.now() > Date.parse(p.promoAte)) ? p.precoDe : p.preco;
 }
-const PRODUTOS = {
-  cofen: {
-    titulo: 'Material COFEN — Enfermeiro Fiscal (Quadrix)',
-    preco: PRECO_LANCAMENTO, precoDe: PRECO_CHEIO, promoAte: PROMO_ATE,
-    arquivos: [
-      // { nome: 'Infográficos por matéria', key: 'cofen/infograficos.pdf' },
-    ],
-  },
-  corensp: {
-    titulo: 'Material COREN-SP — Enfermeiro Fiscal (Quadrix)',
-    preco: PRECO_LANCAMENTO, precoDe: PRECO_CHEIO, promoAte: PROMO_ATE,
-    arquivos: [
-      // { nome: 'Infográficos por matéria', key: 'corensp/infograficos.pdf' },
-    ],
-  },
+// Pacote único COFEN + COREN-SP (mesmo conteúdo): comprando por qualquer um dos links
+// (?p=cofen ou ?p=corensp) a pessoa recebe tudo, pelo mesmo valor.
+const PACOTE = {
+  titulo: 'Material COFEN + COREN-SP — Enfermeiro Fiscal (Quadrix)',
+  preco: PRECO_LANCAMENTO, precoDe: PRECO_CHEIO, promoAte: PROMO_ATE,
+  arquivos: [
+    // { nome: 'Sumário do edital', key: 'fiscal/00-sumario-edital.pdf' },
+    // { nome: 'Língua Portuguesa (ZIP)', key: 'fiscal/portugues.zip' },
+  ],
 };
+const PRODUTOS = { cofen: PACOTE, corensp: PACOTE };
 
 const ORIGENS = ['https://valedosnomeados.com.br', 'https://www.valedosnomeados.com.br', 'https://concursinhomaroto.github.io'];
 
@@ -179,8 +174,8 @@ export default {
       if (!obj) return new Response('Arquivo indisponível', { status: 404 });
       return new Response(obj.body, {
         headers: {
-          'Content-Type': 'application/pdf',
-          'Content-Disposition': 'attachment; filename="' + arq.nome.replace(/[^\w\-. ]/g, '') + '.pdf"',
+          'Content-Type': arq.key.endsWith('.zip') ? 'application/zip' : 'application/pdf',
+          'Content-Disposition': 'attachment; filename="' + arq.nome.replace(/[^\w\-. ]/g, '') + (arq.key.endsWith('.zip') ? '.zip' : '.pdf') + '"',
           'Cache-Control': 'private, no-store',
         },
       });
