@@ -12926,7 +12926,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v367';
+const APP_VERSION='v368';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15620,6 +15620,63 @@ try{Object.defineProperty(window,'sessionStorage',{value:ss,configurable:true})}
 ['replaceState','pushState'].forEach(function(n){var f=history[n];history[n]=function(){try{return f.apply(history,arguments)}catch(e){}}});
 m({vdn3d:'pronto'})})()</${'script'}>`;   // a palavra vai separada: a etiqueta inteira aqui dentro confundiria o leitor de HTML do próprio app
 }
+// ---- os temas em que a pessoa mais erra vão para o material 3D (o hospital-jogo puxa os chamados deles)
+// O jogo só reconhece um tema quando o nome vindo daqui é pedaço do título dele, e o Gran chama as coisas por outro nome
+// ("Métodos de esterilização" lá, "CME II esterilização..." no hospital). Esta tabela faz a ponte: nome no Gran → pedaço do título.
+// Sem ponte vai o próprio nome. Assunto sem tema correspondente fica sem chamado: melhor que chamar para o assunto errado.
+const E3_PONTE=[
+  [/arritmia|fibrilacao|flutter|taquicardia|assistolia|sem pulso/,'arritmias','antiarritmicos'],[/^ecg|nocoes de ecg|eletrocardio/,'ecg do zero','eletrocardiograma'],
+  [/insuficiencia cardiaca|edema agudo/,'insuficiencia cardiaca'],[/angina|infarto/,'emergencias circulatorias','eletrocardiograma ii'],
+  [/parada cardio/,'pcr e rcp','pcr pediatrica'],[/afogamento/,'afogamento'],[/hipertensiv/,'hipertensao arterial','anti-hipertensivos'],[/^pressao arterial$/,'pressao arterial'],
+  [/hipertensao arterial sist/,'hipertensao arterial','hipertensao, diabetes'],[/diabetes mel|cetoacidose|hiperglic|hipoglic|insulin|antidiabet|hiperosmolar/,'diabetes: complicacoes','insulinas e antidiabeticos'],
+  [/ulcera arterial|^ulceras$/,'feridas e curativos','doenca arterial, venosa'],[/^ulceras$|lesao por pressao/,'lesao por pressao'],[/feridas?\b|curativos/,'feridas e curativos'],
+  [/tromboembol|alteracoes vascul|aterosclerose/,'doenca arterial, venosa'],[/anticoagul/,'anticoagulantes'],[/gastrointest|retocolite|cronh/,'ulcera peptica','pancreatite','eliminacoes ii'],
+  [/cirrose|insuficiencia hepatica/,'cirrose','insuficiencia hepatica'],[/insuficiencia renal|dialis|terapia dialitica|doencas renais/,'doenca renal cronica','insuficiencia renal aguda'],
+  [/itu\b|trato urinario|doencas urinarias|cateterismo vesical|incontinencia/,'infeccao urinaria','via urinaria','itu-ac'],[/acidente vascular/,'acidente vascular','avc agudo'],
+  [/epilepsia|parkinson/,'epilepsia e parkinson'],[/tireoid|suprarrenal|cushing|endocrin/,'tireoide e adrenal'],[/obesidade|metabolic/,'obesidade e dislipidemia'],[/prostat|saude do homem/,'prostata'],
+  [/exames?\b.*(?!fisico)enferm|em exames|coleta de material|exame bacterio/,'exames laboratoriais','exames e puncoes'],[/exame de imagem|em exames/,'exames de imagem'],[/exame fisico/,'exame fisico'],
+  [/sinais vitais|^temperatura$|frequencia (card|resp)/,'sinais vitais i'],[/antropometr/,'antropometria'],[/alimentacao (par)?enteral|nasoenteral|nasogastr|gastrostomia|jejunostomia/,'via digestiva','nutricao enteral'],
+  [/oxigenoterapia|insuficiencia respirat|doencas respirat/,'via respiratoria i:','insuficiencia respiratoria','alteracoes respiratorias'],[/aspiracao das vias|traqueostomia/,'via respiratoria ii'],[/ventilacao mecanica/,'ventilacao mecanica'],
+  [/pneumonia associada/,'pav: criterio','pav e cuidados'],[/gasometria/,'gasometria'],[/hidroeletrolit|balanco hidrico/,'disturbios hidroeletroliticos'],[/hemodinamica|pressao venosa central|pressao arterial invasiva/,'monitorizacao hemodinamica'],
+  [/intracraniana|cranioencef/,'intracraniana','glasgow e tce'],[/sepse|choque septico/,'sepse e choque'],[/hipovolem|hemorragic/,'choque hemorragico'],[/anafila/,'anafilaxia'],[/terapia intensiva/,'drogas vasoativas','gasometria'],
+  [/trauma abd|trauma de extrem/,'trauma de abdome'],[/trauma tora|dreno tora/,'o torax que mata'],[/raquimed/,'triade letal'],[/^trauma$|avaliacao (prim|secund)/,'trauma: '],[/fratura|entorse|luxacao|compartimento/,'fraturas'],
+  [/queimadura/,'queimaduras i'],[/peconhent/,'peconhentos'],[/intoxica|envenen|toxicolog/,'intoxicacoes','antidotos e medicamentos'],[/classificacao de risco/,'classificacao de risco'],[/urgencia e emerg|rede de atencao as urg|primeiros soc/,'rede de urgencia','rue, classificacao','2.048/2002'],
+  [/dimensionamento/,'dimensionamento'],[/auditoria|acreditacao|qualidade em/,'auditoria, acreditacao','indicadores de qualidade'],[/gerenciamento em enf|teorias admin|estrutura organiz|lideranca/,'teorias da administracao','organizacao e supervisao'],[/planejamento (em enf|estrat|tat|oper|norm|no sus)/,'planejamento em enfermagem'],
+  [/recrutamento|avaliacao de desemp|treinamento e|educacao perman/,'recursos humanos'],[/seguranca do paciente|identificacao do pac|36 2013|529 2013/,'seguranca do paciente'],[/cirurgia segura/,'cirurgia segura'],
+  [/pre operat/,'pre-operatori'],[/pos operat/,'pos-operatori'],[/perioperat|saep/,'saep e modelos'],[/intraoperat/,'transoperatorio'],[/centro cirurg|nomenclatura cirurg|tipos de cirurgia/,'conceitos, terminologia','tempos cirurgicos'],
+  [/esteriliz|cme\b|desinfec|indicador biolog|15 2012|saneantes|limpeza de/,'cme i','desinfeccao'],[/iras\b|relacionad.*assistencia a sau|assistencia em saude|scih|2616/,'iras parte','vigilancia e indicadores de iras','leis, ccih'],[/corrente sang/,'ipcsl'],[/sitio cirurg/,'isc: criterio','prevencao de isc'],
+  [/precauc|isolamento/,'precaucoes p'],[/higiene das maos/,'higiene das maos'],[/biosseg|protecao individual/,'biosseguranca','precaucoes padrao'],[/residuo|222 2018/,'residuos de servicos'],[/material biolog|nr 32|regulamentadora 32/,'acidente biologico','material biologico','nr-32: seguranca'],
+  [/sesmt|n 4$/,'nr-4'],[/riscos ocup|saude do trab|relacionadas ao trab|acidente de trab|renast/,'agravos relacionados ao trabalho'],
+  [/vigilancia epidem|vigilancia em saude|pnvs|notificacao comp|204 2016/,'vigilancia em saude','cadeia epidemiologica'],[/epidemiolog|estudo (coorte|caso|trans|eco)|indicadores de saude/,'epidemiologia'],[/bioestat|metodologia da pesq|baseada em evid|pesquisa clin/,'pesquisa em enfermagem'],
+  [/calendario vac|programa nacional de imun|pentavalente|triplice viral|tetra ?v|vip salk|^vop|^bcg|^dtp|rotavirus|pneumo 10|meningococica/,'calendario','vacinas do 1','tipos de vacina'],[/rede de frio/,'rede de frio'],[/imunizacao na gest/,'gestante, puerpera'],
+  [/covid|influenza/,'covid-19'],[/dengue|chikung|zika|arbov/,'dengue','zika'],[/monkeypox|mpox/,'mpox'],[/hiv|aids/,'hiv:'],[/hepatite/,'hepatites virais'],[/sexualmente transm/,'ist, hepatites','sifilis'],[/^hpv$/,'hpv'],[/hansen/,'hanseniase'],[/meningite/,'meningites'],[/raiva/,'raiva'],[/leishman/,'leishmanioses'],
+  [/saude da crianca|crescimento e des|exame fisico da cri|puericult/,'saude da crianca','crescimento, desenvolvimento'],[/aleitamento|alimentacao infantil|leite humano/,'aleitamento'],[/diarreia/,'diarreia na crianca'],[/parto|obstetric/,'tempos do parto','parto e nascimento'],[/leopold/,'manobras de leopold'],[/puerp/,'puerperio'],
+  [/pre natal|diagnostico da gest/,'pre-natal'],[/rede cegonha|rede alyne/,'rede alyne'],[/gestante em sit|complicacoes da gest|aborto/,'hipertensao na gestacao','sindromes hemorragicas'],[/mortalidade mat/,'mortalidade materna'],[/contracep|planejamento fam|infertil|sexual e reprod/,'planejamento reprodutivo'],
+  [/saude da mulher|pnaism|climat|ginecop/,'pnaism','climaterio'],[/cancer de (mama|colo)/,'colo, mama e hpv'],[/oncolog|quimiot|radioter|neopl|cancer/,'quimioterapia','rastreamento do cancer'],[/paliativ|domiciliar|hospital dia|melhor em casa/,'cuidados paliativos'],
+  [/idos[oa]/,'pessoa idosa'],[/demencia|alzheimer/,'demencias'],[/psicosso|psiquiatr|saude mental|10 216|caps\b|3 088/,'saude mental:'],[/psicofarm|antipsic|anticonvuls/,'psicofarmacos'],[/psicopatolog|esquizo|bipolar|depressao|ansiedade|transtorno/,'saude mental e transtornos'],[/alcool|drogas i|dependencia de drog/,'alcool e drogas'],[/contencao/,'contencao mecanica'],
+  [/administracao segura|vias de admin/,'medicamentos i','vias, calculo'],[/calculo de med/,'calculo de dose'],[/farmacolog/,'medicamentos i:'],[/hipodermocl/,'hipodermoclise'],[/puncao venosa|acesso venoso|cateterismo venoso/,'via endovenosa','acessos vasculares'],[/transplante/,'transplante'],
+  [/codigo de etica|cofen 564|negligencia/,'564/2017'],[/565 2017/,'565/2017'],[/etica prof|resolucoes cofen/,'564/2017','atos autorizados'],[/7 498|94 406/,'lei 7.498','decreto 94.406'],[/2 604/,'2.604'],[/5 905|conselhos federal/,'5.905'],[/processo de enf|358 2009|sistematizacao da assist/,'736/2024'],[/nanda|diagnosticos de enf/,'nanda'],[/noc e nic|taxonomia/,'enfermagem: ni','enfermagem: no'],
+  [/teorias? d|wanda|orem|calista|imogine|peplau|jean watson|rogeres|necessidades? human|nightingale/,'teorias de enfermagem'],[/historia da enf/,'historia e evolucao'],[/registros de enf|prontuario/,'registro: prontuario','514/2016'],[/admissao hosp/,'admissao: '],[/alta hosp/,'alta e transferencia'],
+  [/atencao basica pnab|atencao primaria|saude da familia/,'pnab parte'],[/humaniza/,'humanizacao (humaniza'],[/usuarios d[oa]s? (sus|saude)|1 820/,'direitos do paciente'],[/^legislacao do sus|diretrizes do sus|niveis de prev/,'fundamentos: sus'],[/violencia/,'violencia:','violencia sexual'],[/nao transmiss|dcnt/,'doencas e agravos nao'],
+];
+const E3_FORA=new Set(['405030','403587','404257','403825','404335','405199']);   // Informática, Português, Raciocínio, Matemática e Direito: não há tema disso no hospital
+function e3Termos(nome){
+  const n=granAppNorm(nome).replace(/[^a-z0-9]+/g,' ').trim(),r=new Set();
+  E3_PONTE.forEach(([x,...t])=>{if(x.test(n))t.forEach(y=>r.add(y));});
+  if(!r.size&&n.length>=6)r.add(granAppNorm(nome).trim());
+  return[...r];
+}
+function e3Fracos(){
+  const r=[];
+  granFracos(granPeriodo(45),200).filter(f=>!E3_FORA.has(f.m)).forEach(f=>{
+    // quanto pior o acerto, mais vezes o tema vai na lista: o jogo soma o peso de cada repetição.
+    // A matéria não vai: "Enfermagem" bateria com "Posto de Enfermagem" e chamaria sempre para lá.
+    const v=f.p<50?4:f.p<65?3:2;
+    e3Termos(f.n).forEach(t=>{for(let i=0;i<v;i++)r.push({materia:'',assunto:t,acerto:f.p});});
+  });
+  return r.slice(0,600);
+}
+function e3MandarFracos(q){try{const l=e3Fracos();if(l.length)q.contentWindow.postMessage({vdnFracos:l},'*');}catch(e){console.warn('3d temas',e);}}
 async function e3Abrir(id){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
   const a=e3Aberto={id,seg:0,url:'',prog:null,t:null};
@@ -15632,7 +15689,7 @@ async function e3Abrir(id){
     if(!txt)throw new Error('sem conteúdo');
     const c=e3Calco(prog),m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
     a.html=h;a.url=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
-    const q=document.getElementById('e3-quadro');q.src=a.url;
+    const q=document.getElementById('e3-quadro');q.onload=()=>e3MandarFracos(q);q.src=a.url;
     // algum navegador pode recusar o endereço blob dentro do quadro isolado: aí vai pelo srcdoc
     setTimeout(()=>{if(e3Aberto===a&&!a.ok){q.removeAttribute('src');q.srcdoc=h;}},6000);
     x.ab=todayStr();saveDB();
