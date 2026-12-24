@@ -93,6 +93,10 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - App: `granReceber` → `db.granDias[dia]={q,a,d:{disciplina:[q,a]},s:{assunto:[q,a]}}`, `db.granNomes`, `db.gran={em,desde,c,m}`.
   Em `questoesPorDia` vale o **maior** entre digitado e Gran (`granCreditar`); quem lança à mão chama `granDigitado(q,a)`.
   Total menor vindo do Gran não apaga (lá dá para limpar o histórico). A separação por matéria só existe nos últimos ~10 dias.
+- **Revisão sai com o Gran (v361):** `granBaixar()` roda a cada leitura; com `db.granRevMin` (10) questões do assunto ligado, conclui a revisão
+  vencida do tópico (nota pelo acerto: 80%+ = 4, 60%+ = 3, menos = 1, volta em até 7 dias). Ligação em `granVincMapa`: `db.granVinc[sub]` (à mão, `'-'` = não) →
+  tabela `#gran-vinculos` → nome idêntico. **Nunca ligar por semelhança** (crase não pode tirar os porquês); dois tópicos do mesmo assunto no mesmo
+  código = nenhum. Desfazer: `db.granBaixas` (7 dias). `revisions[].em` = dia em que foi feita. Revisões do Roteiro não entram.
 - Tema ← assunto: calculado na hora (`granAuto()` no closure do Roteiro) pelo mapa `#roteiro-gran`; não é gravado. `qaOf` usa o maior por dia.
 - Tela `screen-questoes` (botão "Questões" do menu, id `nav-simgeral`). Treinar, Provas, Caderno, Acervo e Dicas continuam, com link lá embaixo.
   `bancoBaixarTudo` gera o banco inteiro em ZIP (texto por matéria/chefão + `banco-completo.json`), para infográficos e resumos.
