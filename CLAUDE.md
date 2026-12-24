@@ -96,6 +96,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **iPad/celular (v363):** o Gran só aceita um aparelho por vez: entrar no iPad derruba o computador, e aí a extensão fica muda. Por isso existe o favorito do
   Safari (`granFavorito`, botão "Fez no iPad?" em Questões): roda na página do Gran, lê pelo `$nuxt.$axios` dela (nunca toca na credencial) e volta para o app com
   `#gran=<base64>`. O script no topo do `<head>` tira isso do endereço e guarda em `localStorage vdn_gran_ipad`; `granDoIpad` lança. A chave `db.gran.k` evita link alheio.
+- **Lançar no tópico (v364):** ele achou o favorito difícil. Na fila de revisão, "já fiz, lançar" pede só feitas e certas (`granMaoSalvar`), com a mesma regra de saída,
+  até para tópico sem ligação. `db.granMao[dia][tópico]=[feitas,certas,base lida,certas da base]`; `db.gran.p[dia]` = total esperado do dia. Quando o Gran é lido, vale o maior.
 - **Revisão sai com o Gran (v361/v362):** `granBaixar()` roda a cada leitura; com `db.granRevMin` (10) questões e `db.granRevPct` (80%) de acerto no
   assunto ligado, conclui a revisão vencida do tópico. Abaixo disso ele FICA (pedido do Leonardo). Toda baixa marca a volta pela escada (7 a 90 dias, repetindo
   90; só sobe com baixas provadas, `revisions[].g`; se `custou`, repete o degrau) e `revAntesDaProva` puxa para 14 a 3 dias antes de `db.examDate` o que voltaria depois dela. Nenhum tópico some sozinho. Ligação em `granVincMapa`: `db.granVinc[sub]` (à mão, `'-'` = não) →
