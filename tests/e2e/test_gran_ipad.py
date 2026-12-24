@@ -41,7 +41,11 @@ async def main():
 
         print('=== A) fora do Gran abre o Gran; sem conta avisa; erro avisa ===')
         await g.goto('https://exemplo.com/'); await g.evaluate(js); await g.wait_for_url(GRAN+'**')
-        await g.evaluate("()=>{logado=false}"); await g.evaluate(js); assert 'Entre na sua conta' in await g.evaluate(txt)
+        await g.evaluate("()=>{logado=false;window._st=setTimeout;window.setTimeout=(f,n)=>_st(f,n/20)}"); await g.evaluate(js); await g.wait_for_timeout(1800); assert 'Entre na sua conta' in await g.evaluate(txt)
+        await g.evaluate("()=>{window._n=$nuxt;$nuxt=undefined}"); await g.evaluate(js); await g.wait_for_timeout(400); assert 'Esperando o Gran' in await g.evaluate(txt)
+        await g.wait_for_timeout(5000); t=await g.evaluate(txt); assert 'não terminou de abrir' in t and 'Abrir o Painel do Gran' in t,t
+        await g.evaluate("()=>{logado=true;erro=500}"); await g.evaluate(js); await g.wait_for_timeout(200); await g.evaluate("()=>{$nuxt=_n}"); await g.wait_for_timeout(300)
+        assert 'não respondeu' in await g.evaluate(txt); await g.evaluate("()=>{window.setTimeout=_st}")
         await g.evaluate("()=>{logado=true;erro=401}"); await g.evaluate(js); await g.wait_for_timeout(300); assert 'Entre na sua conta' in await g.evaluate(txt)
         await g.evaluate("()=>{erro=500}"); await g.evaluate(js); await g.wait_for_timeout(300); assert 'não respondeu' in await g.evaluate(txt)
 
