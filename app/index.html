@@ -12926,7 +12926,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v369';
+const APP_VERSION='v370';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15658,22 +15658,76 @@ const E3_PONTE=[
   [/administracao segura|vias de admin/,'medicamentos i','vias, calculo'],[/calculo de med/,'calculo de dose'],[/farmacolog/,'medicamentos i:'],[/hipodermocl/,'hipodermoclise'],[/puncao venosa|acesso venoso|cateterismo venoso/,'via endovenosa','acessos vasculares'],[/transplante/,'transplante'],
   [/codigo de etica|cofen 564|negligencia/,'564/2017'],[/565 2017/,'565/2017'],[/etica prof|resolucoes cofen/,'564/2017','atos autorizados'],[/7 498|94 406/,'lei 7.498','decreto 94.406'],[/2 604/,'2.604'],[/5 905|conselhos federal/,'5.905'],[/processo de enf|358 2009|sistematizacao da assist/,'736/2024'],[/nanda|diagnosticos de enf/,'nanda'],[/noc e nic|taxonomia/,'enfermagem: ni','enfermagem: no'],
   [/teorias? d|wanda|orem|calista|imogine|peplau|jean watson|rogeres|necessidades? human|nightingale/,'teorias de enfermagem'],[/historia da enf/,'historia e evolucao'],[/registros de enf|prontuario/,'registro: prontuario','514/2016'],[/admissao hosp/,'admissao: '],[/alta hosp/,'alta e transferencia'],
+  [/8 080|lei organica da sau/,'= lei 8.080: bases e campo de atuacao','= lei 8.080: principios e organizacao','= lei 8.080: quem faz o que'],[/objetivos e atrib.*art 5/,'= lei 8.080: bases e campo de atuacao'],
+  [/principios e diretrizes art 7|organizacao da direcao e da gest/,'= lei 8.080: principios e organizacao'],[/competencia art 16|atribuicoes comuns|atribuicoes do sus/,'= lei 8.080: quem faz o que'],[/subsistema de a/,'= lei 8.080: indigena, domicilio e acompanhante'],
+  [/assistencia terap/,'= lei 8.080: medicamentos e conitec'],[/participacao complementar|funcionamento art 20|servicos privados de|gestao financeira|orcamento art 36/,'= lei 8.080: privado, telessaude e dinheiro'],
+  [/8 142|participacao da com/,'= lei 8.142: participacao e repasses'],[/controle social|conselhos? de saude|453/,'= lei 8.142: participacao e repasses','= conselhos de saude (resolucao 453)'],[/conferencia/,'= as 17 conferencias nacionais de saude'],
+  [/7 508/,'= decreto 7.508: regioes e acesso','= decreto 7.508: plano e listas','= decreto 7.508: comissoes e contrato'],[/politica nacional de atencao basica|atencao basica pnab/,'= pnab: bases e principios','= pnab: equipes e numeros','= pnab: quem faz o que'],
+  [/evolucao hist.*(sus|unico)|historia das polit|reforma sanit/,'= ditadura e reforma sanitaria','= nasce o sus (1987 a 1993)','= da colonia aos institutos'],[/normas operac|pacto pela/,'= organizar o sus (1991 a 2011)'],[/sistema unico de saude( sus)?$|estrutura e organizacao do sus/,'= direito a saude (cf, arts. 196 a 198)','= lei 8.080: principios e organizacao'],
+  [/seguridade/,'= seguridade social (cf, arts. 194 e 195)'],[/redes? de atencao a sau/,'redes de atencao a saude'],[/atencao hospitalar|pnhosp/,'= atencao hospitalar: bases e assistencia','= atencao hospitalar: gestao e contrato'],[/populacao negra/,'= saude da populacao negra (portaria 992)'],
+  [/lgbt|lesbicas/,'= saude integral lgbt (portaria 2.836)'],[/educacao em sau|educacao popular|promocao da sau/,'= educacao e promocao da saude'],[/sistemas? de informac|sinan|siab/,'= sistemas de informacao em saude'],[/pnvs|vigilancia em saude/,'= vigilancia em saude (pnvs): bases'],[/nao transmiss|dcnt/,'= plano de dant 2021 a 2030: as 23 metas'],
+  // leis que o Gran às vezes põe fora de Direito Administrativo
+  [/improbidade/,'= improbidade: os atos','= improbidade: as sancoes'],[/12 846|anticorrup/,'= lei anticorrupcao'],[/12 527|acesso a informacao/,'= lei de acesso a informacao'],[/13 709|lgpd|protecao de dados/,'= lgpd: os dados','= lgpd: direitos e sancoes'],[/14 133|licitac/,'= licitacao','contratos administrativos'],[/9 784/,'= processo: ate a decisao','= anular e recorrer'],
   [/atencao basica pnab|atencao primaria|saude da familia/,'pnab parte'],[/humaniza/,'humanizacao (humaniza'],[/usuarios d[oa]s? (sus|saude)|1 820/,'direitos do paciente'],[/^legislacao do sus|diretrizes do sus|niveis de prev/,'fundamentos: sus'],[/violencia/,'violencia:','violencia sexual'],[/nao transmiss|dcnt/,'doencas e agravos nao'],
 ];
-const E3_FORA=new Set(['405030','403587','404257','403825','404335','405199']);   // Informática, Português, Raciocínio, Matemática e Direito: não há tema disso no hospital
-function e3Termos(nome){
-  const n=granAppNorm(nome).replace(/[^a-z0-9]+/g,' ').trim(),r=new Set();
+// As matérias da universidade (5º e 6º andar) têm tabela própria: "tempo", "ato" ou "recurso" querem dizer outra coisa em cada uma.
+// Aqui vale só a primeira linha que bater, e o título vai inteiro. O "= " na frente impede que "Redes" chame também "Redes de Atenção".
+const E3_RL=[
+  [/falac|sofisma/,'= argumentos e deducao'],[/negac|equivalenc|morgan|condicao suficiente|implicac/,'= equivalencias e negacoes'],[/silogis|argument|modus|dilema|inferencia|conclus|deduc|validade|raciocinio critico/,'= argumentos e deducao'],
+  [/probabilidade|bayes|eventos indep/,'= probabilidade'],[/contagem|combina|arranjo|permuta|multiplicativo|casa dos pombos/,'= contagem'],[/calendario|datas|orientac/,'= orientacao e calendario'],[/progressao|\bpa\b|\bpg\b/,'= pa e pg'],[/sequenc|serie|padroes|paginas/,'= sequencias e padroes'],
+  [/diagrama|conjuntos?$|conjuntos? (de|e|operac)|venn/,'= conjuntos'],[/media|moda\b|mediana|desvio|varian/,'= media, moda e mediana'],[/grafico|tabelas? (de freq|e graf)|estatistic/,'= graficos e tabelas'],[/juros|montante|capitaliz/,'= juros'],[/desconto|taxa/,'= descontos e taxas'],
+  [/porcent|proporc|razao|regra de tres/,'= porcentagem e proporcao'],[/equac|func(ao|oes)\b|inequac|sistemas? linear/,'= equacoes e funcoes'],[/numeros|numeric|frac|quatro operac|aritmetic|mmc|mdc|divisib|potenc|\bradic/,'= numeros e operacoes'],
+  [/proposi|conectiv|tabelas? verda|tautolog|contradic|conting|conjunc|disjunc|condicional|quantificador|sentencas|logica|verdades e ment|operador/,'= proposicoes e conectivos'],
+];
+const E3_PONTE_M={
+  '404257':E3_RL,'403825':E3_RL,
+  '403587':[
+    [/crase|acento grave/,'= crase'],[/colocac|proclise|enclise|mesoclise/,'= lugar do pronome'],[/regencia/,'= regencia'],[/concordancia nom/,'= concordancia do nome'],[/concordancia/,'= concordancia do verbo'],[/\boficial\b(?! e acent)|correspondencia|vocativo e fecho/,'= redacao oficial'],
+    [/virgula/,'= virgula'],[/pontuacao|dois pontos|travess|aspas|parentes|reticenc|ponto e virg/,'= virgula','= outros sinais'],[/acentua|prosodia|\bacentos?\b|oxiton|hiatos/,'= acentuacao'],[/ortogra|emprego das? letra|hifen|\bgrafia|mal mau|mas mais|onde aonde|porque|maiuscula/,'= ortografia'],
+    [/reescrit|equivalencia|substituic|reorganiz|mudanca de posic|efeitos de sentidos?|vozes do verbo|voz ativa/,'= reescrita de frases'],[/adjetivas|subordinad.*substantivas|palavra que\b|pronome relativo|cujo/,'= oracoes com que'],[/subordinad.*adverb|adverbiais|reduzidas/,'= oracoes de circunstancia'],[/coordenad|periodo composto|assindet/,'= oracoes lado a lado'],
+    [/operadores arg|conectiv|conjunc|sequenciac/,'= conectores'],[/coesao|referencia|anafora|catafora|coerencia/,'= retomadas no texto','= conectores'],[/^adverb/,'= verbo e ligacoes'],[/linguagem|variacao (ling|dia)/,'= figuras e linguagem'],[/\btempos?\b|modos? verb|correlacao verbal|flexao verbal|flexoes verbais|subjuntivo|imperativo|gerundio|infinitivo|indicativo/,'= tempos e modos do verbo'],
+    [/pronom/,'= pronomes'],[/adjunto|sujeito|predica|objeto|aposto|complement|analise sint|termos|agente da pass|morfossintaxe do per|transitiv|vocativo/,'= termos da oracao'],[/verb|adverb|preposic|interjeic/,'= verbo e ligacoes'],[/substantiv|adjetiv|artigos?$|artigo (def|indef)|numera|classes? (de palavras|gram)|morfolog/,'= substantivo, adjetivo, artigo'],
+    [/figuras|catacrese|elipse|pleonasmo|sinestesia|hiperbole|metafora|metonim|ironia|funcoes da ling|funcao (cona|emot|fati|meta|poet|refer)|denotat|conotat|niveis de ling|variac|linguagem/,'= figuras e linguagem'],[/sinonim|antonim|homonim|paronim|polissem|semantic|vocabul|significa|hiperonim|ambiguidade|neologism|campo lex/,'= significado das palavras'],
+    [/tipos? (de texto|textua|injunt|descr|narr|diss)|generos|tipologia|narra|descri|dissert|noticia|cronica|charge|discurso|propaganda/,'= tipos de texto'],[/paragrafo|argument|\btese\b|introducao|conclusao/,'= paragrafo e argumento'],[/interpretac|compreens|inferencia|leitura|ideia|intertext|pressupost|sentidos do texto|estruturas linguist/,'= interpretacao'],
+  ],
+  '405030':[
+    [/malware|virus|trojan|worm|ransom|spyware|adware|rootkit|firewall|bot e|keylog|pragas|backdoor|antispy/,'= malware e firewall'],[/phishing|golpe|senha|engenharia social|autentic|criptogra|certificad|assinatura digital|pharming|hoax|biometr|seguranca|confidenc|integridade|duas etapas|spoof|ataque/,'= golpes e senhas'],[/backup/,'= backup'],
+    [/formulas|func(ao|oes) |alca de preench/,'= excel: formulas'],[/excel|planilha|calc\b|celula|grafico|tabela din|classificacao e filt|validacao de dados/,'= excel: formulas','= excel: dados e graficos'],[/power ?point|slide|impress\b|apresentac/,'= powerpoint'],
+    [/controlar alter|guia revis|criar pdf|\bpdf\b|contagem de pal/,'= word: revisar e pdf'],[/word|writer|editor de texto|mala direta|quebra|cabecalho|sumario/,'= word: criar','= word: revisar e pdf'],[/teams|meet|videoconf|reunio|skype|zoom/,'= teams e meet'],[/workspace|g suite|google doc|365|office online/,'= google e microsoft 365'],
+    [/nuvem|cloud|drive$|dropbox|icloud|saas|paas|iaas/,'= nuvem'],[/e ?mails?\b|outlook|thunderbird|gmail|webmail|correio|caixa de (ent|sai)|campo |anexo|spam/,'= e-mail'],[/prompt(?! de com)/,'= prompts'],[/inteligencia art|chatgpt|copilot|machine|aprendizado de/,'= ia: conceitos e ferramentas'],
+    [/busca|pesquisa|download|upload/,'= pesquisa e downloads'],[/navega|browser|chrome|firefox|edge|safari|cookies|favorit|abas|historico$|anonim|inprivate/,'= navegadores'],[/android|\bios\b|moveis|smartphone/,'= android e ios'],[/arquivos?\b|pastas?|lixeira|extens|diretor|compacta/,'= arquivos e lixeira'],
+    [/windows|atalho|area de trab|barra de tar|botao inic|painel de cont|gerenciador de tar|janelas|sistemas? operac|explorador|^ctrl|^alt/,'= windows: tela e atalhos'],[/\bredes?\b|internet|intranet|extranet|protocol|tcp|\bip\b|ipv|dns|http|roteador|switch|wi ?fi|wireless|ethernet|\blan\b|\bwan\b|vpn|url|ftp|topolog|cabo/,'= redes'],
+    [/hardware|software|memori|process|placa|disco|perifer|monitor|impressora|teclado|\bbios\b|barramento|conceitos basicos em|\bssd\b|computador|unidades/,'= hardware e software'],
+  ],
+  '405199':[
+    [/tribunal de contas|tribunais de contas|controle externo|fiscalizacao cont/,'= controle e tribunal de contas'],[/seguridade|artigos? 19[4-9]|da saude|saude artigo/,'= saude na constituicao'],[/ministerio publico|defensoria|advocacia|procuradoria|funcoes essenc/,'= funcoes essenciais a justica'],
+    [/legislativ|congresso|camara dos|senado|parlament|inquerito|emendas? (a|con)|medidas? prov|deputad|senador/,'= poder legislativo'],[/executiv|presidente|ministros? de est|judiciari|supremo|superior trib|tribuna|conselho nacional de just|juiz|justica|crimes de resp/,'= executivo e judiciario'],
+    [/administracao pub|artigos? (37|38|39|40|41)\b|servidor|cargo|concurso|teto de|estabilidade|regime prop/,'= administracao publica'],[/remedio|habeas|mandado|acao popular|penas?\b|pris|penal/,'= direitos: penas e remedios'],[/direitos? (e deveres )?individ|art(igo)? 5\b|vida|liberdade|igualdade|propriedade|direitos e garantias/,'= direitos: vida e liberdade','= direitos: penas e remedios'],
+    [/direitos? socia|trabalhador|sindica|artigos? (6|7|8)\b/,'= direitos sociais'],[/fundamentais titulo i|principios fund|fundamentos d|objetivos fund|relacoes internac/,'= principios fundamentais'],[/uniao|municip|estados?( |$).*(feder|artigo 2)|distrito fed|competencias?\b|organizacao do est|organizacao pol|interven|territor|federa/,'= uniao, estados, municipios'],
+    [/constitucionalid|eficacia|poder const|teoria|classificac|supremacia|hermeneut|interpretac.*const|conceito|recepcao|preambulo/,'= a constituicao no topo'],
+  ],
+  '404335':[
+    [/improbidade.*(san|pen|proc|presc)|sancoes.*improb/,'= improbidade: as sancoes'],[/improbidade|8 429/,'= improbidade: os atos','= improbidade: as sancoes'],[/12 846|anticorrup|acordo de leni/,'= lei anticorrupcao'],[/12 527|acesso a inform|pedido de acesso/,'= lei de acesso a informacao'],[/lgpd|13 709|dados pessoais/,'= lgpd: os dados','= lgpd: direitos e sancoes'],
+    [/transparencia|13 460|ouvidoria/,'= transparencia publica'],[/licitac|pregao|14 133|dispensa|inexigib|habilitac|concorrencia|registro de prec|edital/,'= licitacao'],[/contrato|contratac|garantias|reequil/,'contratos administrativos'],[/governanca|gestao de risc|controle intern|integridade/,'= governanca e riscos'],
+    [/sindicancia|disciplinar|\bpad\b|demiss|penalidad|acusacao/,'= sindicancia e pad'],[/conselhos? (prof|de fisc)|autarquia/,'= conselhos profissionais'],[/empregad|emprego pub|celetist/,'= empregado publico'],[/recurso|anulac|revogac|convalid|decadenc|reformatio|revisao adm/,'= anular e recorrer'],
+    [/processo adm|9 784|motivacao do proc|inicio do proc|decisao/,'= processo: ate a decisao'],[/poder(es)?\b|policia|abuso|desvio de|excesso/,'= poderes e abuso de poder'],[/principio|impessoal|moralidade|razoab|supremacia|limpe/,'= principios da administracao'],
+    [/\batos?\b|atribut|autoexec|presuncao|imperativ|discricion|vinculad|motivo|elementos/,'= atos administrativos'],[/orgao|fontes|conceito.*direito|administracao (dir|ind|pub|em sent)|descentral|desconcent|entidad|fundac|empresas? pub|sociedades? de|organizac/,'= estado, orgaos e fontes'],
+  ],
+};
+function e3Termos(nome,m){
+  const n=granAppNorm(nome).replace(/[^a-z0-9]+/g,' ').trim(),r=new Set(),p=E3_PONTE_M[m];
+  if(p){const x=p.find(([x])=>x.test(n));return x?x.slice(1):[];}
   E3_PONTE.forEach(([x,...t])=>{if(x.test(n))t.forEach(y=>r.add(y));});
   if(!r.size&&n.length>=6)r.add(granAppNorm(nome).trim());
   return[...r];
 }
 function e3Fracos(){
   const r=[];
-  granFracos(granPeriodo(45),200).filter(f=>!E3_FORA.has(f.m)).forEach(f=>{
+  granFracos(granPeriodo(45),200).forEach(f=>{
     // quanto pior o acerto, mais vezes o tema vai na lista: o jogo soma o peso de cada repetição.
     // A matéria não vai: "Enfermagem" bateria com "Posto de Enfermagem" e chamaria sempre para lá.
     const v=f.p<50?4:f.p<65?3:2;
-    e3Termos(f.n).forEach(t=>{for(let i=0;i<v;i++)r.push({materia:'',assunto:t,acerto:f.p});});
+    e3Termos(f.n,f.m).forEach(t=>{for(let i=0;i<v;i++)r.push({materia:'',assunto:t,acerto:f.p});});
   });
   return r.slice(0,600);
 }
