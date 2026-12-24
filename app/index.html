@@ -12926,7 +12926,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v366';
+const APP_VERSION='v367';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15109,15 +15109,23 @@ function granFavorito(K,VALE){
   D.body.appendChild(v);
   function bot(t,f,cor){var b=D.createElement('button');b.textContent=t;b.style.cssText='display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;font:inherit;background:'+cor+';color:'+(cor==='#4cc3ff'?'#04121c':'#fff');b.onclick=f;v.appendChild(b);}
   function fim(t){v.textContent=t;bot('Fechar',function(){v.remove();},'#26364d');}
-  v.textContent='Lendo suas questões…';
-  var n=window.$nuxt,st=n&&n.$store&&n.$store.state.auth;
-  if(!n||!n.$axios)return fim('A página do Gran ainda está abrindo. Espere um pouco e toque de novo.');
-  if(st&&!st.loggedIn)return fim('Entre na sua conta do Gran e toque de novo.');
+  v.textContent='Esperando o Gran terminar de abrir…';
+  var n=null;
   var ja={};try{ja=JSON.parse(localStorage.getItem('vdn_env'))||{};if(ja.k!==K)ja={};}catch(e){}
   var env=ja.d||{},num=function(x){return Math.max(0,parseInt(x,10)||0);};
   function ler(c){return n.$axios.get('/v1/dashboard/rendimento'+c,{ignoreCache:true}).then(function(r){
     var d=r&&r.data&&r.data.data;return new Promise(function(ok){setTimeout(function(){ok(Array.isArray(d)?d:[]);},200);});});}
   (async function(){
+    /* A questão aparece na tela antes de o Gran carregar por dentro, e no iPad isso demora: espera, em vez de mandar tocar de novo. */
+    for(var w=0,s=0;;w++){
+      if(!v.isConnected)return;
+      n=window.$nuxt;var st=n&&n.$store&&n.$store.state.auth;
+      if(n&&n.$axios&&(!st||st.loggedIn))break;
+      if(n&&n.$axios&&++s>40)return fim('Entre na sua conta do Gran e toque de novo.');
+      if(w>150){fim('O Gran não terminou de abrir nesta página. Toque no botão, espere o Painel e use o favorito lá.');bot('Abrir o Painel do Gran',function(){location.href=G+'aluno/dashboard';},'#4cc3ff');return;}
+      await new Promise(function(ok){setTimeout(ok,400);});
+    }
+    v.textContent='Lendo suas questões…';
     var dias=await ler('?dias=10'),out={},mais=0,tam=0;
     dias=dias.map(function(x){var p=String(x.dia).split('/');return{d:p.length===3?'20'+p[2].slice(-2)+'-'+p[1]+'-'+p[0]:'',q:num(x.respondidas),a:num(x.acertos)};})
       .filter(function(x){return x.d&&x.q&&env[x.d]!==x.q;}).sort(function(a,b){return a.d<b.d?1:-1;});
@@ -15157,7 +15165,7 @@ function granIpadModal(){
     <li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e em <b>Adicionar a Favoritos</b>. Se não aparecer, toque antes em <b>Ver Mais</b>. Troque o nome para <b>Enviar ao Vale</b> e salve.</li>
     <li>Abra a <b>barra lateral</b> do Safari e entre em <b>Favoritos</b>. Segure o dedo em <b>Enviar ao Vale</b> e toque em <b>Editar</b>.</li>
     <li>Apague o endereço todo, segure o dedo no campo e toque em <b>Colar</b>. Salve.</li></ol>
-    <p><b>Para usar:</b> no Gran, pelo Safari, termine as questões, toque no favorito <b>Enviar ao Vale</b> e em <b>Enviar para o Vale</b>. A plataforma abre com as questões novas.</p>
+    <p><b>Para usar:</b> abra o Gran no Safari (se ele abrir dentro da plataforma, toque na <b>bússola</b>, no canto de cima). Terminou as questões, toque no favorito <b>Enviar ao Vale</b> e em <b>Enviar para o Vale</b>. A plataforma abre com as questões novas.</p>
     <p class="q-m">Só vão os números, e nada conta em dobro. Se preferir digitar, use <b>✍️ já fiz, lançar</b>, em Revisões.</p>`);
 }
 // Lança o que o favorito trouxe, quando a conta terminar de abrir
