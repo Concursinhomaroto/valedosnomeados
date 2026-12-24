@@ -15,7 +15,7 @@ def seed():
 async def main():
     async with async_playwright() as p:
         b,page,errs=await setup_page(p,seed())
-        await page.evaluate("()=>{window.__VDN_LIGAR=[];recursosAplicar();window.confirm=()=>true;return true;}")
+        await page.evaluate("()=>{window.__VDN_LIGAR=['plano'];recursosAplicar();window.confirm=()=>true;return true;}")
 
         print('=== A) Agenda desligada: some do menu, a tela volta pro Painel, nao monta nada, dados guardados ===')
         r=await page.evaluate("""()=>{const vis=id=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display!=='none';};

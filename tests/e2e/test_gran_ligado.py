@@ -81,10 +81,22 @@ async def main():
           return [antes,q,db.roteiro.g[id][todayStr()].q];}""")
         assert r==[False,10,10],r
 
-        print('=== I) revisão de tema de outro plano entra na fila do Painel ===')
+        print('=== I) revisões: só o que cai na prova do plano ativo ===')
         r=await page.evaluate("""()=>{db.roteiro.s.esp01={d:addDays(todayStr(),-8)};showScreen('dashboard');
-          const a=roteiroGet().revsHoje(15);roteiroRevFeita('esp01',1);return [a.lista.map(x=>x.id+x.n),document.getElementById('hoje-revisoes').innerText.includes('Semiologia'),db.roteiro.r.esp01];}""")
-        assert r[0]==['esp011','esp017'] and r[1] and r[2]['1'],r
+          const fora=roteiroGet().revsHoje(15).lista.map(x=>x.id);
+          db.roteiro.plan='ebserh';const a=roteiroGet().revsHoje(15);renderDashboard();roteiroRevFeita('esp01',1);
+          const o=[fora,a.lista.map(x=>x.id+x.n),document.getElementById('hoje-revisoes').innerText.includes('Semiologia'),db.roteiro.r.esp01];
+          db.roteiro.plan='fiscal';return o;}""")
+        assert r[0]==[] and r[1]==['esp011','esp017'] and r[2] and r[3]['1'],r
+        r=await page.evaluate("""()=>{const d=addDays(todayStr(),-3),dois=()=>revCandidatos().map(c=>c.sub.id).sort().join();
+          const mk=(id,n)=>({id,name:n,icon:'x',subtopics:[{id:'s'+id,name:n+' a',studied:true,studiedAt:d}]});
+          db.topics.k1=[mk('t1','Legislação de Enfermagem'),mk('t2','Pediatria e estética')];
+          ['st1','st2'].forEach(s=>db.revisions[s]=[{date:d,completed:false}]);
+          const o={fiscal:dois(),pausados:[...fcTopicosPausados()].join()};
+          db.roteiro.plan='ebserh';o.ebserh=dois();db.roteiro.plan='fiscal';
+          revFocoAbrir();document.querySelector('#rev-foco-l [data-t="t2"]').click();revFocoSalvar();o.escolha=dois();o.g=JSON.stringify(db.revFoco);
+          revFocoSalvar(true);o.volta=dois();o.revs=db.revisions.st2[0].date===d;return o;}""")
+        assert r=={'fiscal':'st1','pausados':'t2','ebserh':'st1,st2','escolha':'st1,st2','g':'{"fiscal":{"t2":1}}','volta':'st1','revs':True},r
 
         print('=== J) tela Questões e o ZIP do banco ===')
         r=await page.evaluate("""async()=>{ACERVO_PRONTO=true;db.acervo=[
@@ -93,7 +105,7 @@ async def main():
           showScreen('questoes');const t=document.getElementById('questoes-content').innerText;
           const z=new Uint8Array(await (await zipMontar(bancoArquivos())).arrayBuffer());let s='';z.forEach(x=>s+=String.fromCharCode(x));
           return {t,nav:document.getElementById('nav-simgeral').classList.contains('active'),z:btoa(s)};}""")
-        assert r['nav'] and 'Gran ligado' in r['t'] and 'Enfermagem' in r['t'] and 'Conselhos' in r['t'],r['t']
+        assert r['nav'] and 'Gran lido' in r['t'] and 'Enfermagem' in r['t'] and 'Conselhos' in r['t'],r['t']
         import base64,io,zipfile
         z=zipfile.ZipFile(io.BytesIO(base64.b64decode(r['z']))); assert z.testzip() is None
         assert 'Saúde Pública/Lei 8.080.txt' in z.namelist(),z.namelist()
