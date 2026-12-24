@@ -128,6 +128,10 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - O monitor de travadas usa `longtask` quando existe; atraso de ~750 ms com aba coberta é throttling do navegador, não travada.
 
 ## Estilo
+- **Vocabulário (v358, decisão do Leonardo: "Moderno, com níveis e conquistas"):** nada de medieval na tela. Reino = **matéria**, chefão = **assunto**,
+  miniboss = **tópico**. Os nomes internos NÃO mudaram (`kingdoms`, `topics`, `subtopics`, `reino*`, `chefao*`, chaves do banco) e os comentários antigos
+  usam os termos velhos: não "corrigir" identificadores. Níveis em `LEVEL_TITLES`; títulos em `ACHIEVEMENTS_REGISTRY` (ids intocados). Sem dragão, espada,
+  castelo nem fonte Cinzel. A marca "Vale dos Nomeados" continua.
 - Tema claro/escuro via variáveis (`--panel`, `--border`, `--text`, `--muted`, `--accent`, `--green-t`, `--red-t`...).
   Cores de texto de aviso: usar as variáveis `-t`. Conferir contraste nos dois temas.
 - Comentários em português explicando o **porquê** (a base inteira segue isso).

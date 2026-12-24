@@ -80,7 +80,7 @@ async def main():
         r=await page.evaluate("""()=>{const t=fluxoColarPromptTexto('%s');
           return {n:t.length,
             material:t.indexOf('30 mL/kg de cristaloide')>=0,
-            assunto:t.indexOf('MINIBOSS/ASSUNTO ESPECÍFICO: Choque septico')>=0,
+            assunto:t.indexOf('TÓPICO/ASSUNTO ESPECÍFICO: Choque septico')>=0,
             formato:t.indexOf('FORMATO EXATO')>=0,
             teto:t.indexOf('No MÁXIMO 25 nós')>=0,
             naoInvente:t.indexOf('Não invente nada que não esteja nele')>=0};}"""%SUB)

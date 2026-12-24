@@ -58,7 +58,7 @@ async def main():
         assert r['largo'] and r['temResumoH'] and r['temPratica']
         assert r['nosFluxo']>=3, r['nosFluxo']
         assert any('Revisei' in x for x in r['botoes']) and any('Esqueci' in x for x in r['botoes'])
-        assert any('miniboss' in x for x in r['botoes'])
+        assert any('tópico' in x for x in r['botoes'])
         print('   OK\n')
 
         print('=== B) sem resumo e sem fluxograma: comunica e oferece os dois caminhos ===')
@@ -75,7 +75,7 @@ async def main():
         assert r2['vazios']==2, r2['vazios']
         assert 'ainda não tem resumo' in r2['txt'] and 'ainda não tem fluxograma' in r2['txt']
         assert any('Gerar resumo' in x for x in r2['gerar']) and any('Gerar fluxograma' in x for x in r2['gerar'])
-        assert sum(1 for x in r2['gerar'] if 'miniboss' in x)==2
+        assert sum(1 for x in r2['gerar'] if 'tópico' in x)==2
         print('   OK\n')
 
         print('=== C) so um dos dois faltando ===')

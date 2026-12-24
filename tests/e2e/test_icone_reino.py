@@ -1,5 +1,5 @@
 # Um item da fila apareceu com "??" no lugar do icone do reino. A fila era o unico lugar
-# que imprimia k.icon cru — o resto do app ja usava `k.icon||'🏰'`. Mas o `||` nao resolve
+# que imprimia k.icon cru — o resto do app ja usava `k.icon||'📚'`. Mas o `||` nao resolve
 # icone CORROMPIDO (U+FFFD nao e vazio), entao precisa de um tratamento proprio.
 import asyncio, json, sys
 sys.path.insert(0,'.')
@@ -18,7 +18,7 @@ async def main():
         print('=== A) a funcao troca o corrompido e o vazio, e nao mexe no bom ===')
         r=await page.evaluate("()=>['\\uFFFD\\uFFFD','','  ','📖','💊'].map(x=>[JSON.stringify(x),iconeReino(x)])")
         for orig,saida in r: print('   %-14s -> %s'%(orig,saida))
-        assert r[0][1]=='🏰' and r[1][1]=='🏰' and r[2][1]=='🏰'
+        assert r[0][1]=='📚' and r[1][1]=='📚' and r[2][1]=='📚'
         assert r[3][1]=='📖' and r[4][1]=='💊'
         print('   OK\n')
 
@@ -31,7 +31,7 @@ async def main():
           db.revOrcamentoMin=240;
           filterRevs('fila',document.querySelector('#screen-revisions .filter-row .chip'));
           const t=document.getElementById('revisions-list').textContent;
-          return {temFFFD:t.indexOf('\\uFFFD')>=0, temCastelo:t.indexOf('🏰')>=0,
+          return {temFFFD:t.indexOf('\\uFFFD')>=0, temCastelo:t.indexOf('📚')>=0,
                   temLivro:t.indexOf('📖')>=0};
         }""")
         print('   sobrou algum U+FFFD na tela: %s'%r2['temFFFD'])
@@ -44,7 +44,7 @@ async def main():
         r3=await page.evaluate("""async()=>{revAbrirTela('s1');await new Promise(r=>setTimeout(r,200));
           const t=document.getElementById('modal-body').textContent;
           revFecharTela();
-          return {temFFFD:t.indexOf('\\uFFFD')>=0,temCastelo:t.indexOf('🏰')>=0};}""")
+          return {temFFFD:t.indexOf('\\uFFFD')>=0,temCastelo:t.indexOf('📚')>=0};}""")
         print('   U+FFFD: %s · castelo: %s'%(r3['temFFFD'],r3['temCastelo']))
         assert not r3['temFFFD'] and r3['temCastelo']
         print('   OK\n')
@@ -73,7 +73,7 @@ async def editar():
         print('   campo veio preenchido com: %s (nao com "??")'%r['pre'])
         print('   avisou que estava corrompido: %s'%r['avisou'])
         print('   depois de salvar: icon=%s · nome=%s'%(r['icone'],r['nome']))
-        assert r['pre']=='🏰' and r['avisou'] and r['icone']=='💊' and r['nome']=='Enfermagem'
+        assert r['pre']=='📚' and r['avisou'] and r['icone']=='💊' and r['nome']=='Enfermagem'
         print('   OK\n')
         print('=== E) e o campo nao aceita gravar lixo de volta ===')
         r2=await page.evaluate("""async()=>{
@@ -83,7 +83,7 @@ async def editar():
           return db.kingdoms.find(x=>x.id==='k3').icon;
         }""")
         print('   tentei salvar U+FFFD -> ficou: %s'%r2)
-        assert r2=='🏰'
+        assert r2=='📚'
         print('   OK\n')
         graves=[e for e in errs if 'selectedPixTier' not in e]
         print('erros de JS: %s'%(graves or 'nenhum'))

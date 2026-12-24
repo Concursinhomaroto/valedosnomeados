@@ -176,7 +176,7 @@ async def main():
                   opBoss:[...sel('Imunização').options].filter(o=>o.value.startsWith('boss:')).map(o=>o.value+'='+o.textContent)};}""")
         print('   PCR sugere %s (%s) · opções de boss: %s'%(r['pcr'],r['via'],r['opBoss']))
         assert r['pcr']=='boss:tUrg' and 'grupo' in r['via']                    # pelo grupo das dicas
-        assert 'boss:tVac=👑 Boss inteiro: Vacinação' in r['opBoss']
+        assert 'boss:tVac=📚 Assunto inteiro: Vacinação' in r['opBoss']
         await pg3.evaluate("""()=>{const i=dicasResolverGrupos.findIndex(g=>g.nome==='Imunização');const el=document.getElementById('dicas-ligar-'+i);
           el.value='boss:tVac';el.dispatchEvent(new Event('change'));dicasLigarTodas();}""")
         r=await pg3.evaluate("""()=>({ds:db.dicas.map(d=>d.titulo+'|'+(d.subId||'')+'|'+(d.topicId||'')),toast:window.__toasts.slice(-1)[0],
@@ -192,11 +192,11 @@ async def main():
         r=await pg3.evaluate("""()=>{const d=db.dicas.find(x=>x.titulo==='BCG sem cicatriz');const card=document.getElementById('dica-'+d.id);
           return {etq:card.querySelector('.dica-etq-boss').textContent,treino:card.querySelector('.dica-treino').innerText.replace(/\s+/g,' ').trim()};}""")
         print('   cartão: etiqueta "%s" · %s'%(r['etq'],r['treino']))
-        assert r['etq']=='👑 Vacinação' and r['treino'].startswith('📚 2 questões no Acervo · você acerta 67% (2 de 3')
+        assert r['etq']=='📚 Vacinação' and r['treino'].startswith('📚 2 questões no Acervo · você acerta 67% (2 de 3')
         await pg3.click('.dica-etq-boss >> nth=0')
         r=await pg3.evaluate("()=>({n:dicasAplicarFiltros().length,chip:document.getElementById('dicas-chips-assunto').innerText})")
         print('   filtro do boss: %s dicas · chip "%s"'%(r['n'],r['chip'].replace(chr(10),' ')))
-        assert r['n']==3 and 'Vacinação (boss inteiro)' in r['chip']
+        assert r['n']==3 and 'Vacinação (assunto inteiro)' in r['chip']
         r=await pg3.evaluate("""()=>{dicaTreinarBoss('tVac');return {titulo:treinoSessao&&treinoSessao.titulo,
           subs:treinoSessao?[...new Set(treinoSessao.itens.map(i=>i.subId))].sort():[]};}""")
         print('   treinar o boss: %s'%r)

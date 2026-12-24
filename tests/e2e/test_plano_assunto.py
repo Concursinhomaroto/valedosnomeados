@@ -41,7 +41,7 @@ async def main():
             rotulo:document.querySelector('#nav-plano .nav-label').textContent,txt:el.innerText.replace(/\\s+/g,' ')};}""")
         print('   ',r['ini'],r['e1'],r['e3'])
         assert r['tela']==['screen-plano'] and r['nav'] and r['rotulo']=='Plano' and r['ini']['chefes']==0 and r['ini']['aviso'] and len(r['ini']['cards'])==2
-        assert '1 chefe ·' in r['ini']['cards'][1] and 'Enfermagem' in r['ini']['cards'][0] and '0 de 4 assuntos' in r['ini']['cards'][0] and '2 chefes' in r['ini']['cards'][0]
+        assert '1 assunto ·' in r['ini']['cards'][1] and 'Enfermagem' in r['ini']['cards'][0] and '0 de 4 assuntos' in r['ini']['cards'][0] and '2 assuntos' in r['ini']['cards'][0]
         assert r['e1']['chefes']==2 and r['e1']['itens']==4 and r['e1']['aberto'] and r['e2']['chefes']==1 and r['e2']['itens']==2 and 'Sintaxe' in r['e2']['txt'] and r['e3']['chefes']==0
         assert '0 de 6 assuntos estudados' in r['txt']
         print('   OK\n')

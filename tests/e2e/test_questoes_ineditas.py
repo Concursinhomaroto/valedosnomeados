@@ -86,7 +86,7 @@ async def main():
           const al=tqAlvos().map(a=>[a.nome,a.sub?a.sub.id:null]);const p=tqPromptTexto();
           const aviso=document.getElementById('tq-card').innerText;
           const habil=![...document.querySelectorAll('#tq-card button')].find(b=>b.textContent.includes('Copiar prompt')).disabled;
-          return {al,lista:p.includes('1. puerperio\\n2. Tema Inexistente XYZ'),valem:p.includes('valem exatamente como estão'),semMini:!p.includes('Pré-natal'),jaTem:p.includes('1. puerperio — já tenho'),aviso:aviso.includes('"Tema Inexistente XYZ" não existe como miniboss')&&aviso.includes('→ miniboss'),habil,lista2:JSON.parse(JSON.stringify(tq.lista))};}""")
+          return {al,lista:p.includes('1. puerperio\\n2. Tema Inexistente XYZ'),valem:p.includes('valem exatamente como estão'),semMini:!p.includes('Pré-natal'),jaTem:p.includes('1. puerperio — já tenho'),aviso:aviso.includes('"Tema Inexistente XYZ" não existe como tópico')&&aviso.includes('→ tópico'),habil,lista2:JSON.parse(JSON.stringify(tq.lista))};}""")
         print('   ',r)
         assert r['al']==[['puerperio','s2'],['Tema Inexistente XYZ',None]] and r['lista'] and r['valem'] and r['semMini'] and r['jaTem'] and r['aviso'] and r['habil']
         r=await page.evaluate("""()=>{const j=[

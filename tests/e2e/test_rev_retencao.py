@@ -78,7 +78,7 @@ async def main():
         print('=== D) o item mostra de onde veio a retencao ===')
         r3=await page.evaluate("""()=>{filterRevs('fila',document.querySelector('#screen-revisions .filter-row .chip'));
           const t=document.getElementById('revisions-list').textContent.replace(/\\s+/g,' ');
-          return {t, temAssunto:t.indexOf('do assunto')>=0, temChefao:t.indexOf('do chefão')>=0};}""")
+          return {t, temAssunto:t.indexOf('do tópico')>=0, temChefao:t.indexOf('do assunto')>=0};}""")
         print('   mostra "do assunto": %s · "do chefão": %s'%(r3['temAssunto'],r3['temChefao']))
         assert r3['temAssunto'] and r3['temChefao']
         print('   OK\n')

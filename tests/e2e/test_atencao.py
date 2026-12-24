@@ -44,7 +44,7 @@ async def main():
             assert e['pct']=='59%' and '300 revisões' in e['sub']
             leg=await page.evaluate("()=>document.querySelector('.atencao-legenda')?.textContent.trim()")
             print('5) legenda ->',repr(leg))
-            assert 'acerto nos flashcards desde sempre' in leg and 'não é quanto do reino' in leg
+            assert 'acerto nos flashcards desde sempre' in leg and 'não é quanto da matéria' in leg
             assert not real_errors(errors), real_errors(errors)
             print('\nOK')
         finally:

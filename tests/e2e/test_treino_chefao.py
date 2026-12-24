@@ -35,7 +35,7 @@ async def main():
         print('=== A) três seletores: Reino, Chefão, Miniboss ===')
         r=await page.evaluate(LER)
         print('   %s'%r)
-        assert r['rotulos']==['Reino','Chefão','Miniboss'] and r['conta']=='12 questões'
+        assert r['rotulos']==['Matéria','Assunto','Tópico'] and r['conta']=='12 questões'
         assert r['chefoes'][1:]==['Saúde da Criança','Saúde da Mulher','Sintaxe'], 'chefão sai da árvore (Antigo não aparece)'
         print('   OK\n')
 
@@ -53,7 +53,7 @@ async def main():
         r=await page.evaluate("""()=>{treinoFiltroTreinar();const s=treinoSessao;
           return {n:s.itens.length,subs:[...new Set(s.itens.map(q=>q.subId))].sort(),titulo:s.titulo};}""")
         print('   %s'%r)
-        assert r=={'n':6,'subs':['s1','s2'],'titulo':'Chefão · Saúde da Mulher'}
+        assert r=={'n':6,'subs':['s1','s2'],'titulo':'Assunto · Saúde da Mulher'}
         print('   OK\n')
 
         print('=== D) miniboss dentro do chefão; trocar o reino limpa chefão e miniboss ===')
