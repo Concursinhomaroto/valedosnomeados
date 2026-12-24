@@ -12926,7 +12926,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v365';
+const APP_VERSION='v366';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -13308,13 +13308,31 @@ function warnSyncIssue(msg){
 }
 
 // Rede de segurança: erros não tratados não devem deixar a tela "morta" sem feedback.
+// O aviso só aparece quando o erro é do app: no iPad, o menu Compartilhar e as extensões do Safari rodam código dentro da página,
+// e uma falha deles assustava sem motivo (24/12). Todo erro fica anotado na conta (vdn_erros/<aparelho>), só mensagem e
+// lugar no código, porque no iPad não dá para ver o console.
+let errosAnotados=0;const errosVistos=new Set();
+function erroDoApp(msg,pilha,arq){
+  if(/^Script error|ResizeObserver loop|AbortError|NotAllowedError/i.test(msg))return false;
+  const aqui=location.origin+location.pathname;return String(pilha||'').includes(aqui)||String(arq||'').startsWith(aqui);
+}
+function erroAnotar(tipo,x,arq,linha){
+  let msg='',pilha='';try{msg=(x&&x.message!==undefined?(x.name?x.name+': ':'')+x.message:String(x)).slice(0,300);pilha=String(x&&x.stack||'').slice(0,900);}catch(e){}
+  try{
+    if(errosAnotados<10&&!errosVistos.has(msg)){
+      errosVistos.add(msg);const v={t:Date.now(),v:APP_VERSION,tipo,msg,pilha,onde:String(arq||'').slice(0,160)+':'+(linha||0),tela:(document.querySelector('.screen.active')||{}).id||'',ua:navigator.userAgent.slice(0,180)};
+      const r=userRef('vdn_erros/'+SYNC_DEVICE_ID+'/'+errosAnotados++);if(r){const s=r.set(v);if(s&&s.catch)s.catch(()=>{});}
+    }
+  }catch(e){}
+  if(erroDoApp(msg,pilha,arq))warnSyncIssue('⚠️ Algo deu errado. Se a tela parecer travada, recarregue a página.');
+}
 window.addEventListener('error',(e)=>{
   console.error('Erro não tratado:',e.error||e.message);
-  warnSyncIssue('⚠️ Algo deu errado. Se a tela parecer travada, recarregue a página.');
+  erroAnotar('erro',e.error||e.message,e.filename,e.lineno);
 });
 window.addEventListener('unhandledrejection',(e)=>{
   console.error('Promise rejeitada:',e.reason);
-  warnSyncIssue('⚠️ Algo deu errado. Se a tela parecer travada, recarregue a página.');
+  erroAnotar('promessa',e.reason);
 });
 
 // ===== NOTIFICAÇÕES LOCAIS (revisões atrasadas) =====
@@ -15136,7 +15154,7 @@ function granIpadModal(){
   openModal('📱 Questões feitas no iPad ou no celular',`<p class="q-m">Configure uma vez, no <b>Safari</b>. Depois, ao terminar as questões, são dois toques e nada para digitar.</p>
     <ol class="q-passos"><li>Copie.<br><button type="button" class="btn btn-primary btn-sm" onclick="granFavoritoCopiar()">📋 Copiar</button>
       <textarea id="gran-fav-txt" class="inp" readonly rows="3" style="display:none;width:100%;margin-top:6px"></textarea></li>
-    <li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e em <b>Adicionar aos Favoritos</b>. Se não aparecer, toque antes em <b>Ver Mais</b>. Troque o nome para <b>Enviar ao Vale</b> e salve.</li>
+    <li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e em <b>Adicionar a Favoritos</b>. Se não aparecer, toque antes em <b>Ver Mais</b>. Troque o nome para <b>Enviar ao Vale</b> e salve.</li>
     <li>Abra a <b>barra lateral</b> do Safari e entre em <b>Favoritos</b>. Segure o dedo em <b>Enviar ao Vale</b> e toque em <b>Editar</b>.</li>
     <li>Apague o endereço todo, segure o dedo no campo e toque em <b>Colar</b>. Salve.</li></ol>
     <p><b>Para usar:</b> no Gran, pelo Safari, termine as questões, toque no favorito <b>Enviar ao Vale</b> e em <b>Enviar para o Vale</b>. A plataforma abre com as questões novas.</p>

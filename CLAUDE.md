@@ -50,6 +50,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   "Questões feitas/acertos" (opcional) → soma em `db.questoesPorDia`; com chefão, os campos ficam no modal de `ftOferecerRevisao`.
 - Tempo: `db.sessions[data]`, `lifetimeSeconds`, `kingdomSeconds`, `subTotalSeconds`, `times`, cronômetro livre
   (`ftRunning`, `floatTimerSave`), ajuste manual (`abrirTempoManual`, `db.tempoAjustes`), pausa de cronômetro esquecido.
+- **Erros do iPad (v366):** `erroAnotar` grava os 10 primeiros erros de cada abertura em `users/{uid}/vdn_erros/<aparelho>`; o aviso vermelho só sai se `erroDoApp`.
 - Firebase não aceita `undefined`: apagar a chave em vez de gravar `undefined`.
 - Acervo de questões é salvo à parte (gzip em fatias, `vdn_acervoz`) e **não entra** no registro principal nem no backup.
 - Redesenho por snapshot remoto é agrupado em 1 s (`redesenharComDadosNovos2`).
