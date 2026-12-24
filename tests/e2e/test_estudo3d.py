@@ -1,0 +1,48 @@
+"""Estudo 3D: guardar um HTML, abrir isolado, manter o progresso entre aberturas e versões, somar o tempo."""
+import asyncio,sys,os
+sys.path.insert(0,os.path.dirname(__file__))
+from test_sala import async_playwright, setup_page, real_errors
+from test_gran_ligado import seed
+
+HTML="""<!doctype html><html><head><title>Informática 3D: teste</title></head><body><p id=v></p><script>
+let n=0;try{n=+(localStorage.getItem('x')||0)}catch(e){n=-1}
+localStorage.setItem('x',n+1);history.replaceState(null,'','#1.1');
+let conta='bloqueada';try{conta=parent.document.title}catch(e){}
+document.getElementById('v').textContent='VERSAO n='+n+' conta='+conta+' tag=</scr'+'ipt>';</script></body></html>"""
+
+async def main():
+    async with async_playwright() as p:
+        b,page,errs=await setup_page(p,seed())
+        add="""async([h,t])=>{showScreen('estudo3d');await e3Adicionar([new File([h],'Enfermagem 3D.html',{type:'text/html'})],t||undefined);return e3Lista();}"""
+        quadro=lambda:next(f for f in page.frames if f!=page.main_frame and f.url.startswith('blob:'))
+        async def texto():
+            await page.wait_for_function("()=>e3Aberto&&e3Aberto.ok"); await page.wait_for_timeout(200)
+            return await quadro().evaluate("()=>document.getElementById('v').textContent")
+
+        print('=== A) guarda, acha a matéria e abre isolado ===')
+        l=await page.evaluate(add,[HTML.replace('VERSAO','v1'),None])
+        assert len(l)==1 and l[0]['nome']=='Informática 3D: teste' and l[0]['k']=='k1',l
+        i=l[0]['id']
+        await page.evaluate("i=>e3Abrir(i)",i); t=await texto()
+        assert t=='v1 n=0 conta=bloqueada tag=</script>',t
+        await page.evaluate("()=>e3Fechar()"); assert not await page.query_selector('#e3-tela')
+
+        print('=== B) o progresso volta, inclusive depois de trocar a versão ===')
+        await page.evaluate("i=>e3Abrir(i)",i); assert 'n=1' in await texto(); await page.evaluate("()=>e3Fechar()")
+        l=await page.evaluate(add,[HTML.replace('VERSAO','v2'),i]); assert len(l)==1 and l[0]['id']==i and l[0]['k']=='k1',l
+        await page.evaluate("i=>e3Abrir(i)",i); t=await texto(); assert t.startswith('v2 n=2'),t
+
+        print('=== C) o tempo é oferecido já preenchido ===')
+        r=await page.evaluate("""()=>{e3Aberto.seg=1500;e3Fechar();const v=i=>document.getElementById(i).value,o=[v('tm-reino'),v('tm-m'),document.getElementById('modal-title').innerText];
+          const a=db.sessions[todayStr()]||0;tmSalvar();return o.concat((db.sessions[todayStr()]||0)-a);}""")
+        assert r[0]=='k1' and r[1]=='25' and 'Somar' in r[2] and r[3]==1500,r
+
+        print('=== D) apagar pede confirmação e limpa ===')
+        r=await page.evaluate("i=>{closeModal();e3Editar(i);e3Apagar(i);const a=e3Lista().length;e3Apagar(i);return [a,e3Lista().length];}",i)
+        assert r==[1,0],r
+        # aviso do próprio Playwright dentro do quadro isolado, não do app
+        ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
+        await b.close(); print('TUDO OK')
+
+if __name__=="__main__":
+    asyncio.run(main())

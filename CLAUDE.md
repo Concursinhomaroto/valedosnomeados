@@ -104,10 +104,15 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 ## Painel (dashboard) — layout
 - **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
   (pedido do Leonardo: "se eu precisar clicar para ver, não tem lógica"). `p3Montar` MOVE contêineres existentes para a nova estrutura.
-  Ordem: AGORA → 4 números (meta, questões, sequência, prova) → Para fazer hoje (abas Roteiro/Revisões/Flashcards) | Tempo de estudo
-  (gráfico + hoje/semana/média) → Minha semana (`semanaHTML(off)`, com tempo e questões feitos em cada dia) → Rumo à prova | Desempenho
-  (Gran 30 dias; sem Gran, treinos do app) → Suas matérias (tempo, revisões atrasadas, acerto nos cards) | Conquistas → totais em uma linha.
+  Ordem (v357): AGORA (baixo) → 4 números → Para fazer hoje (temas do Roteiro + `#p3-dia`: linhas de Revisões, Flashcards e Questões, sem abas) |
+  Tempo de estudo → Minha semana (`semanaHTML(off)`) → Suas matérias (`p3MateriasRender`: tempo, acerto nas questões do Gran, revisar, cards; `P3_PAR`
+  liga disciplina do Gran à matéria do app) | pilha Rumo à prova + Conquistas → totais em uma linha.
   "Por que você erra" saiu a pedido (só existe no painel antigo). Linha com barra: usar `p3Linha`; cartão: `.p3-cx` + `.p3-tit`; duas colunas: `.p3-duas`.
+- **Desempenho do Roteiro (v357):** `vDesemp()` = números, "O que melhorar primeiro", "Por matéria", "Está melhorando?" (8 semanas), temas abaixo da meta.
+- **Onde você mais erra (v357):** `granFracos` (3+ questões, menos de 80%, 45 dias), filtro por matéria; `db.granNomes['m'+id]` guarda a disciplina do assunto.
+- **Estudo 3D (v357):** `screen-estudo3d`, módulo `e3*`. Os HTMLs do Leonardo são dele: ficam na conta (`users/{uid}/vdn_3d/{f}/{i}`, gzip em fatias, com cópia
+  no IndexedDB), nunca no repositório. Índice em `db.estudo3d`, progresso em `vdn_3d_prog/{id}`. O HTML roda em iframe com `sandbox` sem `allow-same-origin`
+  (não enxerga a conta) e recebe um localStorage de mentira por `postMessage`. Ao fechar, oferece lançar o tempo.
 - **Foco da prova (v356):** `revNoFoco(t,k)` filtra `revCandidatos`, `revPool` e `fcTopicosPausados`. Com o plano `fiscal`, só entram os chefões do
   COFEN/COREN (`REV_FOCO`, por nome); a pessoa ajusta em "escolher" (`db.revFoco[plano][idChefão]`). Nada é apagado nem remarcado.
   `revDue` do Roteiro só olha os temas do plano ativo.
