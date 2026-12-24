@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>
+// Questões trazidas do Gran pelo favorito do iPad (#gran=...). Sai do endereço antes de qualquer outra coisa ler a página, e fica
+// guardado no aparelho até a conta abrir (granDoIpad). É uma lista: um envio feito antes do login não pode ser apagado pelo seguinte.
+(function(){var m=/^#gran=([\w-]+)$/.exec(location.hash);if(!m)return;
+  try{var k='vdn_gran_ipad',a=(localStorage.getItem(k)||'').split('.').filter(Boolean);a.push(m[1]);localStorage.setItem(k,a.slice(-6).join('.'));}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);})();
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LQJ00HV771"></script>
 <script>
@@ -12917,7 +12924,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v362';
+const APP_VERSION='v363';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15066,6 +15073,87 @@ function granTentar(n){
   if(!granPronto()){if((n||0)<60)setTimeout(()=>granTentar((n||0)+1),2000);return;}
   const d=granFila;granFila=null;try{granReceber(d);granBaixar();}catch(err){console.warn('gran',err);}
 }
+// ---- Sem computador: o favorito do Safari
+// No iPad não existe a extensão, e o Gran desconecta o computador quando a pessoa entra no iPad. O favorito roda na página do Gran
+// aberta, pede o "Meu desempenho" pela própria página (não vê senha nem credencial) e volta para cá com os números no endereço.
+// A chave (db.gran.k) impede que um link qualquer lance questões na conta.
+// granFavorito vira texto e roda FORA do app: não pode usar nada daqui de dentro.
+function granFavorito(K,VALE){
+  var G='https://questoes.grancursosonline.com.br/',D=document;
+  if(location.origin+'/'!==G){location.href=G;return;}
+  var v=D.getElementById('vdn-env');if(v)v.remove();
+  v=D.createElement('div');v.id='vdn-env';
+  v.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;width:min(340px,86vw);padding:22px;border-radius:16px;background:#0d1522;color:#fff;font:600 17px/1.4 -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)';
+  D.body.appendChild(v);
+  function bot(t,f,cor){var b=D.createElement('button');b.textContent=t;b.style.cssText='display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;font:inherit;background:'+cor+';color:'+(cor==='#4cc3ff'?'#04121c':'#fff');b.onclick=f;v.appendChild(b);}
+  function fim(t){v.textContent=t;bot('Fechar',function(){v.remove();},'#26364d');}
+  v.textContent='Lendo suas questões…';
+  var n=window.$nuxt,st=n&&n.$store&&n.$store.state.auth;
+  if(!n||!n.$axios)return fim('A página do Gran ainda está abrindo. Espere um pouco e toque de novo.');
+  if(st&&!st.loggedIn)return fim('Entre na sua conta do Gran e toque de novo.');
+  var ja={};try{ja=JSON.parse(localStorage.getItem('vdn_env'))||{};if(ja.k!==K)ja={};}catch(e){}
+  var env=ja.d||{},num=function(x){return Math.max(0,parseInt(x,10)||0);};
+  function ler(c){return n.$axios.get('/v1/dashboard/rendimento'+c,{ignoreCache:true}).then(function(r){
+    var d=r&&r.data&&r.data.data;return new Promise(function(ok){setTimeout(function(){ok(Array.isArray(d)?d:[]);},200);});});}
+  (async function(){
+    var dias=await ler('?dias=10'),out={},mais=0,tam=0;
+    dias=dias.map(function(x){var p=String(x.dia).split('/');return{d:p.length===3?'20'+p[2].slice(-2)+'-'+p[1]+'-'+p[0]:'',q:num(x.respondidas),a:num(x.acertos)};})
+      .filter(function(x){return x.d&&x.q&&env[x.d]!==x.q;}).sort(function(a,b){return a.d<b.d?1:-1;});
+    for(var i=0;i<dias.length&&tam<30000;i++){
+      var x=dias[i],r={q:x.q,a:x.a,m:{},s:{}},per='?datas%5B%5D='+x.d+'T12%3A00%3A00.000Z&datas%5B%5D='+x.d+'T12%3A00%3A00.000Z';
+      v.textContent='Lendo suas questões… dia '+(i+1)+' de '+dias.length;
+      var ms=await ler('/disciplina'+per);
+      for(var j=0;j<ms.length;j++){var m=ms[j];r.m[m.id]={n:m.nome,q:num(m.total),a:num(m.acerto)};
+        (await ler('/'+encodeURIComponent(m.id)+'/arvore'+per)).forEach(function(s){r.s[s.id]={n:s.nome,m:m.id,q:num(s.total),a:num(s.acerto)};});}
+      out[x.d]=r;mais+=x.q;tam+=JSON.stringify(r).length;
+    }
+    if(!mais)return fim('Tudo já foi enviado. Nenhuma questão nova.');
+    v.textContent=mais+(mais===1?' questão lida':' questões lidas')+', em '+Object.keys(out).length+(Object.keys(out).length===1?' dia.':' dias.');
+    bot('Enviar para o Vale',function(){
+      Object.keys(out).forEach(function(d){if(Object.keys(out[d].m).length)env[d]=out[d].q;});
+      Object.keys(env).sort().slice(0,-30).forEach(function(d){delete env[d];});
+      try{localStorage.setItem('vdn_env',JSON.stringify({k:K,d:env}));}catch(e){}
+      var b=btoa(unescape(encodeURIComponent(JSON.stringify({k:K,em:Date.now(),dias:out})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      location.href=VALE+'#gran='+b;
+    },'#4cc3ff');
+    bot('Agora não',function(){v.remove();},'#26364d');
+  })().catch(function(e){var c=e&&e.response&&e.response.status;fim(c===401||c===403?'Entre na sua conta do Gran e toque de novo.':'O Gran não respondeu. Tente de novo daqui a pouco.');});
+}
+function granFavoritoTexto(){
+  const g=granObj();if(!g.k){g.k=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>(x%36).toString(36)).join('');saveDB();}
+  const vale=location.protocol==='https:'?location.origin+location.pathname:'https://valedosnomeados.com.br/app/';
+  return 'javascript:'+encodeURIComponent('('+granFavorito+')('+JSON.stringify(g.k)+','+JSON.stringify(vale)+')');
+}
+function granFavoritoCopiar(){
+  const t=granFavoritoTexto(),el=document.getElementById('gran-fav-txt'),mao=()=>{el.style.display='block';el.value=t;el.focus();el.select();toast('Copie o texto que apareceu');};
+  try{navigator.clipboard.writeText(t).then(()=>toast('📋 Copiado! Agora crie o favorito.','var(--green)'),mao);}catch(e){mao();}
+}
+function granIpadModal(){
+  openModal('📱 Questões feitas no iPad ou no celular',`<p class="q-m">Faça isto uma vez, no <b>Safari</b>. Depois é só tocar no favorito quando terminar as questões.</p>
+    <ol class="q-passos"><li>Copie o botão.<br><button type="button" class="btn btn-primary btn-sm" onclick="granFavoritoCopiar()">📋 Copiar</button>
+      <textarea id="gran-fav-txt" class="inp" readonly rows="3" style="display:none;width:100%;margin-top:6px"></textarea></li>
+    <li>No Safari, em qualquer página, toque em <b>Compartilhar</b> e em <b>Adicionar aos Favoritos</b>. Dê o nome <b>Enviar ao Vale</b> e salve.</li>
+    <li>Abra os favoritos (o livrinho), toque em <b>Editar</b> e em <b>Enviar ao Vale</b>. Apague o endereço, <b>cole</b> o que você copiou e salve.</li>
+    <li>Pronto. Ao terminar as questões no Gran, <b>pelo Safari</b>, toque no favorito <b>Enviar ao Vale</b>. Na primeira vez, entre na sua conta do Vale no Safari também.</li></ol>
+    <p class="q-m">Só vão os números: questões, acertos, matéria e assunto. Nada conta em dobro, mesmo usando também o computador.</p>`);
+}
+// Lança o que o favorito trouxe, quando a conta terminar de abrir
+function granDoIpad(n){
+  let t='';try{t=localStorage.getItem('vdn_gran_ipad')||'';}catch(e){}
+  if(!t)return;
+  if(!granPronto()){setTimeout(()=>granDoIpad((n||0)+1),(n||0)<60?2000:15000);return;}
+  try{localStorage.removeItem('vdn_gran_ipad');}catch(e){}
+  let ok=0,mud=0;
+  t.split('.').forEach(p=>{try{
+    const d=JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g,'+').replace(/_/g,'/')))));
+    if(!d||!db.gran||!db.gran.k||d.k!==db.gran.k)return;
+    ok++;granErro='';granLidoEm=Math.max(granLidoEm,Math.min(Date.now(),+d.em||0));mud+=granReceber(d);
+  }catch(e){console.warn('gran ipad',e);}});
+  if(!ok){toast('⚠️ Este favorito é de outra conta ou é antigo. Copie de novo em Questões.');return;}
+  granBaixar();showScreen('questoes');
+  if(!mud)toast('🔗 Essas questões já estavam aqui.');
+}
+setTimeout(granDoIpad,1500);
 // ---- Revisão sai da fila com as questões do Gran
 // Pedido do Leonardo: estudou crase no Gran, sai crase, e nunca os porquês. Por isso só vale ligação certa: a escolhida por ele
 // (db.granVinc[tópico]='ids' ou '-'), a tabela #gran-vinculos, ou nome idêntico ao do Gran. Palavra parecida não basta: sem
@@ -15250,7 +15338,7 @@ function granQuando(ms){if(!ms)return'';const d=new Date(ms),h=String(d.getHours
   const dia=new Date(ms-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);return dia===todayStr()?'hoje às '+h:dia.slice(8,10)+'/'+dia.slice(5,7)+' às '+h;}
 function granPassosHTML(){
   return `<div class="card q-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-elo"/></svg> Ligue o Gran à plataforma</h3>
-    <p class="q-m">Você responde no Gran e os números aparecem aqui sozinhos, por matéria e assunto. Faz uma vez só, no Chrome do computador. O que você responder no iPad ou no celular também entra, porque fica na sua conta do Gran.</p>
+    <p class="q-m">Você responde no Gran e os números aparecem aqui sozinhos, por matéria e assunto. Faz uma vez só, no Chrome do computador. Para o que você fizer no iPad ou no celular, use o botão <b>Fez no iPad?</b> aqui embaixo.</p>
     <ol class="q-passos"><li>Baixe o arquivo e <b>extraia</b> (botão direito, "Extrair tudo").<br><a class="btn btn-primary btn-sm" href="gran-vale.zip" download>⬇️ Baixar</a></li>
     <li>No Chrome, abra <b>chrome://extensions</b> <button type="button" class="btn btn-xs btn-ghost" onclick="roteiroGranCopiar('chrome://extensions')">copiar</button> e ligue <b>Modo do desenvolvedor</b>, no canto direito.</li>
     <li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>gran-vale</b> que você extraiu.</li>
@@ -15273,7 +15361,7 @@ function renderQuestoesScreen(){
   el.innerHTML=`${lig?'':granPassosHTML()}
     <section class="q-topo"><div class="q-nums">${num(h1,'hoje')}${num(h7,'em 7 dias')}${num(h30,'em 30 dias')}</div>
       <div class="q-ir"><a class="p3-ag-btn" href="https://questoes.grancursosonline.com.br/aluno/filtro/concursos" target="_blank" rel="noopener">▶ FAZER QUESTÕES</a>
-      ${lig?`<span>${granErro?'⚠️ O Gran não respondeu. Abra o Gran e entre na sua conta.':`Gran lido ${granQuando(em)}${velho?'. Abra o Gran no computador para atualizar.':''}`}</span>`:''}</div></section>
+      ${lig?`<span>${granErro?'⚠️ O Gran não respondeu. Abra o Gran e entre na sua conta.':`Gran lido ${granQuando(em)}${velho?'. Abra o Gran no computador para atualizar.':''}`}</span>`:''}<button type="button" class="btn btn-xs btn-ghost" onclick="granIpadModal()">📱 Fez no iPad?</button></div></section>
     <div class="p3-duas">
       <section class="p3-cx"><div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-grafico"/></svg> Últimos 14 dias</h3><span class="p3-mini">média de ${med} por dia</span></div><div class="q-dias">${barras}</div>
         <div class="q-leg"><span><i class="q-c"></i>acertos</span><span><i class="q-e"></i>erros</span></div></section>
