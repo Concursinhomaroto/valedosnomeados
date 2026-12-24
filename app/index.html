@@ -10398,6 +10398,7 @@ raciocinio-logico-volume-dos-paralelepipedos-cubo-e-cilindro-425352</script>
 .q-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start;}
 .q-card{padding:14px;margin:0;background:var(--panel);border:1px solid var(--border);border-radius:14px;}
 #screen-questoes a.btn{text-decoration:none;}
+#screen-questoes a:not(.btn){color:var(--accent);font-weight:700;}
 .q-card h3{margin:0 0 10px;font-size:15px;}
 .q-card h3 small,.q-m,.q-lin small{color:var(--muted);font-weight:600;font-size:12px;}
 .q-m{margin:0 0 10px;line-height:1.5;font-size:13px;}
@@ -12395,7 +12396,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v354';
+const APP_VERSION='v355';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
