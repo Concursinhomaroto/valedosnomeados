@@ -25,6 +25,7 @@ async def main():
         print('=== A) abrir o reino: as marcas ja vem desenhadas ===')
         r=await page.evaluate("""async()=>{
           openKingdom(db.kingdoms[0]);
+          toggleTopic('t1'); // os minibosses só são montados ao abrir o chefão
           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
           const mks=[...document.querySelectorAll('#resumo-s1 mark.resumo-marca')];
           return {n:mks.length,textos:mks.map(m=>m.textContent),

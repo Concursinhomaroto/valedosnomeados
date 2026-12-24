@@ -24737,7 +24737,9 @@ function renderSimGeralScreen(){
   }
   // Só a aba que está na frente: as outras se redesenham sozinhas quando você entra nelas
   // (showScreen). Desenhar as três escondidas custava quase todo o tempo de abrir Treinar.
-  const naFrente=n=>{const s=document.getElementById('screen-'+n);return !!(s&&s.classList.contains('active'));};
+  // Fora das quatro (nenhuma na frente), desenha todas: não custa nada para quem está vendo.
+  const abaNaFrente=['simgeral','provas','caderno','banco'].find(n=>{const s=document.getElementById('screen-'+n);return !!(s&&s.classList.contains('active'));});
+  const naFrente=n=>!abaNaFrente||abaNaFrente===n;
   if(naFrente('provas'))renderProvasScreen();
   if(naFrente('caderno'))renderCadernoScreen();
   if(naFrente('banco'))renderBancoScreen();
