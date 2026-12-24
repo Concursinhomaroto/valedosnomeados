@@ -93,6 +93,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - App: `granReceber` → `db.granDias[dia]={q,a,d:{disciplina:[q,a]},s:{assunto:[q,a]}}`, `db.granNomes`, `db.gran={em,desde,c,m}`.
   Em `questoesPorDia` vale o **maior** entre digitado e Gran (`granCreditar`); quem lança à mão chama `granDigitado(q,a)`.
   Total menor vindo do Gran não apaga (lá dá para limpar o histórico). A separação por matéria só existe nos últimos ~10 dias.
+- **iPad/celular (v363):** o Gran só aceita um aparelho por vez: entrar no iPad derruba o computador, e aí a extensão fica muda. Por isso existe o favorito do
+  Safari (`granFavorito`, botão "Fez no iPad?" em Questões): roda na página do Gran, lê pelo `$nuxt.$axios` dela (nunca toca na credencial) e volta para o app com
+  `#gran=<base64>`. O script no topo do `<head>` tira isso do endereço e guarda em `localStorage vdn_gran_ipad`; `granDoIpad` lança. A chave `db.gran.k` evita link alheio.
 - **Revisão sai com o Gran (v361/v362):** `granBaixar()` roda a cada leitura; com `db.granRevMin` (10) questões e `db.granRevPct` (80%) de acerto no
   assunto ligado, conclui a revisão vencida do tópico. Abaixo disso ele FICA (pedido do Leonardo). Toda baixa marca a volta pela escada (7 a 90 dias, repetindo
   90; só sobe com baixas provadas, `revisions[].g`; se `custou`, repete o degrau) e `revAntesDaProva` puxa para 14 a 3 dias antes de `db.examDate` o que voltaria depois dela. Nenhum tópico some sozinho. Ligação em `granVincMapa`: `db.granVinc[sub]` (à mão, `'-'` = não) →
