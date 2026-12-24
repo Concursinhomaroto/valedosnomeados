@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Vale dos Nomeados + Gran",
+  "description": "Leva para o Vale dos Nomeados o seu desempenho no Gran Questões: total, acertos, matéria e assunto de cada dia.",
+  "version": "1.0.0",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://questoes.grancursosonline.com.br/*"],
+      "js": ["gran-pagina.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://questoes.grancursosonline.com.br/*"],
+      "js": ["gran-ponte.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://valedosnomeados.com.br/app/*", "https://www.valedosnomeados.com.br/app/*"],
+      "js": ["vale-ponte.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
