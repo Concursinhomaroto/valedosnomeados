@@ -34,12 +34,12 @@ async def main():
 
         print('=== B2) o material recebe os temas mais errados, já com o nome que o hospital usa ===')
         await page.evaluate("()=>e3Fechar()")
-        await page.evaluate("""()=>{db.granNomes={...(db.granNomes||{}),z1:'Métodos de esterilização',mz1:'405752',z2:'Microsoft Excel',mz2:'405030',z3:'Dengue',mz3:'405752'};
-          db.granDias={[todayStr()]:{q:30,a:14,d:{},s:{z1:[10,4],z2:[10,1],z3:[10,9]}}};}""")
+        await page.evaluate("""()=>{db.granNomes={...(db.granNomes||{}),z1:'Métodos de esterilização',mz1:'405752',z2:'Microsoft Excel',mz2:'405030',z3:'Dengue',mz3:'405752',z4:'Emprego do Sinal Indicativo de Crase',mz4:'403587',z5:'Aquisição da Escrita',mz5:'403587'};
+          db.granDias={[todayStr()]:{q:30,a:14,d:{},s:{z1:[10,4],z2:[10,1],z3:[10,9],z4:[10,4],z5:[10,1]}}};}""")
         h=HTML.replace('VERSAO','v3').replace('<script>',"<script>addEventListener('message',e=>{if(e.data.vdnFracos)window.R=e.data.vdnFracos});",1)
         await page.evaluate(add,[h,i]); await page.evaluate("i=>e3Abrir(i)",i); await texto()
         r=await quadro().evaluate("()=>window.R")
-        assert {x['assunto'] for x in r}=={'cme i','desinfeccao'} and len(r)==8 and all(x['acerto']==40 and not x['materia'] for x in r),r
+        assert {x['assunto'] for x in r}=={'cme i','desinfeccao','= excel: formulas','= excel: dados e graficos','= crase'} and len(r)==20 and all(not x['materia'] for x in r),r
 
         print('=== B3) a página recarregou com o material aberto: volta sozinho, com o progresso; no máximo 2 vezes seguidas ===')
         idx=await page.evaluate("()=>db.estudo3d")
