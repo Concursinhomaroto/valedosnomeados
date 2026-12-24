@@ -86,6 +86,21 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   Usuário decidiu NÃO suprimir o acervo (pouco peso). O que incha o app é `topics` (7,7 MB) e `flashcards`.
   Aposentar o acervo/treino interno ainda NÃO foi feito (depende de medir o tamanho real na conta dele).
 
+## Gran ligado (v354)
+- Leonardo faz as questões **só no Gran**. `extensao-gran/` é uma extensão do Chrome (MV3) que lê o "Meu desempenho" na página do Gran e
+  entrega ao app por `postMessage` (`{vdnGran:'dados',dias}`). Nunca lê enunciado nem guarda a credencial. O app oferece o ZIP em
+  `app/gran-vale.zip`: **ao mudar a extensão, refazer o ZIP** (pasta `gran-vale/` dentro) e pedir para ele reinstalar.
+- App: `granReceber` → `db.granDias[dia]={q,a,d:{disciplina:[q,a]},s:{assunto:[q,a]}}`, `db.granNomes`, `db.gran={em,desde,c,m}`.
+  Em `questoesPorDia` vale o **maior** entre digitado e Gran (`granCreditar`); quem lança à mão chama `granDigitado(q,a)`.
+  Total menor vindo do Gran não apaga (lá dá para limpar o histórico). A separação por matéria só existe nos últimos ~10 dias.
+- Tema ← assunto: calculado na hora (`granAuto()` no closure do Roteiro) pelo mapa `#roteiro-gran`; não é gravado. `qaOf` usa o maior por dia.
+- Tela `screen-questoes` (botão "Questões" do menu, id `nav-simgeral`). Treinar, Provas, Caderno, Acervo e Dicas continuam, com link lá embaixo.
+  `bancoBaixarTudo` gera o banco inteiro em ZIP (texto por matéria/chefão + `banco-completo.json`), para infográficos e resumos.
+- **Estudar agora no Edital:** `db.roteiro.adi[idTema]=data` puxa o tema para hoje (fica até ser feito ou devolvido) e `compute()` libera a data antiga.
+- `revDue` cobre os temas estudados em **todos** os planos; o Painel inclui até 1/3 do teto com revisões do Roteiro (`revsHoje`).
+- `IGUAIS` liga temas do Fiscal aos equivalentes dos outros planos (aviso no Edital para marcar "só revisar").
+- v353: minibosses só são montados ao abrir o chefão (`topicoMontarSubs`); `renderSimGeralScreen` só desenha a aba da frente.
+
 ## Painel (dashboard) — layout
 - **Painel v3 (v340):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). `p3Montar` MOVE os contêineres
   existentes por id/classe para a nova estrutura (as funções de render antigas continuam valendo). Ordem: AGORA (hero + ▶ COMEÇAR) →
