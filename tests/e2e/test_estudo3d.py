@@ -41,6 +41,29 @@ async def main():
         r=await quadro().evaluate("()=>window.R")
         assert {x['assunto'] for x in r}=={'cme i','desinfeccao'} and len(r)==8 and all(x['acerto']==40 and not x['materia'] for x in r),r
 
+        print('=== B3) a página recarregou com o material aberto: volta sozinho, com o progresso; no máximo 2 vezes seguidas ===')
+        idx=await page.evaluate("()=>db.estudo3d")
+        async def recarrega(clica=False):
+            # o ponto gravado agora mesmo não pode se perder: recarrega sem esperar o envio para a nuvem
+            await quadro().evaluate("()=>localStorage.setItem('ponto','andar3')"); await page.wait_for_timeout(150)
+            await page.reload(); await page.wait_for_timeout(300)
+            if clica: await page.mouse.click(5,5)
+            await page.evaluate("x=>{firebaseReady=true;db.estudo3d=x;}",idx); await page.wait_for_timeout(1500)
+        await page.evaluate("()=>{e3Aberto.seg=40;e3Marcar(e3Aberto)}")
+        await recarrega(); await texto()
+        assert await quadro().evaluate("()=>localStorage.getItem('ponto')")=='andar3'
+        r=await page.evaluate("()=>[e3Aberto.id,e3Aberto.seg>=40,e3Aberto.voltas,e3Aberto.url]"); assert r==[i,True,1,''],r
+        await recarrega(); assert await page.evaluate("()=>e3Aberto&&e3Aberto.voltas")==2
+        await recarrega(); assert await page.evaluate("()=>e3Aberto")is None
+        await page.evaluate("i=>e3Abrir(i)",i); await texto()
+        await recarrega(clica=True); assert await page.evaluate("()=>e3Aberto")is None
+        await page.evaluate("i=>e3Abrir(i)",i); await texto()
+        r=await page.evaluate("""async()=>{const f=window.fetch;let n=0;window.fetch=async()=>{n++;return new Response("vdn-shell-v99999")};
+          const tt=window.toast;let av=0;window.toast=()=>{av++};await appConferirVersao();window.fetch=f;window.toast=tt;return [n,av];}""")
+        assert r==[1,0],r   # versão nova no ar não derruba o material aberto
+        await page.evaluate("()=>{e3Fechar();closeModal()}"); assert await page.evaluate("()=>sessionStorage.getItem('vdn_3d_aberto')")is None
+        await page.evaluate("i=>e3Abrir(i)",i); await texto()
+
         print('=== C) o tempo é oferecido já preenchido ===')
         r=await page.evaluate("""()=>{e3Aberto.seg=1500;e3Fechar();const v=i=>document.getElementById(i).value,o=[v('tm-reino'),v('tm-m'),document.getElementById('modal-title').innerText];
           const a=db.sessions[todayStr()]||0;tmSalvar();return o.concat((db.sessions[todayStr()]||0)-a);}""")

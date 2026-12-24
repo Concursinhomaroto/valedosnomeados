@@ -12926,7 +12926,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v368';
+const APP_VERSION='v369';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -12935,10 +12935,11 @@ async function appConferirVersao(){
     const r=await fetch('/sw.js',{cache:'no-store'});if(!r.ok)return;
     const t=await r.text();const m=t.match(/vdn-shell-(v\d+)/);
     if(!m||m[1]===APP_VERSION)return;
+    if(e3Aberto)return;   // com um material 3D aberto, recarregar joga a pessoa para fora do jogo: a próxima conferência (5 min) atualiza
     if(savePendente)saveFlush();
     if(nuvemEnvios>0)return;
     toast('🔄 Nova versão do app. Atualizando...','var(--green)');
-    setTimeout(()=>location.reload(),1200);
+    setTimeout(()=>{if(!e3Aberto)location.reload();},1200);
   }catch(e){}
 }
 setTimeout(appConferirVersao,8000);
@@ -15677,9 +15678,27 @@ function e3Fracos(){
   return r.slice(0,600);
 }
 function e3MandarFracos(q){try{const l=e3Fracos();if(l.length)q.contentWindow.postMessage({vdnFracos:l},'*');}catch(e){console.warn('3d temas',e);}}
-async function e3Abrir(id){
+// O iPad recarrega a página sozinho quando falta memória. A marca (some ao fechar) diz qual material estava aberto, e ele reabre
+// sem a pessoa procurar. São no máximo 2 voltas seguidas: se ele cai logo ao abrir, insistir prenderia o aparelho num ciclo.
+const E3_MARCA='vdn_3d_aberto';
+function e3Marcar(a){try{sessionStorage.setItem(E3_MARCA,JSON.stringify({id:a.id,ts:Date.now(),seg:a.seg,n:a.voltas}));}catch(e){}}
+function e3Voltar(){
+  let m=null;try{m=JSON.parse(sessionStorage.getItem(E3_MARCA));sessionStorage.removeItem(E3_MARCA);}catch(e){}
+  if(!m||!m.id||Date.now()-m.ts>180000)return;
+  if((m.n||0)>=2){setTimeout(()=>toast('O material 3D fechou sozinho mais de uma vez. Ao abrir de novo, use o modo Leve, se ele tiver.','var(--orange)'),4000);return;}
+  // se a pessoa já mexeu em outra coisa enquanto o app abria, não puxa ela de volta
+  let mexeu=false,k=0;const mx=()=>{mexeu=true;};document.addEventListener('pointerdown',mx,{once:true,capture:true});
+  const i=setInterval(()=>{
+    const ok=granPronto()&&db.estudo3d&&db.estudo3d[m.id];
+    if(!ok&&!mexeu&&!e3Aberto&&++k<120)return;
+    clearInterval(i);document.removeEventListener('pointerdown',mx,true);
+    if(ok&&!mexeu&&!e3Aberto){showScreen('estudo3d');e3Abrir(m.id,{seg:m.seg||0,voltas:(m.n||0)+1});}
+  },500);
+}
+setTimeout(e3Voltar,0);
+async function e3Abrir(id,volta){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
-  const a=e3Aberto={id,seg:0,url:'',prog:null,t:null};
+  const a=e3Aberto={id,seg:volta?volta.seg:0,voltas:volta?volta.voltas:0,url:'',prog:null,t:null};a.seg0=a.seg;e3Marcar(a);
   const tela=document.createElement('div');tela.id='e3-tela';
   tela.innerHTML=`<div class="e3-barra"><button type="button" onclick="e3Fechar()">← Voltar</button><span class="e3-nome">${escapeHtml(x.nome)}</span><span id="e3-tempo" title="Tempo nesta aula"></span><button type="button" onclick="e3Cheia()" aria-label="Tela cheia">⛶</button></div><iframe id="e3-quadro" title="${escapeHtml(x.nome)}" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
   document.body.appendChild(tela);document.body.style.overflow='hidden';document.getElementById('e3-tempo').textContent='Abrindo…';
@@ -15688,22 +15707,27 @@ async function e3Abrir(id){
     if(e3Aberto!==a)return;
     if(!txt)throw new Error('sem conteúdo');
     const c=e3Calco(prog),m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
-    a.html=h;a.url=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
-    const q=document.getElementById('e3-quadro');q.onload=()=>e3MandarFracos(q);q.src=a.url;
+    a.url=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
+    const q=document.getElementById('e3-quadro');q.onload=()=>{a.leu=true;e3MandarFracos(q);e3Soltar(a);};
+    q.src=a.url;
     // algum navegador pode recusar o endereço blob dentro do quadro isolado: aí vai pelo srcdoc
     setTimeout(()=>{if(e3Aberto===a&&!a.ok){q.removeAttribute('src');q.srcdoc=h;}},6000);
     x.ab=todayStr();saveDB();
     // conta só com a aba à vista e se nenhum outro cronômetro estiver rodando, para o tempo não entrar em dobro
-    a.t=setInterval(()=>{if(!document.hidden){a.seg++;const e=document.getElementById('e3-tempo');if(e)e.textContent='⏱ '+Math.floor(a.seg/60)+':'+String(a.seg%60).padStart(2,'0');if(typeof ftRunning!=='undefined'&&ftRunning)a.outro=true;}},1000);
+    a.t=setInterval(()=>{if(a.seg-a.seg0>=60)a.voltas=0;e3Marcar(a);if(!document.hidden){a.seg++;const e=document.getElementById('e3-tempo');if(e)e.textContent='⏱ '+Math.floor(a.seg/60)+':'+String(a.seg%60).padStart(2,'0');if(typeof ftRunning!=='undefined'&&ftRunning)a.outro=true;}},1000);
   }catch(e){console.warn('3d',e);e3Fechar();toast('Não consegui abrir o material. Confira a internet e tente de novo.','var(--red)');}
 }
+// já carregou inteiro: solta a cópia de vários MB que serviu para abrir
+function e3Soltar(a){if(a.ok&&a.leu&&a.url){URL.revokeObjectURL(a.url);a.url='';}}
 window.addEventListener('message',e=>{
   const a=e3Aberto,q=document.getElementById('e3-quadro');
   if(!a||!q||e.source!==q.contentWindow||!e.data||!e.data.vdn3d)return;
-  if(e.data.vdn3d==='pronto'){a.ok=true;return;}
+  if(e.data.vdn3d==='pronto'){a.ok=true;e3Soltar(a);return;}
   if(e.data.vdn3d==='set'&&e.data.d&&typeof e.data.d==='object'){
     let s='';try{s=JSON.stringify(e.data.d);}catch(x){return;}
     if(s.length>2e6)return;
+    // neste aparelho grava na hora (se a página cair agora, o ponto não se perde); só a nuvem espera
+    idbGravar(e3Chave('p_'+a.id),{ts:Date.now(),d:s});
     a.prog=s;clearTimeout(a.g);a.g=setTimeout(()=>e3GravarProg(a),1500);
   }
 });
@@ -15714,7 +15738,7 @@ function e3GravarProg(a){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&e3Aberto)e3GravarProg(e3Aberto);});
 function e3Cheia(){const t=document.getElementById('e3-tela');try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(t.requestFullscreen||t.webkitRequestFullscreen).call(t);}catch(e){}}
 function e3Fechar(){
-  const a=e3Aberto;if(!a)return;e3GravarProg(a);clearInterval(a.t);e3Aberto=null;
+  const a=e3Aberto;if(!a)return;e3GravarProg(a);clearInterval(a.t);e3Aberto=null;try{sessionStorage.removeItem(E3_MARCA);}catch(e){}
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   const t=document.getElementById('e3-tela');if(t)t.remove();document.body.style.overflow='';if(a.url)URL.revokeObjectURL(a.url);
   if(document.getElementById('screen-estudo3d').classList.contains('active'))renderEstudo3D();
