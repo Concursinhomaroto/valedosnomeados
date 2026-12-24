@@ -10745,6 +10745,7 @@ raciocinio-logico-volume-dos-paralelepipedos-cubo-e-cilindro-425352</script>
 .gran-li{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;margin:6px 0}
 .gran-lig{font-size:12px;color:var(--muted);margin-top:3px}
 .gran-lig b{color:var(--text)}
+.gran-lig b.gran-baixo{color:var(--orange-t)}
 .gran-lig button{background:none;border:0;padding:0;font:inherit;color:var(--accent);font-weight:700;cursor:pointer;text-align:left}
 .q-bts{display:flex;flex-wrap:wrap;gap:8px;}
 .q-det{font-size:13px;}
@@ -12916,7 +12917,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v361';
+const APP_VERSION='v362';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15104,6 +15105,8 @@ function granVincMapa(){
   granVMem={a:ass,t:Date.now(),m};return m;
 }
 function granRevMin(){return +db.granRevMin||10;}
+// Acerto mínimo para sair (pedido do Leonardo: "só pode sair se eu tiver uma porcentagem alta"). 80% é a mesma meta do resto do app.
+function granRevPct(){return +db.granRevPct||80;}
 // Questões que contam para a revisão pendente: desde a véspera do prazo, nos últimos 7 dias e depois da última vez que o tópico
 // foi visto. Um assunto e o subassunto dele trazem a mesma questão, então com vários códigos vale o maior, não a soma.
 function granContar(sub,ids){
@@ -15113,8 +15116,13 @@ function granContar(sub,ids){
   revs.forEach(r=>{if(r&&r.completed)sobe(addDays(r.em||r.date,1));});
   if(sub.studiedAt)sobe(addDays(sub.studiedAt,1));
   const ig=(db.granRevIg||{})[sub.id];if(ig)sobe(addDays(ig,1));
-  let o={q:0,a:0,id:ids[0]};
-  ids.forEach(i=>{let q=0,a=0;Object.keys(db.granDias||{}).forEach(d=>{const x=d>=de&&d<=T&&(db.granDias[d].s||{})[i];if(x){q+=+x[0]||0;a+=+x[1]||0;}});if(q>o.q)o={q,a,id:i};});
+  const min=granRevMin(),dias=Object.keys(db.granDias||{}).filter(d=>d>=de&&d<=T).sort().reverse();
+  let o={q:0,a:0,id:ids[0],ok:false};
+  // Do dia mais novo para trás: passou assim que o trecho recente tem questões e acerto bastantes. Um dia ruim não prende o
+  // tópico para sempre, nem um dia bom antigo tira quem está errando agora (o trecho sempre começa no dia mais novo).
+  ids.forEach(i=>{let q=0,a=0,ok=null;dias.forEach(d=>{const x=(db.granDias[d].s||{})[i];if(!x)return;q+=+x[0]||0;a+=+x[1]||0;if(!ok&&q>=min&&a*100>=granRevPct()*q)ok={q,a,id:i,ok:true};});
+    if(ok)ok.custou=a*100<granRevPct()*q;   // passou agora, mas na rodada inteira errou bastante
+    if(ok){if(!o.ok||ok.q>o.q)o=ok;}else if(!o.ok&&q>o.q)o={q,a,id:i,ok:false};});
   return o;
 }
 function granNaVez(sub){
@@ -15124,19 +15132,23 @@ function granNaVez(sub){
 }
 function granBaixar(){
   if(!granLigado())return 0;
-  const mapa=granVincMapa(),min=granRevMin(),T=todayStr(),fez=[],t0=window.toast;
+  const mapa=granVincMapa(),T=todayStr(),fez=[],t0=window.toast;
   try{
     window.toast=function(){};   // completeRev avisa a cada uma; aqui sai um aviso só
     Object.keys(mapa).forEach(id=>{
       if(!mapa[id].length)return;const sub=simFindSub(id);if(!sub||!granNaVez(sub))return;
-      const c=granContar(sub,mapa[id]);if(c.q<min)return;
-      const pc=c.a/c.q,nota=pc>=.8?4:pc>=.6?3:1,xp=db.xp||0,u=JSON.stringify({r:db.revisions[id]||[],s:sub.sm2||null});
+      const c=granContar(sub,mapa[id]);if(!c.ok)return;
+      const nota=c.a/c.q>=.8?4:3,xp=db.xp||0,u=JSON.stringify({r:db.revisions[id]||[],s:sub.sm2||null});
       const revs=db.revisions[id]=(db.revisions[id]||[]).filter(r=>r&&r.date&&typeof r.date==='string'&&r.date.length===10);
       // prazos antigos acumulados do mesmo tópico saem juntos: é uma revisão só
       const pend=revs.map((r,i)=>i).filter(i=>!revs[i].completed&&revs[i].date<=T);
       if(!pend.length){revs.push({date:T,completed:false});pend.push(revs.length-1);}
       const idx=pend.pop();pend.forEach(i=>{revs[i].completed=true;revs[i].quality=nota;revs[i].em=T;});
-      revs[idx].date=T;revPrazoEscolhido=null;completeRev(id,idx,'gran',nota);
+      revs[idx].date=T;
+      // A escada aqui conta só o que foi PROVADO com questões: as revisões marcadas no botão não encurtam o caminho. Primeira
+      // prova volta em 7 dias, depois 14, 21... Se custou para passar, repete o degrau em vez de subir.
+      const esc=revEscada(),n=revs.filter(r=>r.g).length;if(!c.custou)revs[idx].g=1;
+      revPrazoEscolhido=revAntesDaProva(id,esc[Math.min(esc.length-1,c.custou?Math.max(0,n-1):n)]);completeRev(id,idx,'gran',nota);
       const prox=(db.revisions[id]||[]).filter(r=>!r.completed).map(r=>r.date).sort()[0]||'';
       fez.push({i:id,d:T,g:c.id,q:c.q,a:c.a,p:prox,x:(db.xp||0)-xp,u});
     });
@@ -15168,11 +15180,12 @@ function granLigar(subId,id){
   const n=granBaixar();if(!n)granTelaRevisoes();granAppDeSub(subId);
   if(!n)toast(id?'🔗 Ligado a '+granAssuntoNome(id)+'.':'Desligado do Gran.','var(--green)');
 }
+function granRevPctSalvar(v){db.granRevPct=+v||80;saveDB();if(!granBaixar())granTelaRevisoes();}
 function granRevMinSalvar(v){db.granRevMin=+v||10;saveDB();if(!granBaixar())granTelaRevisoes();}
 function granFilaHTML(fila){
   if(!granLigado())return '';
   const m=granVincMapa(),n=fila.filter(x=>(m[x.sub.id]||[]).length).length,hj=crLista(db.granBaixas||[]).filter(b=>b&&b.d===todayStr());
-  return `<div class="gran-fila"><div class="rev-foco"><span>🔗 Fez <select class="inp" aria-label="Questões para a revisão sair" onchange="granRevMinSalvar(this.value)">${[5,10,15,20].map(v=>`<option${v===granRevMin()?' selected':''}>${v}</option>`).join('')}</select> questões do tópico no Gran, ele sai da fila sozinho. <b>${n} de ${fila.length}</b> da fila estão ligados.${hj.length?` Hoje ${hj.length===1?'saiu 1':'saíram '+hj.length} (veja no fim da lista).`:''}</span><button type="button" class="btn btn-xs btn-ghost" onclick="granLigacoes()">ver ligações</button></div></div>`;
+  return `<div class="gran-fila"><div class="rev-foco"><span>🔗 No Gran, <select class="inp" aria-label="Questões para a revisão sair" onchange="granRevMinSalvar(this.value)">${[5,10,15,20].map(v=>`<option${v===granRevMin()?' selected':''}>${v}</option>`).join('')}</select> questões com <select class="inp" aria-label="Acerto mínimo para a revisão sair" onchange="granRevPctSalvar(this.value)">${[70,75,80,85,90].map(v=>`<option value="${v}"${v===granRevPct()?' selected':''}>${v}%</option>`).join('')}</select> de acerto tiram o tópico da fila, e ele volta na data marcada. <b>${n} de ${fila.length}</b> ligados${hj.length?`, ${hj.length} ${hj.length===1?'saiu':'saíram'} hoje`:''}.</span><button type="button" class="btn btn-xs btn-ghost" onclick="granLigacoes()">ver ligações</button></div></div>`;
 }
 // No fim da lista, para não empurrar a fila para baixo
 function granSairamHTML(){
@@ -15182,7 +15195,7 @@ function granSairamHTML(){
 function granItemHTML(sub,m){
   if(!granLigado())return '';const l=m[sub.id]||[];
   if(!l.length)return `<div class="gran-lig"><button type="button" onclick="granAppDeSub('${sub.id}')">🔗 ligar a um assunto do Gran</button></div>`;
-  const c=granContar(sub,l);return `<div class="gran-lig">🔗 ${escapeHtml(granAssuntoNome(l[0]))} · <b>${Math.min(c.q,granRevMin())} de ${granRevMin()}</b> questões</div>`;
+  const c=granContar(sub,l);return `<div class="gran-lig">🔗 ${escapeHtml(granAssuntoNome(l[0]))} · ${c.q>=granRevMin()?`<b>${c.q}</b> questões, <b class="gran-baixo">${granPc(c.a,c.q)}%</b>: fica até chegar a ${granRevPct()}%`:`<b>${c.q} de ${granRevMin()}</b> questões${c.q?`, ${granPc(c.a,c.q)}%`:''}`}</div>`;
 }
 function granLigacoes(){
   const m=granVincMapa(),f=revCandidatos();
@@ -15570,7 +15583,7 @@ function granAppModal(rs){
   const top=c.k&&disc&&disc[2]?null:lig.length?{s:'x-'+lig[0],t:granAssuntoNome(lig[0]),todos:lig.map(i=>'x-'+i)}:rs[0];   // reino inteiro: o botão principal é a disciplina toda
   openModal('🔗 Gran Questões — '+escapeHtml(c.nome),`<div style="font-size:13px;line-height:1.5">
     ${top?`<p style="margin:0 0 6px"><a href="${granFiltroUrl(top.todos||[top.s])}" target="_blank" rel="noopener" style="display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:10px">${c.sub&&granLigado()&&!lig.length?'Mais parecido':'▶ Questões de'}: ${escapeHtml(granAppRotulo(top))} ↗</a></p>`:(c.k&&disc&&disc[2]?'':'<p style="color:var(--muted)">Não achei um assunto parecido com esse nome. Tente outra palavra na busca abaixo.</p>')}
-    ${c.sub&&granLigado()?(lig.length?`<p class="q-m">🔗 Com ${granRevMin()} questões de ${lig.map(i=>'<b>'+escapeHtml(granAssuntoNome(i))+'</b>').filter((n,i,a)=>a.indexOf(n)===i).join(' ou ')}, este tópico sai da revisão. <button type="button" class="btn btn-xs btn-ghost" onclick="granLigar('${c.sub}','')">desligar</button></p>`:`<p class="q-m">Este tópico ainda não está ligado ao Gran. Toque em <b>ligar</b> no assunto igual a ele, e a revisão passa a sair sozinha.</p>`):''}
+    ${c.sub&&granLigado()?(lig.length?`<p class="q-m">🔗 Com ${granRevMin()} questões e ${granRevPct()}% de acerto em ${lig.map(i=>'<b>'+escapeHtml(granAssuntoNome(i))+'</b>').filter((n,i,a)=>a.indexOf(n)===i).join(' ou ')}, este tópico sai da fila e volta na data marcada. <button type="button" class="btn btn-xs btn-ghost" onclick="granLigar('${c.sub}','')">desligar</button></p>`:`<p class="q-m">Este tópico ainda não está ligado ao Gran. Toque em <b>ligar</b> no assunto igual a ele, e a revisão passa a sair sozinha.</p>`):''}
     ${disc&&disc[2]?`<p style="margin:6px 0"><a href="${granFiltroUrl([disc[2]])}" target="_blank" rel="noopener" style="${c.k?'display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;':'color:var(--accent);'}font-weight:800">📚 Geral: todas as questões de ${disc[3]} ↗</a></p>`:''}
     <p style="margin:10px 0 4px"><b>Buscar outro assunto do Gran${disc?' ('+disc[3]+')':''}:</b></p>
     <input id="gran-app-q" type="search" value="${escapeHtml(c.q)}" oninput="granAppRefazer(this.value)" style="width:100%;padding:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px">
@@ -34513,7 +34526,7 @@ function completeRev(subId,idx,mode,quality){
     sub.revMastered=false;
     // Prazo que a pessoa escolheu ganha do calculado — menos quando ela acabou de dizer
     // que esqueceu tudo, que tem teto de uma semana de qualquer jeito.
-    let prox=revPrazoEscolhido||revProxIntervalo(sub,quality);
+    let prox=revPrazoEscolhido||revAntesDaProva(subId,revProxIntervalo(sub,quality));
     if(quality<3)prox=Math.min(prox,7);
     revPrazoEscolhido=null;
     db.revisions[subId].push({date:addDays(todayStr(),prox),completed:false});
@@ -35723,6 +35736,14 @@ function revProxIntervalo(sub,quality){
   let d=esc[i];
   if(quality<3)d=Math.min(7,esc[0]);          // esqueci tudo volta pro começo da escada
   return Math.min(365,Math.max(2,d));
+}
+// Nada pode passar batido até a prova: se a volta cairia depois dela (ou na antevéspera), vem para a reta final, entre 14 e 3
+// dias antes. O dia sai do próprio id, para os tópicos se espalharem. Se já falta pouco, vale a escada normal: ele acabou de ser visto.
+function revAntesDaProva(id,d){
+  const E=db.examDate,falta=E&&E.length===10?daysDiff(todayStr(),E):0;
+  if(falta<=0||d<=falta-3)return d;
+  let n=0;for(const c of String(id))n=(n*31+c.charCodeAt(0))>>>0;
+  const a=Math.max(7,falta-14),b=falta-3;return b<a?d:a+n%(b-a+1);
 }
 function revSalvarOrcamento(min){
   db.revOrcamentoMin=Math.max(10,Math.min(480,+min||REV_ORCAMENTO_PADRAO));
