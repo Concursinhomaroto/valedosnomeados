@@ -124,6 +124,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Estudo 3D (v357):** `screen-estudo3d`, módulo `e3*`. Os HTMLs do Leonardo são dele: ficam na conta (`users/{uid}/vdn_3d/{f}/{i}`, gzip em fatias, com cópia
   no IndexedDB), nunca no repositório. Índice em `db.estudo3d`, progresso em `vdn_3d_prog/{id}`. O HTML roda em iframe com `sandbox` sem `allow-same-origin`
   (não enxerga a conta) e recebe um localStorage de mentira por `postMessage`. Ao fechar, oferece lançar o tempo.
+- **Dificuldades para o 3D (v368):** ao abrir, `e3MandarFracos` manda ao iframe `{vdnFracos:[{materia:'',assunto,acerto}]}` (de `granFracos`, 45 dias). O hospital-jogo casa por
+  pedaço do título do tema; `E3_PONTE` traduz o nome do Gran para esse pedaço (sem tema = não manda). Repetição na lista = peso. Mudou título no hospital? Conferir a tabela.
 - **Foco da prova (v356):** `revNoFoco(t,k)` filtra `revCandidatos`, `revPool` e `fcTopicosPausados`. Com o plano `fiscal`, só entram os chefões do
   COFEN/COREN (`REV_FOCO`, por nome); a pessoa ajusta em "escolher" (`db.revFoco[plano][idChefão]`). Nada é apagado nem remarcado.
   `revDue` do Roteiro só olha os temas do plano ativo.
