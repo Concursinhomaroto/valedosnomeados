@@ -92,7 +92,7 @@ async def main():
 
         print('=== F) a tela mostra o que saiu, o que falta e a ligação ===')
         r=await page.evaluate("()=>{showScreen('revisions');return document.getElementById('revisions-list').innerText}")
-        assert '30%: fica até chegar a 80%' in r.replace('\n',' ') and 'saiu com' in r and 'desfazer' in r and 'ligar a um assunto do Gran' in r and 'de 5 questões' in r,r[:900]
+        assert '30%: fica até chegar a 80%' in r.replace('\n',' ') and 'saiu com' in r and 'desfazer' in r and 'ligar ao Gran' in r and 'de 5 questões' in r,r[:900]
         r=await page.evaluate("()=>{granLigacoes();const t=document.getElementById('modal-body').innerText;closeModal();return t}")
         assert 'Sem ligação' in r and 'Crase' in r,r
 
