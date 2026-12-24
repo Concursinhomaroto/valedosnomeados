@@ -175,6 +175,17 @@ async def setup_page(p, seed):
     await page.add_init_script(init_js)
     await page.goto(BASE)
     await page.wait_for_timeout(2000)
+    # O app só desenha a aba que está na frente (v353). Muitos testes mexem nos campos das abas
+    # escondidas, então aqui todas são desenhadas, como era antes.
+    await page.evaluate('''() => {
+      if (typeof renderSimGeralScreen !== 'function') return;
+      const original = renderSimGeralScreen;
+      renderSimGeralScreen = function () {
+        original();
+        if (treinoSessao || treinoResumo) return;
+        renderProvasScreen(); renderCadernoScreen(); renderBancoScreen();
+      };
+    }''')
     return browser, page, errors
 
 

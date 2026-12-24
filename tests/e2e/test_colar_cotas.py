@@ -46,7 +46,7 @@ def cabecalhos(txt):
 async def main():
     async with async_playwright() as p:
         b,page,errs=await setup_page(p,seed())
-        await page.evaluate("()=>{showScreen('simgeral');return true;}")
+        await page.evaluate("()=>{showScreen('provas');return true;}")
 
         print('=== A) sem edital em foco: a tela avisa que a distribuicao e chute ===')
         r=await page.evaluate("""()=>{
