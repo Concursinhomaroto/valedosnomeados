@@ -21,7 +21,7 @@ async def main():
         print('   abas: %s · sidebar: %r'%(r['tabs'],r['sidebar']))
         assert 'Treinar' in r['tabs'] and 'Acervo' in r['tabs']
         assert 'Simulado Geral' not in r['tabs'] and 'Banco de Questões' not in r['tabs']
-        assert 'TREINAR' in r['sidebar'].upper()   # rodada 2: rótulo curto, maiúsculas via CSS
+        assert 'QUESTÕES' in r['sidebar'].upper()   # v354: o botão abre a tela Questões; Treinar fica dentro dela
         print('   OK\n')
 
         print('=== B) acervo quase vazio: 1 cartão de onboarding, nunca 8 decks mortos ===')
