@@ -12926,7 +12926,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v364';
+const APP_VERSION='v365';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15133,15 +15133,14 @@ function granFavoritoCopiar(){
   try{navigator.clipboard.writeText(t).then(()=>toast('📋 Copiado! Agora crie o favorito.','var(--green)'),mao);}catch(e){mao();}
 }
 function granIpadModal(){
-  openModal('📱 Questões feitas no iPad ou no celular',`<p><b>Jeito fácil:</b> em <b>Revisões</b>, no tópico que você estudou, toque em <b>✍️ já fiz, lançar</b>. Escreva quantas fez e quantas acertou, e pronto.</p>
-    <button type="button" class="btn btn-primary btn-sm" onclick="closeModal();showScreen('revisions')">Ir para Revisões</button>
-    <div class="p3-sub" style="margin-top:16px">Outro jeito, sem digitar (opcional)</div><p class="q-m">Faça isto uma vez, no <b>Safari</b>. Depois é só tocar no favorito quando terminar as questões.</p>
-    <ol class="q-passos"><li>Copie o botão.<br><button type="button" class="btn btn-primary btn-sm" onclick="granFavoritoCopiar()">📋 Copiar</button>
+  openModal('📱 Questões feitas no iPad ou no celular',`<p class="q-m">Configure uma vez, no <b>Safari</b>. Depois, ao terminar as questões, são dois toques e nada para digitar.</p>
+    <ol class="q-passos"><li>Copie.<br><button type="button" class="btn btn-primary btn-sm" onclick="granFavoritoCopiar()">📋 Copiar</button>
       <textarea id="gran-fav-txt" class="inp" readonly rows="3" style="display:none;width:100%;margin-top:6px"></textarea></li>
-    <li>No Safari, em qualquer página, toque em <b>Compartilhar</b> e em <b>Adicionar aos Favoritos</b>. Dê o nome <b>Enviar ao Vale</b> e salve.</li>
-    <li>Abra os favoritos (o livrinho), toque em <b>Editar</b> e em <b>Enviar ao Vale</b>. Apague o endereço, <b>cole</b> o que você copiou e salve.</li>
-    <li>Pronto. Ao terminar as questões no Gran, <b>pelo Safari</b>, toque no favorito <b>Enviar ao Vale</b>. Na primeira vez, entre na sua conta do Vale no Safari também.</li></ol>
-    <p class="q-m">Só vão os números: questões, acertos, matéria e assunto. Nada conta em dobro, mesmo usando também o computador.</p>`);
+    <li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e em <b>Adicionar aos Favoritos</b>. Se não aparecer, toque antes em <b>Ver Mais</b>. Troque o nome para <b>Enviar ao Vale</b> e salve.</li>
+    <li>Abra a <b>barra lateral</b> do Safari e entre em <b>Favoritos</b>. Segure o dedo em <b>Enviar ao Vale</b> e toque em <b>Editar</b>.</li>
+    <li>Apague o endereço todo, segure o dedo no campo e toque em <b>Colar</b>. Salve.</li></ol>
+    <p><b>Para usar:</b> no Gran, pelo Safari, termine as questões, toque no favorito <b>Enviar ao Vale</b> e em <b>Enviar para o Vale</b>. A plataforma abre com as questões novas.</p>
+    <p class="q-m">Só vão os números, e nada conta em dobro. Se preferir digitar, use <b>✍️ já fiz, lançar</b>, em Revisões.</p>`);
 }
 // Lança o que o favorito trouxe, quando a conta terminar de abrir
 function granDoIpad(n){
