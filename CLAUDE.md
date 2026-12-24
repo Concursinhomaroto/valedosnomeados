@@ -128,6 +128,12 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - O monitor de travadas usa `longtask` quando existe; atraso de ~750 ms com aba coberta é throttling do navegador, não travada.
 
 ## Estilo
+- **Visual futurista (v359, pedido do Leonardo: "algo que a gente nunca viu"):** `<style id="visual-futuro">` fica depois de todo o CSS e vence na
+  cascata: mexa ali. Azul-gelo = interface, âmbar (`--agora`) = AGORA/hoje; verde/laranja/vermelho seguem o semáforo. Letra Oxanium (`--tec`, embutida)
+  só em títulos, menu e números. Ícone de interface é traço: `ico('nome')` / `#ic-nome` (Lucide), não emoji; emoji só no que é dado dele (matérias,
+  conquistas). Botão primário no escuro tem letra escura.
+- **Cabine e globo (v359):** `.cab` no topo do Painel, escura nos dois temas. `globo*` desenha em canvas 2D um ponto por tema (`roteiroGet().globo()`):
+  aceso = feito, âmbar = hoje, anel = quanto do dia já foi feito. Só anima com o Painel à vista, a 30 quadros por segundo.
 - **Vocabulário (v358, decisão do Leonardo: "Moderno, com níveis e conquistas"):** nada de medieval na tela. Reino = **matéria**, chefão = **assunto**,
   miniboss = **tópico**. Os nomes internos NÃO mudaram (`kingdoms`, `topics`, `subtopics`, `reino*`, `chefao*`, chaves do banco) e os comentários antigos
   usam os termos velhos: não "corrigir" identificadores. Níveis em `LEVEL_TITLES`; títulos em `ACHIEVEMENTS_REGISTRY` (ids intocados). Sem dragão, espada,
