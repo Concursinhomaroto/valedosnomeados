@@ -445,6 +445,8 @@ nav{
 .add-territory span{font-size:12px;font-weight:900;letter-spacing:1px;opacity:0.7;}
 
 /* ===== BUTTONS ===== */
+/* Botão sem variante caía no cinza-claro do navegador: no tema escuro virava um bloco branco. */
+:where(.btn){background:var(--panel2);color:var(--text2);}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:12px;border:none;cursor:pointer;font-size:12px;font-weight:800;transition:all 0.2s;letter-spacing:0.5px;white-space:nowrap;}
 .btn-primary{background:linear-gradient(135deg,var(--accent),#4f46e5);color:#fff;box-shadow:0 4px 14px rgba(108,71,255,0.3);}
 .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,71,255,0.4);}
@@ -2339,7 +2341,9 @@ body.tf-gaveta-on .treino-topo-montar,body.tf-gaveta-on .treino-topo-montar *{tr
   /* O cartao tem de caber JUNTO com os botoes de resposta, senao a nota fica embaixo
      da dobra e cada card vira uma rolagem. 62vh deixava o conjunto em 875px numa tela
      de 852. Aqui ele cede o que os botoes precisam. */
-  .fc-estudando .fc-card-3d{height:min(45vh,380px);min-height:220px;}  /* cedeu 20px pro alvo de toque de 44px do seletor de modo (redesign A1) */
+  /* A faixa do Roteiro (72px) empurrava os botões de resposta para baixo do menu. */
+  .fc-estudando #roteiro-barra{display:none!important;}
+  .fc-estudando .fc-card-3d{height:min(41vh,380px);min-height:210px;}  /* cedeu 20px pro alvo de toque de 44px do seletor de modo (redesign A1) */
   /* Os botoes flutuantes de tema e cronometro ficavam por cima do cartao, bem onde
      se toca pra virar. Enquanto se estuda eles saem do caminho. */
   .fc-estudando .sidebar-bottom-row{display:none!important;}
@@ -10460,6 +10464,17 @@ raciocinio-logico-volume-dos-paralelepipedos-cubo-e-cilindro-425352</script>
 @media (max-width:600px){.rt-hm{display:none;}#screen-roteiro th,#screen-roteiro td{padding:7px 6px;}}
 /* barra fixa do roteiro, visível em qualquer tela exceto Painel e Roteiro */
 #roteiro-barra{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.06);}
+@media(max-width:768px){
+  /* uma linha só no celular: cada linha da faixa tira espaço do estudo */
+  #roteiro-barra{flex-wrap:nowrap;overflow-x:auto;padding:5px 10px;gap:5px;scrollbar-width:none;}
+  #roteiro-barra>*{flex:0 0 auto;white-space:nowrap;}
+  #roteiro-barra .rt-barra-t{display:none;}
+}
+/* iPad: o alvo de toque de 44px x 5 botões passava dos 219px do menu e cortava o "Sair" */
+@media(min-width:769px){
+  .sidebar-bottom-row{gap:3px!important;padding-left:6px!important;padding-right:6px!important;}
+  .sidebar-bottom-row>button{min-width:0!important;flex:0 1 38px;}
+}
 .rt-barra-t{font-size:12px;font-weight:900;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;margin-right:4px;}
 .rt-heat{display:grid;grid-auto-flow:column;grid-auto-columns:16px;gap:3px;overflow-x:auto;padding-bottom:4px;}
 .rt-hc{display:block;width:16px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--muted) 16%,transparent);}
@@ -12345,7 +12360,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v352';
+const APP_VERSION='v353';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -17191,6 +17206,8 @@ function openKingdom(k){
   currentKingdom=k;
   document.getElementById('bc-kingdom').textContent=(k.icon||'🏰')+' '+k.name;
   document.getElementById('kingdom-title').innerHTML=`<span style="font-size:22px">${k.icon||'🏰'}</span><span style="color:${k.color};cursor:pointer" onclick="renameKingdom('${k.id}')" title="Clique para renomear">${k.name.toUpperCase()} <span style="font-size:12px;opacity:0.6">✎</span></span>`;
+  const listaAntes=document.getElementById('topics-list');
+  if(listaAntes)listaAntes.innerHTML='';   // reino recém-aberto começa com tudo recolhido
   renderTopics();
   renderReinoExternos();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -17413,6 +17430,9 @@ function renderTopics(){
       :`<div class="empty"><i class="fa fa-magnifying-glass"></i><p>Nada com esse nome neste reino.<br><span style="font-size:12px;color:var(--muted)">A busca procura chefão e miniboss.</span></p></div>`;
     return;
   }
+  // Redesenho (sincronização, novo chefão) não pode recolher o chefão que você está usando.
+  const estavamAbertos=new Set([...list.querySelectorAll('.topic-body')]
+    .filter(b=>b.style.display!=='none').map(b=>b.id.slice(3)));
   list.innerHTML='';
   const atrasadosTopicos=numerosDoDia().atrasadosIds;
   topics.forEach(topic=>{
@@ -17427,6 +17447,7 @@ function renderTopics(){
     // ficaria escondido atrás de mais um clique, que é o problema que a busca resolve.
     const abreNaBusca=!!buscaReinoTermo&&(topic.subtopics||[])
       .some(x=>buscaNormaliza(x.name).indexOf(buscaReinoTermo)>=0);
+    const aberto=abreNaBusca||(!buscaReinoTermo&&estavamAbertos.has(topic.id));
     const el=document.createElement('div');
     el.className='topic-card';el.id='tc-'+topic.id;
     el.innerHTML=`
@@ -17444,9 +17465,9 @@ function renderTopics(){
         <button class="btn btn-xs" onclick="event.stopPropagation();granAppAbrir('t','${topic.id}')" title="Questões deste chefão no Gran Questões"><i class="fa fa-link"></i> Gran</button>
         <button class="btn btn-xs" onclick="event.stopPropagation();renameTopic('${topic.id}')" title="Renomear chefão"><i class="fa fa-pen"></i></button>
         <button class="btn btn-xs btn-danger" onclick="event.stopPropagation();deleteTopic('${topic.id}')"><i class="fa fa-trash"></i></button>
-        <i class="fa fa-chevron-down" style="color:var(--muted);font-size:11px;transition:transform 0.2s;transform:${abreNaBusca?'rotate(180deg)':'rotate(0deg)'}" id="chev-${topic.id}"></i>
+        <i class="fa fa-chevron-down" style="color:var(--muted);font-size:11px;transition:transform 0.2s;transform:${aberto?'rotate(180deg)':'rotate(0deg)'}" id="chev-${topic.id}"></i>
       </div>
-      <div class="topic-body" id="tb-${topic.id}" style="display:${abreNaBusca?'block':'none'}">
+      <div class="topic-body" id="tb-${topic.id}" style="display:${aberto?'block':'none'}">
         <div class="add-form" style="margin-bottom:14px">
           <span style="font-size:16px">👾</span>
           <input class="inp" id="sn-${topic.id}" placeholder="Nome do miniboss (subtópico)">
@@ -17457,18 +17478,32 @@ function renderTopics(){
           </select>
           <button class="btn btn-cyan" onclick="addSubtopic('${topic.id}')"><i class="fa fa-plus"></i> Invocar</button>
         </div>
-        <div id="sl-${topic.id}" class="sub-list">${renderSubsHTML(topic)}</div>
+        <div id="sl-${topic.id}" class="sub-list"${aberto?'':' data-pendente="1"'}>${aberto?renderSubsHTML(topic):''}</div>
       </div>`;
     list.appendChild(el);
   });
+  openFluxo.forEach(id=>fluxoDrawConnectors(id));
 }
 
+// Os minibosses de um chefão só entram na página quando ele é aberto. Antes o reino montava
+// TODOS os painéis (resumo, flashcards, simulado, fluxograma) de todos os chefões de uma vez:
+// em Enfermagem eram 121 mil elementos e quase 8 s no computador do usuário.
+function topicoMontarSubs(id){
+  const lista=document.getElementById('sl-'+id);
+  if(!lista||!lista.dataset.pendente)return;
+  const topic=(db.topics[currentKingdom&&currentKingdom.id]||[]).find(t=>t.id===id);
+  if(!topic)return;
+  delete lista.dataset.pendente;
+  lista.innerHTML=renderSubsHTML(topic);
+}
 function toggleTopic(id){
   const b=document.getElementById('tb-'+id);
   const c=document.getElementById('chev-'+id);
   const open=b.style.display==='none';
+  if(open)topicoMontarSubs(id);
   b.style.display=open?'block':'none';
   if(c)c.style.transform=open?'rotate(180deg)':'rotate(0deg)';
+  if(open)openFluxo.forEach(f=>fluxoDrawConnectors(f));
 }
 
 // ===== SUBTOPICS =====
@@ -24700,9 +24735,12 @@ function renderSimGeralScreen(){
     if(alvo)alvo.innerHTML=treinoSessao?treinoSessaoHTML():treinoResumoHTML();
     return;
   }
-  renderProvasScreen();
-  renderCadernoScreen();
-  renderBancoScreen();
+  // Só a aba que está na frente: as outras se redesenham sozinhas quando você entra nelas
+  // (showScreen). Desenhar as três escondidas custava quase todo o tempo de abrir Treinar.
+  const naFrente=n=>{const s=document.getElementById('screen-'+n);return !!(s&&s.classList.contains('active'));};
+  if(naFrente('provas'))renderProvasScreen();
+  if(naFrente('caderno'))renderCadernoScreen();
+  if(naFrente('banco'))renderBancoScreen();
   const container=document.getElementById('simgeral-content');
   if(!container)return;
   if(simGeralActive){
@@ -24711,7 +24749,7 @@ function renderSimGeralScreen(){
     return;
   }
   sgStopTimerTick();
-  container.innerHTML=simAndamentoCardHTML()+treinarEntradaHTML();
+  container.innerHTML=comIndiceFC(()=>simAndamentoCardHTML()+treinarEntradaHTML());
   renderErrosScreen();
   // sem isto, os contadores por chefao/reino e o custo do Tavily nasceriam
   // zerados mesmo com assuntos ja selecionados de uma visita anterior
@@ -24726,7 +24764,7 @@ function renderSimGeralScreen(){
 function renderProvasScreen(){
   const el=document.getElementById('provas-content');
   if(!el)return;
-  el.innerHTML=simColarHTML()+sgHistoricoCardHTML()+provasGuardadasHTML()+provasArquivadasHTML();
+  el.innerHTML=comIndiceFC(()=>simColarHTML()+sgHistoricoCardHTML()+provasGuardadasHTML()+provasArquivadasHTML());
 }
 function renderCadernoScreen(){
   const el=document.getElementById('caderno-content');
@@ -26264,13 +26302,26 @@ function provaQuestaoFaltando(){
 function provaQuestoes(prova){
   if(!prova)return[];
   if(!prova.chaves)return prova.questoes||[];
-  const porChave2=new Map();
-  (db.acervo||[]).forEach(q=>{const k=acervoChave2De(q);if(k&&!porChave2.has(k))porChave2.set(k,q);});
-  const porChave=new Map();
-  (db.acervo||[]).forEach(q=>{const k=montarChaveQ(q);if(k&&!porChave.has(k))porChave.set(k,q);});
+  // Os índices do banco custam caro (o segundo normaliza o texto das ~15 mil questões). Eram
+  // refeitos para cada prova da lista, e a tela Treinar levava 6 s. Agora valem para o desenho
+  // inteiro (memoNoEscopo), e o segundo só é montado se faltar alguma questão no primeiro.
+  const porChave2=memoNoEscopo('acervoPorChave2',()=>{
+    const m=new Map();
+    (db.acervo||[]).forEach(q=>{const k=acervoChave2De(q);if(k&&!m.has(k))m.set(k,q);});
+    return m;
+  });
+  let porChaveLocal=null;
+  const porTexto=k=>{
+    if(!porChaveLocal)porChaveLocal=memoNoEscopo('acervoPorTexto',()=>{
+      const m=new Map();
+      (db.acervo||[]).forEach(q=>{const c=montarChaveQ(q);if(c&&!m.has(c))m.set(c,q);});
+      return m;
+    });
+    return porChaveLocal.get(k);
+  };
   return prova.chaves.map((k,i)=>{
     const alvo=(prova.chaves2||[])[i];
-    const q=(alvo&&porChave2.get(alvo))||porChave.get(k);
+    const q=(alvo&&porChave2.get(alvo))||porTexto(k);
     if(!q)return provaQuestaoFaltando();
     const mk=(prova.marcacoes||{})[i];
     return mk?{...q,motivo:mk.m||undefined,problematico:!!mk.p,marcas:mk.g||[]}:{...q,marcas:[]};
@@ -31767,7 +31818,7 @@ function deleteSub(topicId,subId){
 
 function refreshSubs(topic,topicId){
   const el=document.getElementById('sl-'+topicId);
-  if(el)el.innerHTML=renderSubsHTML(topic);
+  if(el&&!el.dataset.pendente)el.innerHTML=renderSubsHTML(topic);   // recolhido: monta ao abrir
   // O HTML novo já nasce com a classe fluxo-open certa pra quem já estava aberto, mas as
   // linhas de ligação do fluxograma são desenhadas à parte (fluxoDrawConnectors) — sem
   // isso, qualquer fluxograma que já estivesse aberto perdia as linhas no próximo refresh
@@ -32469,6 +32520,8 @@ function renderBadges(){
 }
 
 // ===== TELA DE CONQUISTAS =====
+const CONQ_PRIMEIRAS=12;
+let conqVerTodas=false;
 let conqFilterCat='all',conqFilterDiff='all',conqFilterRarity='all',conqFilterStatus='all';
 function conqSetFilter(tipo,val){
   if(tipo==='cat')conqFilterCat=val;
@@ -32518,6 +32571,17 @@ function renderConquistasScreenInterno(){
     </select>
   </div>`;
 
+  // Sem filtro, mostra primeiro as que estão mais perto de subir e deixa o resto a um toque:
+  // com as 80+ de uma vez a tela passava de 19 alturas de celular.
+  const semFiltro=[conqFilterCat,conqFilterDiff,conqFilterRarity,conqFilterStatus].every(f=>f==='all');
+  const totalLista=list.length;
+  let encurtada=false;
+  if(semFiltro&&!conqVerTodas&&totalLista>CONQ_PRIMEIRAS){
+    encurtada=true;
+    list=list.filter(({a,st})=>!st.maxed&&!(a.secreta&&st.tierIdx<0))
+      .sort((x,y)=>y.st.pctToNext-x.st.pctToNext).slice(0,CONQ_PRIMEIRAS);
+  }
+
   const cardsHTML=list.map(({a,st})=>{
     const isHiddenSecret=a.secreta&&st.tierIdx<0;
     if(isHiddenSecret){
@@ -32565,7 +32629,8 @@ function renderConquistasScreenInterno(){
     </div>`;
   }).join('');
 
-  el.innerHTML=filtrosHTML+`<div class="conq-grid">${cardsHTML||'<div class="empty" style="grid-column:1/-1"><p>Nenhuma conquista neste filtro.</p></div>'}</div>`;
+  el.innerHTML=filtrosHTML+`<div class="conq-grid">${cardsHTML||'<div class="empty" style="grid-column:1/-1"><p>Nenhuma conquista neste filtro.</p></div>'}</div>`
+    +(semFiltro&&totalLista>CONQ_PRIMEIRAS?`<div style="text-align:center;margin-top:14px"><button type="button" class="btn btn-ghost" onclick="conqVerTodas=!conqVerTodas;renderConquistasScreen()">${encurtada?`Ver todas as ${totalLista} conquistas`:'Mostrar só as mais próximas'}</button></div>`:'');
   conqDashRender();
   const summaryEl=document.getElementById('conquistas-summary');
   if(summaryEl)summaryEl.textContent=`${unlockedTotal} de ${maxTotal} níveis · ${list.length}/${ACHIEVEMENTS_REGISTRY.length} conquistas exibidas · 🏆 ${gamerscore} pontos`;
@@ -43059,8 +43124,9 @@ LEMBRE: responda APENAS com o JSON array, comecando com [ e terminando com ]`;
 }
 
 function renderFlashcardsScreen(){
-  fcInit();renderFCMbList();
-  renderFCMain(); // sempre renderiza o painel ao entrar
+  fcInit();
+  // agrupa os cards por chefão uma vez só; sem isto cada chefão varria os ~6 mil cards
+  comIndiceFC(()=>{renderFCMbList();renderFCMain();}); // sempre renderiza o painel ao entrar
   updateFCBadge();
 }
 // ===== CRONÔMETRO FLUTUANTE =====
