@@ -1047,7 +1047,7 @@ nav{
 .treino-montar-titulo{font-size:12px;font-weight:800;margin-right:4px;}
 .treino-montar-bar select{width:auto;padding:6px 8px;font-size:12px;}
 .treino-montar-count{font-size:11px;color:var(--muted);font-weight:700;margin-left:auto;}
-.rec-off-sala #nav-sala,.rec-off-redacoes #nav-redacoes,.rec-off-agenda #nav-agenda,.rec-off-agenda .dash-agenda{display:none!important}
+.rec-off-sala #nav-sala,.rec-off-redacoes #nav-redacoes,.rec-off-agenda #nav-agenda,.rec-off-agenda .dash-agenda,.rec-off-plano #nav-plano{display:none!important}
 .acv-tab{width:100%;border-collapse:collapse}.acv-tab td{padding:6px 4px;border-bottom:1px solid var(--border);font-size:13px}.acv-tab td:last-child{text-align:right}
 .pa-topo{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
 .pa-total{font-size:14px;font-weight:700}.pa-total b{font-size:22px;color:var(--accent)}.pa-pct{color:var(--muted);margin-left:6px}
@@ -3942,20 +3942,29 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
        Todo contêiner onde o JS escreve continua com o mesmo id — só mudou de lugar. -->
   <div class="p3" id="p3">
     <section class="p3-agora" id="p3-agora"></section>
-    <div class="p3-meio">
-      <section class="section-card p3-fila">
+    <div class="p3-kpis" id="p3-como-lista"></div>
+    <div class="p3-duas">
+      <section class="p3-cx">
+        <div class="p3-tit"><h3>📋 Para fazer hoje</h3></div>
         <div class="p3-abas" id="p3-abas"></div>
         <div id="p3-pn-rot"></div><div id="p3-pn-rev"></div><div id="p3-pn-fc"></div>
       </section>
-      <aside class="section-card p3-como">
-        <div class="p3-como-t">COMO ESTOU</div>
-        <div id="p3-como-lista"></div>
-        <div id="p3-conq"></div>
-      </aside>
+      <section class="p3-cx">
+        <div class="p3-tit"><h3>⏱ Tempo de estudo</h3><div id="p3-tempo-abas"></div></div>
+        <div class="p3-tres" id="p3-tempo-nums"></div>
+        <div id="p3-tempo"></div>
+      </section>
     </div>
-    <section class="section-card p3-rumo" id="p3-rumo"></section>
-    <div class="p3-analise" id="p3-analise"></div>
-    <div class="p3-pie"><a class="dash-verlink" onclick="p3Alternar()">usar o painel antigo</a></div>
+    <section class="p3-cx" id="p3-semana"></section>
+    <div class="p3-duas">
+      <section class="p3-cx" id="p3-rumo"></section>
+      <section class="p3-cx" id="p3-desemp"></section>
+    </div>
+    <div class="p3-duas">
+      <section class="p3-cx" id="p3-materias"></section>
+      <section class="p3-cx" id="p3-conq"></section>
+    </div>
+    <div class="p3-pie"><span id="p3-totais"></span><a class="dash-verlink" onclick="p3Alternar()">usar o painel antigo</a></div>
   </div>
   <div class="dash-fold dash-v2">
 
@@ -10394,25 +10403,31 @@ raciocinio-logico-volume-dos-paralelepipedos-cubo-e-cilindro-425352</script>
 :root[data-theme="dark"] #screen-roteiro,:root[data-theme="dark"] #roteiro-card{--rt-esp:#5eead4;--rt-sus:#93c5fd;--rt-por:#fdba74;--rt-leg:#d8b4fe;--rt-ext:#bef264;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #screen-roteiro,:root:not([data-theme="light"]) #roteiro-card{--rt-esp:#5eead4;--rt-sus:#93c5fd;--rt-por:#fdba74;--rt-leg:#d8b4fe;--rt-ext:#bef264;}}
 #roteiro-conteudo{max-width:1040px;}
-.q-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;}
-.q-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start;}
-.q-card{padding:14px;margin:0;background:var(--panel);border:1px solid var(--border);border-radius:14px;}
-#screen-questoes a.btn{text-decoration:none;}
-#screen-questoes a:not(.btn){color:var(--accent);font-weight:700;}
-.q-card h3{margin:0 0 10px;font-size:15px;}
-.q-card h3 small,.q-m,.q-lin small{color:var(--muted);font-weight:600;font-size:12px;}
-.q-m{margin:0 0 10px;line-height:1.5;font-size:13px;}
-.q-ok{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-size:13px;font-weight:700;}
-.q-lin{margin:0 0 10px;font-size:13px;}
-.q-lin-t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;}
-.q-lin-t>span:last-child{white-space:nowrap;}
-.q-dias{display:flex;align-items:flex-end;gap:4px;}
-.q-dia{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--muted);}
-.q-dia i{display:block;background:var(--accent);border-radius:4px 4px 0 0;margin:2px 0;}
+#questoes-content{display:flex;flex-direction:column;gap:14px;}
+.q-card{padding:16px 18px;margin:0;background:var(--panel);border:1px solid var(--border);border-radius:16px;}
+.q-card h3,.q-banco h3{margin:0 0 8px;font-size:15px;font-weight:900;}
+#screen-questoes a.btn,.q-topo a{text-decoration:none;}
+#screen-questoes a:not(.btn):not(.p3-ag-btn){color:var(--accent);font-weight:700;}
+.q-m{margin:0 0 10px;line-height:1.5;font-size:13px;color:var(--muted);}
+.rev-foco{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;padding:8px 12px;border-radius:10px;background:var(--panel2);font-size:12.5px;color:var(--muted);}.rev-foco b{color:var(--text);}
+.rev-foco-g{margin:0 0 12px;}.rev-foco-g label{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:13.5px;cursor:pointer;}.rev-foco-g>b{display:block;padding-bottom:4px;}.rev-foco-g small{color:var(--muted);}
+.q-topo{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;padding:20px 24px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#4338ca);color:#fff;}
+.q-nums{display:flex;gap:14px 44px;flex-wrap:wrap;}
+.q-nums b{display:block;font-size:30px;font-weight:900;line-height:1.1;}.q-nums span,.q-ir span{font-size:12.5px;font-weight:600;}
+.q-ir{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.q-dias{display:flex;align-items:flex-end;gap:6px;height:180px;}
+.q-dia{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--muted);}
+.q-dia i{display:block;}.q-c{background:var(--accent);}.q-e{background:color-mix(in srgb,var(--accent) 32%,transparent);border-radius:4px 4px 0 0;}
+.q-dia span{display:block;margin-top:5px;}.q-hoje span{color:var(--accent);font-weight:900;}
+.q-leg{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted);}.q-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;}
+.q-fracos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 28px;}
+.q-fr{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);font-size:13.5px;}
+.q-fr-p{font-size:18px;font-weight:900;}.q-fr small{display:block;font-size:12px;color:var(--muted);}
+.q-banco{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;}.q-banco .q-m,.q-banco h3{margin:0;}
 .q-passos{padding-left:20px;margin:0;font-size:13px;line-height:1.6;}
 .q-passos li{margin-bottom:8px;}
 .q-bts{display:flex;flex-wrap:wrap;gap:8px;}
-.q-det{margin-top:12px;font-size:13px;}
+.q-det{font-size:13px;}
 .q-det summary{cursor:pointer;color:var(--muted);margin-bottom:8px;}
 .rt-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;}
 .rt-plansel{display:flex;gap:6px;flex-wrap:wrap;}
@@ -10525,10 +10540,10 @@ raciocinio-logico-volume-dos-paralelepipedos-cubo-e-cilindro-425352</script>
 body.hoje-unico .dash-hoje{display:none;}
 /* ===== PAINEL v3 ===== */
 body.painel3 .dash-fold.dash-v2{display:none;}
-#p3,#screen-dashboard #p3{--rt-esp:#0f766e;--rt-sus:#1d4ed8;--rt-por:#b45309;--rt-leg:#7e22ce;--rt-ext:#4d7c0f;}
+#p3{--rt-esp:#0f766e;--rt-sus:#1d4ed8;--rt-por:#b45309;--rt-leg:#7e22ce;--rt-ext:#4d7c0f;--rt-fenf:var(--rt-leg);--rt-ftec:var(--rt-esp);--rt-fadm:var(--rt-sus);--rt-finf:var(--rt-ext);--rt-frl:var(--rt-por);--rt-fpor:var(--red-t);}
 :root[data-theme="dark"] #p3{--rt-esp:#5eead4;--rt-sus:#93c5fd;--rt-por:#fdba74;--rt-leg:#d8b4fe;--rt-ext:#bef264;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #p3{--rt-esp:#5eead4;--rt-sus:#93c5fd;--rt-por:#fdba74;--rt-leg:#d8b4fe;--rt-ext:#bef264;}}
-.p3{display:flex;flex-direction:column;gap:16px;margin:0 0 18px;}
+.p3{display:flex;flex-direction:column;gap:14px;margin:0 0 18px;}
 .p3-agora{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;padding:18px 22px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#4338ca);color:#fff;}
 .p3-ag-lbl{font-size:11px;font-weight:900;letter-spacing:.14em;opacity:.8;}
 .p3-ag-tit{font-size:20px;font-weight:900;line-height:1.25;margin:2px 0;overflow-wrap:anywhere;}
@@ -10542,48 +10557,51 @@ body.painel3 .dash-fold.dash-v2{display:none;}
 .p3-bar{position:relative;height:9px;border-radius:6px;background:rgba(127,127,127,.22);overflow:visible;}
 .p3-bar>i{display:block;height:100%;border-radius:6px;background:#fff;}
 .p3-bar>u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);opacity:.55;text-decoration:none;}
-.p3-meio{display:flex;flex-direction:column;gap:16px;}
-.p3-fila,.p3-como,.p3-rumo{margin:0!important;padding:14px 16px;}
+.p3-duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.p3-cx{min-width:0;padding:16px 18px;border:1px solid var(--border);border-radius:16px;background:var(--panel);}
+.p3-tit{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 14px;}
+.p3-tit h3{margin:0;font-size:15px;font-weight:900;color:var(--text);}
+.p3-tit>:nth-child(2):not(.p3-mini),.p3-tit>:nth-child(3){margin-left:auto;}
+.p3-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+.p3-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px;}
+.p3-tres b{display:block;font-size:22px;font-weight:900;line-height:1.2;color:var(--text);}
+.p3-tres span{font-size:12px;color:var(--muted);font-weight:600;}.p3-tres em{font-style:normal;font-weight:800;white-space:nowrap;}
+#p3-tempo #study-chart-wrap-mini{height:170px;position:relative;overflow:hidden;}
+#p3-tempo #study-chart-wrap-mini svg{position:absolute;left:0;top:0;width:100%!important;height:100%!important;}
+#p3-tempo-abas .dash-head-tools{display:flex;align-items:center;gap:6px;}
+#p3-tempo-abas .dash-head-tools,#p3-tempo-abas .dash-head-tools>*{margin:0!important;}
+.p3s-dia .rt-tag{text-transform:none;letter-spacing:0;font-size:11px;padding:2px 6px;margin-right:0;}
+.p3-ln{margin:0 0 11px;}.p3-ln:last-child{margin-bottom:0;}
+.p3-ln-t{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:0 0 4px;color:var(--text);}
+.p3-ln-t>span:first-child{min-width:0;overflow-wrap:anywhere;}.p3-ln-t>span:last-child{white-space:nowrap;}.p3-ln-t small{color:var(--muted);font-size:12px;}
+.p3-ln .p3-bar{height:7px;}
+.p3-geral{display:flex;align-items:baseline;gap:8px;margin:-4px 0 12px;font-size:13px;color:var(--muted);}
+.p3-geral b{font-size:26px;font-weight:900;line-height:1;}.p3-geral strong{color:var(--text);}
+.p3-mt{display:grid;grid-template-columns:24px minmax(0,1fr) 62px 54px 44px;gap:10px;align-items:center;width:100%;padding:7px 0;border:0;border-top:1px solid var(--border);background:none;font:inherit;font-size:13px;color:var(--text);text-align:right;cursor:pointer;}
+.p3-mt:hover .p3-mt-n b{color:var(--accent);}
+.p3-mt-cab{border:0;padding:0 0 4px;font-size:11px;color:var(--muted);font-weight:700;cursor:default;}
+.p3-mt>span:nth-child(-n+2){text-align:left;}
+.p3-mt-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.p3-mt-n i{display:block;height:4px;margin-top:3px;border-radius:3px;background:var(--accent);}
+.p3-mt-a{color:var(--red-t);font-weight:800;}
+.p3-sub{margin:16px 0 10px;font-size:12px;font-weight:800;color:var(--muted);}
+.p3-cq{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 11px;}.p3-cq:last-child{margin:0;}.p3-cq-i{font-size:21px;text-align:center;}
 .p3-abas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;}
 .p3-aba{border:1.5px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:800;cursor:pointer;}
 .p3-aba.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .p3-p{font-size:13px;color:var(--muted);}
-.p3-fila #roteiro-card{margin:0;gap:6px;}
-.p3-fila #roteiro-card .dash-head{display:none;}
-.p3-fila #roteiro-card .rt-card-chips,.p3-fila #roteiro-card .rt-card-plano{display:none;}
-.p3-como-t{font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--muted);margin:0 0 8px;}
-#p3-como-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;}
-#p3-como-lista>*{height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;aspect-ratio:auto!important;}
-.p3-como .section-card.gamify-card{display:flex;align-items:center;gap:10px;margin:0!important;padding:8px 10px!important;min-height:0;background:var(--panel)!important;border:1px solid var(--border)!important;box-shadow:none!important;width:100%;text-align:left;}
-.p3-como .gamify-card .gamify-val{font-size:18px!important;color:var(--text)!important;}
-.p3-como .gamify-card .gamify-lbl,.p3-como .gamify-card .gamify-sub{color:var(--muted)!important;font-size:11px!important;}
-.p3-como .gamify-icon{font-size:20px!important;}
-#p3-conq{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;}
-#p3-conq .p3-bar{grid-column:1/-1;order:2;}
-#p3-conq .p3-nivel:last-child{grid-column:1/-1;order:3;}
-.p3-nivel{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;flex-wrap:wrap;}
-.p3-mini{font-size:11px;color:var(--muted);}
-.p3-bar-xp>i{background:var(--accent);}
-.p3-rumo-cab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px;}
-.p3-rumo-cab .dash-verlink{margin-left:auto;}
-.p3-rumo-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 18px;}
-.p3-rm-t{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;}
-.p3-rm-t span{font-weight:800;color:var(--c);}
-.p3-rm .p3-bar>i{background:var(--c);}
-.p3-analise{display:flex;flex-direction:column;gap:8px;}
-.p3-det{border:1px solid var(--border);border-radius:14px;background:var(--panel);}
-.p3-det>summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
-.p3-det>summary::-webkit-details-marker{display:none;}
-.p3-det>summary::after{content:'▾';margin-left:auto;color:var(--muted);}
-.p3-det[open]>summary::after{content:'▴';}
-.p3-det-t{font-weight:900;font-size:14px;}
-.p3-det-d{font-size:12px;color:var(--muted);}
-.p3-det-b{padding:4px 16px 16px;display:flex;flex-direction:column;gap:14px;}
-.p3s-box{display:flex;flex-direction:column;gap:8px;}
-.p3s-tit{font-weight:900;font-size:13px;}
-.p3s-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.p3s-t{font-weight:800;font-size:12px;}
-.p3s-res{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700;}
+#p3-pn-rot #roteiro-card{margin:0;gap:6px;}
+#p3-pn-rot #roteiro-card .dash-head{display:none;}
+#p3-pn-rot #roteiro-card .rt-card-chips,#p3-pn-rot #roteiro-card .rt-card-plano{display:none;}
+#p3-como-lista>*{height:auto!important;max-height:none!important;aspect-ratio:auto!important;}
+#p3-como-lista .section-card.gamify-card{display:flex;align-items:center;gap:12px;margin:0!important;padding:12px 16px!important;min-height:72px!important;background:var(--panel)!important;border:1px solid var(--border)!important;border-radius:16px;box-shadow:none!important;width:100%;text-align:left;}
+#p3-como-lista .gamify-val{font-size:20px!important;color:var(--text)!important;}
+#p3-como-lista .gamify-lbl,#p3-como-lista .gamify-sub{color:var(--muted)!important;font-size:12px!important;}
+#p3-como-lista .gamify-icon{font-size:24px!important;}
+.p3-mini{font-size:12px;color:var(--muted);}
+body.painel3 #dash-mais{display:none;}
+.p3s-nav{display:flex;align-items:center;gap:6px;}
+.p3s-fez{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;font-weight:800;color:var(--text);}
 .p3s-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;}
 .p3s-dia{border:1px solid var(--border);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--bg,transparent);min-width:0;}
 .p3s-hoje{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent);}
@@ -10597,9 +10615,17 @@ body.painel3 .dash-fold.dash-v2{display:none;}
 .p3s-rev{font-size:10.5px;font-weight:800;color:var(--accent);}
 .p3s-vazio{font-size:11px;color:var(--muted);font-style:italic;}
 .p3s-revs{margin-top:auto;font-size:11px;font-weight:800;color:var(--muted);border-top:1px dashed var(--border);padding-top:4px;}
-@media (max-width:900px){.p3s-grade{grid-template-columns:minmax(0,1fr);}}
-.p3-det-b .section-card{box-shadow:none;border:0;background:transparent;padding:0;margin:0!important;}
-.p3-pie{display:flex;justify-content:flex-end;margin:0 0 12px;}
+@media (max-width:1150px){.p3s-grade{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (max-width:900px){
+  .p3-duas{grid-template-columns:minmax(0,1fr);}
+  .p3-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .p3-cx{padding:14px;}
+  .p3s-grade{grid-template-columns:minmax(0,1fr);}
+  .q-topo{padding:18px;flex-direction:column;align-items:stretch;}.q-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}.q-nums b{font-size:25px;}
+  .q-ir .p3-ag-btn{width:100%;box-sizing:border-box;text-align:center;}
+  .p3s-pass .p3s-cab,.p3s-dia .p3s-cab{flex-direction:row;gap:8px;align-items:baseline;}
+}
+.p3-pie{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
 @media (max-width:900px){.p3-agora{grid-template-columns:minmax(0,1fr);padding:16px;}.p3-ag-btn{width:100%;}.p3-ag-tit{font-size:18px;}}
 
 #roteiro-card .dash-head{margin:0;}
@@ -12396,7 +12422,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v355';
+const APP_VERSION='v356';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -14118,6 +14144,7 @@ function hojeRevisoesRender(){
       <span style="font-size:11px;color:var(--muted)">${noDia} no dia (teto ${teto})${n.fila.length+rr.lista.length>teto?` · +${n.fila.length+rr.lista.length-teto} esperando`:''}${atr?` · <span style="color:var(--red-t);font-weight:800">${atr} atrasadas</span>`:''}</span>
       <button type="button" class="btn btn-xs btn-ghost" onclick="revTetoEditar()" title="Mudar o teto diário">teto ✎</button></div>
     ${linR+lin||'<div style="font-size:12px;color:var(--muted);padding:4px 0">Nada para revisar hoje. 🎉</div>'}
+    ${revFocoLinha()}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       ${p3Montado&&noDia>5?`<button type="button" class="btn btn-xs btn-ghost" onclick="p3RevTodas=!p3RevTodas;hojeRevisoesRender()">${p3RevTodas?'mostrar menos':'ver as '+noDia}</button>`:''}
       ${atr>teto?`<button type="button" class="btn btn-xs btn-gold" onclick="revReorganizarAbrir()">Reorganizar ${atr} atrasadas (${teto}/dia)</button>`:''}
@@ -14196,26 +14223,10 @@ function p3Montar(){
   const q=s=>document.querySelector(s);
   const para=(sel,destino)=>{const n=typeof sel==='string'?q(sel):sel,d=document.getElementById(destino);if(n&&d)d.appendChild(n);};
   para('#roteiro-card','p3-pn-rot');para('#hoje-revisoes','p3-pn-rev');
-  ['#dash-prova-card','#goal-card','#streak-card','#dash-questoes-card'].forEach(s=>para(s,'p3-como-lista'));
-  const grupos=[
-    ['agenda','📅 Agenda semanal','Roteiro da semana + seus blocos',['.dash-agenda']],
-    ['tempo','📊 Tempo e flashcards','tendência do que você estudou',['.dash-acomp']],
-    ['erros','🔬 Por que você erra','erros classificados',['.duo-erros','#dash-erros-card']],
-    ['desemp','📈 Desempenho','simulados, questões e reinos que pedem atenção',['.dd-p-sim','.dd-p-reinos']],
-    ['conq','🏅 Conquistas e ranking','prêmios e posição dos reinos',['.duo-conq','.dd-p-rank']]];
-  const an=document.getElementById('p3-analise');
-  grupos.forEach(([k,t,d,sels])=>{
-    const det=document.createElement('details');det.className='p3-det';det.dataset.k=k;
-    det.innerHTML=`<summary><span class="p3-det-t">${t}</span><span class="p3-det-d">${d}</span></summary><div class="p3-det-b" id="p3-det-${k}"></div>`;
-    an.appendChild(det);
-    if(k==='agenda'){const sm=document.createElement('div');sm.id='p3-semana';document.getElementById('p3-det-agenda').appendChild(sm);det.open=true;}
-    sels.forEach(s=>para(s,'p3-det-'+k));
-    det.addEventListener('toggle',()=>{
-      if(det.open){an.querySelectorAll('details.p3-det').forEach(o=>{if(o!==det)o.open=false;});
-        setTimeout(()=>{try{renderStudyChart();}catch(e){}try{renderDashboardInterno();}catch(e){}},30);}
-    });
-  });
-  const err=document.getElementById('dash-erros-card');if(err)err.style.display='';
+  ['#goal-card','#dash-questoes-card','#streak-card','#dash-prova-card'].forEach(s=>para(s,'p3-como-lista'));
+  // tempo de estudo: o mesmo gráfico de antes, agora sempre à vista. "Por que você erra" saiu do Painel a pedido do Leonardo
+  // (o bloco continua no painel antigo).
+  para('.acomp-tempo .dash-head-tools','p3-tempo-abas');para('#study-chart-wrap-mini','p3-tempo');
   document.body.classList.add('painel3');p3Montado=true;
 }
 let p3SemOff=0;
@@ -14254,25 +14265,73 @@ function p3Render(){
     ['rot','rev','fc'].forEach(k=>{const e=document.getElementById('p3-pn-'+k);if(e)e.style.display=ab===k?'':'none';});
     const fc=document.getElementById('p3-pn-fc');
     if(fc)fc.innerHTML=n.cardsVencidos?`<p class="p3-p">Você tem <b>${n.cardsVencidos}</b> flashcards vencidos.</p><button type="button" class="btn btn-primary" onclick="showScreen('flashcards')">Estudar flashcards</button>`:`<p class="p3-p">Nenhum flashcard vencido. 🎉</p>`;
-    p3ComoRender();p3RumoRender();
+    [p3TempoRender,p3RumoRender,p3DesempRender,p3MateriasRender,p3ConqRender,p3TotaisRender].forEach(f=>{try{f();}catch(e){console.warn('painel3',f.name,e);}});
   }catch(e){console.warn('painel3',e);}
 }
-function p3ComoRender(){
-  const el=document.getElementById('p3-conq');if(!el)return;
-  const i=xpLevelInfo(db.xp||0);
-  const sum=(document.getElementById('dash-badges-summary')||{}).textContent||'';
-  el.innerHTML=`<div class="p3-nivel"><span>${i.icon} <b>Nível ${i.level}</b> · ${escapeHtml(i.titulo)}</span><span class="p3-mini">faltam ${i.xpFalta.toLocaleString('pt-BR')} XP</span></div>
-    <div class="p3-bar p3-bar-xp"><i style="width:${i.pct}%"></i></div>
-    <div class="p3-nivel"><span class="p3-mini">🏅 ${escapeHtml(sum.trim()||'conquistas')}</span><a class="dash-verlink" onclick="showScreen('conquistas')">ver prêmios →</a></div>`;
+function p3Dur(s){s=Math.round((s||0)/60);return s<60?s+'min':Math.floor(s/60)+'h'+(s%60?String(s%60).padStart(2,'0'):'');}
+function p3Num(v,l){return `<div><b>${v}</b><span>${l}</span></div>`;}
+// Uma linha com barra, igual em todos os cartões do Painel: nome, número à direita, barra embaixo
+function p3Linha(nome,dir,pct,cor,marca){return `<div class="p3-ln"><div class="p3-ln-t"><span>${nome}</span><span>${dir}</span></div><div class="p3-bar"><i style="width:${pct}%;background:${cor}"></i>${marca!=null?`<u style="left:${marca}%" title="onde você deveria estar hoje"></u>`:''}</div></div>`;}
+function p3TempoRender(){
+  const el=document.getElementById('p3-tempo-nums');if(!el)return;
+  const T=todayStr(),s=db.sessions||{},dow=(new Date(T+'T12:00:00').getDay()+6)%7;
+  let sem=0,ant=0,q14=0;
+  for(let i=0;i<=dow;i++)sem+=s[addDays(T,-i)]||0;
+  for(let i=0;i<=dow;i++)ant+=s[addDays(T,-i-7)]||0;
+  for(let i=1;i<=14;i++)q14+=s[addDays(T,-i)]||0;
+  const dif=sem-ant;
+  el.innerHTML=p3Num(p3Dur(s[T]||0),'hoje')+p3Num(p3Dur(sem),'nesta semana'+(ant&&Math.abs(dif)>=300?` <em style="color:${dif>0?'var(--green-t)':'var(--red-t)'}">${dif>0?'▲':'▼'} ${p3Dur(Math.abs(dif))}</em>`:''))+p3Num(p3Dur(q14/14),'média por dia, 14 dias');
 }
 function p3RumoRender(){
   const el=document.getElementById('p3-rumo');if(!el)return;
   let r=null;try{r=roteiroGet().rumo();}catch(e){}
   if(!r||!r.mats.length){el.style.display='none';return;}
   el.style.display='';
-  el.innerHTML=`<div class="p3-rumo-cab"><b>🎯 Rumo à prova</b><span class="p3-mini">${r.geral.fe} de ${r.geral.total} temas · ${r.dias} dias até o fim do plano</span><a class="dash-verlink" onclick="showScreen('roteiro')">abrir roteiro →</a></div>
-    <div class="p3-rumo-g">${r.mats.map(x=>{const p=x.total?Math.round(x.fe/x.total*100):0,e=x.total?Math.round(x.esp/x.total*100):0;
-      return `<div class="p3-rm" style="--c:var(--rt-${x.m})"><div class="p3-rm-t"><span>${escapeHtml(x.nome)}</span><b>${x.fe}/${x.total}</b></div><div class="p3-bar"><i style="width:${p}%"></i><u style="left:${e}%" title="onde você deveria estar hoje"></u></div></div>`;}).join('')}</div>`;
+  el.innerHTML=`<div class="p3-tit"><h3>🎯 Rumo à prova</h3><span class="p3-mini">${r.geral.fe} de ${r.geral.total} temas · ${r.dias} dias de plano</span><a class="dash-verlink" onclick="showScreen('roteiro')">abrir roteiro →</a></div>
+    ${r.mats.map(x=>p3Linha(escapeHtml(x.nome),`<b>${x.fe}</b><small>/${x.total}</small>`,x.total?Math.round(x.fe/x.total*100):0,`var(--rt-${x.m})`,x.total?Math.round(x.esp/x.total*100):0)).join('')}`;
+}
+function p3DesempRender(){
+  const el=document.getElementById('p3-desemp');if(!el)return;
+  let l=[],tot=[0,0],sub='',vazio='Suas questões por matéria aparecem aqui quando o Gran estiver ligado.';
+  if(granLigado()){
+    const o=granPeriodo(30);tot=[o.q,o.a];sub='no Gran, 30 dias';
+    l=Object.keys(o.d).filter(i=>o.d[i][0]>=5).map(i=>[granDiscNome(i),o.d[i][0],o.d[i][1]]);
+  }else{
+    computeSimuladoStatsByKingdom().forEach(r=>{l.push([r.kingdom.name,r.questoes,r.acertos]);tot[0]+=r.questoes;tot[1]+=r.acertos;});sub='treinos do app';
+  }
+  l.sort((a,b)=>b[1]-a[1]);
+  const g=granPc(tot[1],tot[0]);
+  el.innerHTML=`<div class="p3-tit"><h3>📈 Desempenho nas questões</h3><span class="p3-mini">${sub}</span><a class="dash-verlink" onclick="showScreen('questoes')">ver questões →</a></div>
+    ${l.length?`<div class="p3-geral"><b style="color:${faixaCorTexto(g)}">${g}%</b><span>de acerto em <strong>${tot[0].toLocaleString('pt-BR')}</strong> questões</span></div>`+l.slice(0,6).map(x=>{const p=granPc(x[2],x[1]);return p3Linha(escapeHtml(x[0]),`<b style="color:${faixaCorTexto(p)}">${p}%</b> <small>${x[2]}/${x[1]}</small>`,p,faixaCor(p));}).join(''):`<p class="p3-p">${vazio}</p>`}`;
+}
+// Junta em uma tabela o que eram dois blocos: "reinos que pedem atenção" e o "ranking de reinos"
+function p3MateriasRender(){
+  const el=document.getElementById('p3-materias');if(!el)return;
+  const atr=numerosDoDia().atrasadosIds,ks=db.kingdoms.map(k=>{
+    let a=0,ok=0,er=0;(db.topics[k.id]||[]).forEach(t=>{(t.subtopics||[]).forEach(s=>{if(atr.has(s.id))a++;});getAllFCForTopic(t.id).forEach(c=>{ok+=c.acertos||0;er+=c.erros||0;});});
+    return{k,a,n:ok+er,p:ok+er>=ATENCAO_MIN_REV?Math.round(ok/(ok+er)*100):null,t:(db.kingdomSeconds&&db.kingdomSeconds[k.id])||0};
+  }).filter(x=>x.t||x.a||x.n).sort((a,b)=>b.t-a.t);
+  const max=Math.max(1,...ks.map(x=>x.t));
+  el.innerHTML=`<div class="p3-tit"><h3>🏆 Suas matérias</h3><span class="p3-mini">da mais para a menos estudada</span><a class="dash-verlink" onclick="showScreen('map')">abrir mapa →</a></div>
+    <div class="p3-mt p3-mt-cab"><span></span><span>matéria</span><span>tempo</span><span title="Assuntos com revisão atrasada">revisar</span><span title="Acerto nos flashcards">cards</span></div>
+    ${ks.map(x=>`<button type="button" class="p3-mt" onclick="openKingdom(db.kingdoms.find(k=>k.id==='${x.k.id}'))"><span>${iconeReino(x.k.icon||'🏰')}</span>
+      <span class="p3-mt-n"><b>${escapeHtml(x.k.name)}</b><i style="width:${Math.max(2,Math.round(x.t/max*100))}%"></i></span>
+      <span>${fmtTime(x.t)}</span><span class="${x.a?'p3-mt-a':''}">${x.a||'—'}</span><span>${x.p==null?'—':`<b style="color:${faixaCorTexto(x.p)}">${x.p}%</b>`}</span></button>`).join('')||'<p class="p3-p">Comece a estudar uma matéria para ela aparecer aqui.</p>'}`;
+}
+let conqPerto=[];   // preenchida por renderBadges, que já calcula o estado de todas
+function p3ConqRender(){
+  const el=document.getElementById('p3-conq');if(!el||!p3Montado)return;
+  const i=xpLevelInfo(db.xp||0),sum=(document.getElementById('dash-badges-summary')||{}).textContent||'';
+  el.innerHTML=`<div class="p3-tit"><h3>🏅 Conquistas</h3><span class="p3-mini">${escapeHtml(sum.trim())}</span><a class="dash-verlink" onclick="showScreen('conquistas')">ver todas →</a></div>
+    ${p3Linha(`${i.icon} <b>Nível ${i.level}</b> · ${escapeHtml(i.titulo)}`,`<small>faltam ${i.xpFalta.toLocaleString('pt-BR')} XP</small>`,i.pct,'var(--accent)')}
+    <div class="p3-sub">Mais perto de conquistar</div>
+    ${conqPerto.slice(0,6).map(({a,st})=>{const prox=TIER_LABELS[Math.min(TIER_LABELS.length-1,st.tierIdx+1)];
+      return `<div class="p3-cq" title="${escapeHtml(a.desc||a.descricao||a.titulo)}"><span class="p3-cq-i">${a.icone}</span><div>${p3Linha(escapeHtml(a.titulo),`<small>${prox}</small> <b>${Math.round(st.pctToNext)}%</b>`,Math.round(st.pctToNext),TIER_COLORS[Math.min(TIER_COLORS.length-1,st.tierIdx+1)])}</div></div>`;}).join('')}`;
+}
+function p3TotaisRender(){
+  const el=document.getElementById('p3-totais');if(!el)return;let c=0,m=0,r=0;
+  db.kingdoms.forEach(k=>(db.topics[k.id]||[]).forEach(t=>{c++;(t.subtopics||[]).forEach(s=>{m++;(db.revisions[s.id]||[]).forEach(x=>{if(x.completed)r++;});});}));
+  el.textContent=`${c} chefões · ${m.toLocaleString('pt-BR')} minibosses · ${fmtTime(db.lifetimeSeconds||0)} de estudo · ${r.toLocaleString('pt-BR')} revisões feitas`;
 }
 function roteiroEstudarAgora(id){try{roteiroGet().estudarAgora(id);}catch(e){console.warn(e);}}
 function roteiroBarraClick(ev){const b=ev.target.closest('button');if(!b)return;if(b.dataset.rtgo)showScreen('roteiro');}
@@ -14373,17 +14432,19 @@ function granPeriodo(dias){
 }
 function granPc(a,q){return q?Math.round(a/q*100):null;}
 function granDiscNome(i){return(GRAN_DISC_IDS[i]||[])[0]||(db.granNomes||{})['d'+i]||'Outra matéria';}
-function granBarra(nome,x,extra){const p=granPc(x[1],x[0]);
-  return `<div class="q-lin"><div class="q-lin-t"><span>${escapeHtml(nome)}</span><span><b style="color:${faixaCorTexto(p)}">${p}%</b> <small>${x[1]}/${x[0]}</small>${extra||''}</span></div><div class="p3-bar"><i style="width:${p}%;background:${faixaCor(p)}"></i></div></div>`;}
+function granBarra(nome,x){const p=granPc(x[1],x[0]);
+  return p3Linha(escapeHtml(nome),`<b style="color:${faixaCorTexto(p)}">${p}%</b> <small>${x[1]}/${x[0]}</small>`,p,faixaCor(p));}
 function granMateriasHTML(o){
   const l=Object.keys(o.d).map(i=>[i,o.d[i]]).sort((a,b)=>b[1][0]-a[1][0]);
   return l.map(([i,x])=>granBarra(granDiscNome(i),x)).join('')||'<p class="q-m">O Gran ainda não mostrou a separação por matéria.</p>';
 }
+// O Gran tem assuntos com o mesmo nome em lugares diferentes da árvore ("Arritmias"): aqui viram um só
 function granFracos(o,max){
-  return Object.keys(o.s).filter(i=>!GRAN_DISC_IDS[i]&&o.s[i][0]>=5&&granPc(o.s[i][1],o.s[i][0])<75)
-    .map(i=>({i,x:o.s[i],p:granPc(o.s[i][1],o.s[i][0])})).sort((a,b)=>a.p-b.p||b.x[0]-a.x[0]).slice(0,max||8);
+  const g={};Object.keys(o.s).forEach(i=>{if(GRAN_DISC_IDS[i])return;const n=((db.granNomes||{})[i]||'Assunto').trim(),k=granAppNorm(n);
+    const x=g[k]=g[k]||{n,ids:[],x:[0,0]};x.ids.push(i);x.x[0]+=o.s[i][0];x.x[1]+=o.s[i][1];});
+  return Object.values(g).map(f=>({...f,p:granPc(f.x[1],f.x[0])})).filter(f=>f.x[0]>=5&&f.p<75).sort((a,b)=>a.p-b.p||b.x[0]-a.x[0]).slice(0,max||8);
 }
-function granLinkAssunto(i,rotulo){return `<a class="btn btn-xs btn-ghost" href="${granFiltroUrl(['a-'+i])}" target="_blank" rel="noopener">${rotulo} ↗</a>`;}
+function granLinkAssunto(ids,rotulo){return `<a class="btn btn-xs btn-ghost" href="${granFiltroUrl(ids.map(i=>'a-'+i))}" target="_blank" rel="noopener">${rotulo} ↗</a>`;}
 function granQuando(ms){if(!ms)return'';const d=new Date(ms),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const dia=new Date(ms-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);return dia===todayStr()?'hoje às '+h:dia.slice(8,10)+'/'+dia.slice(5,7)+' às '+h;}
 function granPassosHTML(){
@@ -14398,24 +14459,30 @@ function renderQuestoesScreen(){
   const el=document.getElementById('questoes-content');if(!el)return;
   const T=todayStr(),lig=granLigado(),o30=granPeriodo(30),o45=granPeriodo(45);
   const soma=n=>{const r={q:0,a:0};for(let i=0;i<n;i++){const x=(db.questoesPorDia||{})[addDays(T,-i)];if(x){r.q+=x.n||0;r.a+=x.c||0;}}return r;};
-  const cx=(t,r)=>{const p=granPc(r.a,r.q);return `<div class="stat-card"><div class="stat-val">${r.q}</div><div class="stat-lbl">${t}${p==null?'':` · <b style="color:${faixaCorTexto(p)}">${p}%</b>`}</div></div>`;};
-  const max=Math.max(1,...Array.from({length:14},(_,i)=>((db.questoesPorDia||{})[addDays(T,-i)]||{}).n||0));
-  const barras=Array.from({length:14},(_,k)=>{const d=addDays(T,k-13),x=(db.questoesPorDia||{})[d]||{};const n=x.n||0;
-    return `<div class="q-dia" title="${d.slice(8,10)}/${d.slice(5,7)}: ${n} questões, ${x.c||0} acertos"><small>${n||''}</small><i style="height:${Math.round(n/max*70)+2}px"></i><span>${d.slice(8,10)}</span></div>`;}).join('');
+  const h1=soma(1),h7=soma(7),h30=soma(30);
+  const num=(r,l)=>{const p=granPc(r.a,r.q);return `<div><b>${r.q.toLocaleString('pt-BR')}</b><span>${l}${p==null?'':` · ${p}% de acerto`}</span></div>`;};
+  const dd=Array.from({length:14},(_,k)=>{const d=addDays(T,k-13),x=(db.questoesPorDia||{})[d]||{};return{d,n:x.n||0,c:Math.min(x.c||0,x.n||0)};});
+  const max=Math.max(1,...dd.map(x=>x.n)),alt=n=>n?Math.max(3,Math.round(n/max*130)):0;
+  const barras=dd.map(x=>`<div class="q-dia${x.d===T?' q-hoje':''}" title="${x.d.slice(8,10)}/${x.d.slice(5,7)}: ${x.n} questões, ${x.c} acertos"><small>${x.n||''}</small><i class="q-e" style="height:${alt(x.n)-Math.round(alt(x.n)*x.c/(x.n||1))}px"></i><i class="q-c" style="height:${Math.round(alt(x.n)*x.c/(x.n||1))}px"></i><span>${x.d===T?'hoje':x.d.slice(8,10)}</span></div>`).join('');
+  const med=Math.round(dd.reduce((a,x)=>a+x.n,0)/14);
   const fr=granFracos(o45,8),em=Math.max(granLidoEm,(db.gran||{}).em||0),velho=lig&&Date.now()-em>2*864e5;
   const nb=(db.acervo||[]).length;
   // o banco carrega à parte: a tela abre já, e o número entra quando ele chegar
   if(!ACERVO_PRONTO)acervoCarregarJa().then(()=>{if(document.getElementById('screen-questoes').classList.contains('active'))renderQuestoesScreen();}).catch(()=>{});
-  el.innerHTML=`${lig?`<div class="q-ok">${granErro?`⚠️ O Gran não respondeu na última tentativa. Abra o Gran, entre na sua conta e deixe a página aberta um minuto.`:`✅ Gran ligado · última leitura ${granQuando(em)}${velho?'. Abra o Gran no computador para atualizar.':''}`}
-      <a class="btn btn-sm btn-primary" href="https://questoes.grancursosonline.com.br/aluno/filtro/concursos" target="_blank" rel="noopener">▶ Fazer questões no Gran ↗</a></div>`:granPassosHTML()}
-    <div class="q-tiles">${cx('hoje',soma(1))}${cx('7 dias',soma(7))}${cx('30 dias',soma(30))}</div>
-    <div class="q-grade">
-      <div class="card q-card"><h3>📅 Últimos 14 dias</h3><div class="q-dias">${barras}</div></div>
-      ${lig?`<div class="card q-card"><h3>📚 Por matéria <small>no Gran, 30 dias</small></h3>${granMateriasHTML(o30)}</div>
-      <div class="card q-card"><h3>🎯 Onde você mais erra <small>assuntos com 5 questões ou mais, 45 dias</small></h3>${fr.map(f=>granBarra((db.granNomes||{})[f.i]||'Assunto',f.x,' '+granLinkAssunto(f.i,'Treinar'))).join('')||'<p class="q-m">Nenhum assunto abaixo de 75%. 🎉</p>'}</div>`:''}
-      <div class="card q-card"><h3>🗄️ Seu banco de questões</h3><p class="q-m">${nb?`<b>${nb.toLocaleString('pt-BR')}</b> questões guardadas, para infográficos e resumos.`:ACERVO_PRONTO?'O banco está vazio.':'Carregando…'} O arquivo vem separado por matéria e chefão, fácil de abrir e de procurar.</p>
-        <div class="q-bts"><button type="button" class="btn btn-sm btn-primary" id="q-baixar" onclick="bancoBaixarTudo()">⬇️ Baixar o banco</button><button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('banco')">Procurar no banco</button><button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('simgeral')">Treino antigo</button><button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('dicas')">Dicas</button></div></div>
-    </div>${lig?`<details class="q-det"><summary>Instalar em outro computador</summary>${granPassosHTML()}</details>`:''}`;
+  el.innerHTML=`${lig?'':granPassosHTML()}
+    <section class="q-topo"><div class="q-nums">${num(h1,'hoje')}${num(h7,'em 7 dias')}${num(h30,'em 30 dias')}</div>
+      <div class="q-ir"><a class="p3-ag-btn" href="https://questoes.grancursosonline.com.br/aluno/filtro/concursos" target="_blank" rel="noopener">▶ FAZER QUESTÕES</a>
+      ${lig?`<span>${granErro?'⚠️ O Gran não respondeu. Abra o Gran e entre na sua conta.':`Gran lido ${granQuando(em)}${velho?'. Abra o Gran no computador para atualizar.':''}`}</span>`:''}</div></section>
+    <div class="p3-duas">
+      <section class="p3-cx"><div class="p3-tit"><h3>📅 Últimos 14 dias</h3><span class="p3-mini">média de ${med} por dia</span></div><div class="q-dias">${barras}</div>
+        <div class="q-leg"><span><i class="q-c"></i>acertos</span><span><i class="q-e"></i>erros</span></div></section>
+      ${lig?`<section class="p3-cx"><div class="p3-tit"><h3>📚 Por matéria</h3><span class="p3-mini">no Gran, 30 dias</span></div>${granMateriasHTML(o30)}</section>`:''}
+    </div>
+    ${lig?`<section class="p3-cx"><div class="p3-tit"><h3>🎯 Onde você mais erra</h3><span class="p3-mini">assuntos com 5 questões ou mais, nos últimos 45 dias</span></div>
+      ${fr.length?`<div class="q-fracos">${fr.map(f=>`<div class="q-fr"><b class="q-fr-p" style="color:${faixaCorTexto(f.p)}">${f.p}%</b><div><span>${escapeHtml(f.n)}</span><small>${f.x[1]} de ${f.x[0]} certas</small></div>${granLinkAssunto(f.ids,'Treinar')}</div>`).join('')}</div>`:'<p class="q-m">Nenhum assunto abaixo de 75%. 🎉</p>'}</section>`:''}
+    <section class="p3-cx q-banco"><div><h3>🗄️ Seu banco de questões</h3><p class="q-m">${nb?`${nb.toLocaleString('pt-BR')} questões guardadas, para infográficos e resumos.`:ACERVO_PRONTO?'O banco está vazio.':'Carregando…'}</p></div>
+      <div class="q-bts"><button type="button" class="btn btn-sm btn-primary" id="q-baixar" onclick="bancoBaixarTudo()">⬇️ Baixar o banco</button><button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('banco')">Procurar</button><button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('simgeral')">Treino antigo</button><button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('dicas')">Dicas</button></div></section>
+    ${lig?`<details class="q-det"><summary>Ligar o Gran em outro computador</summary>${granPassosHTML()}</details>`:''}`;
 }
 // ---- o banco inteiro num ZIP, para guardar no computador
 function crc32De(u8){
@@ -14653,12 +14720,10 @@ function compute(){const T=today();const plan={byDate:{},at:{},over:{},end:{}};c
   if(cap>0)(plan.byDate[f.d]=plan.byDate[f.d]||[]).push({s:null,m:f.m,min:Math.round(per*cap)})});
  for(;ei<pendExt.length;ei++)plan.at[pendExt[ei].id]=null;
  PLAN=plan;return plan}
-// O que foi estudado em qualquer cronograma continua sendo revisado, mesmo com outro plano ativo.
-function estudados(){const doPlano=new Set(ALL.map(s=>s.id));
- return[...ALL,...Object.keys(st.s).filter(id=>!doPlano.has(id)&&TOP[id]).map(id=>({id,...TOP[id]}))]}
 const temaDe=id=>ALL.find(s=>s.id===id)||(TOP[id]?{id,...TOP[id]}:null);
+// Só o plano ativo: quem está no COFEN/COREN não quer ver revisão da Ebserh. As outras ficam guardadas e voltam ao trocar de plano.
 function revDue(upTo){const out=[];
- estudados().forEach(s=>{if(s.k!=='c')return;const d=st.s[s.id];if(!d)return;
+ ALL.forEach(s=>{if(s.k!=='c')return;const d=st.s[s.id];if(!d)return;
   intsOf(s.id).forEach(n=>{const due=addD(d.d,n);if(!(st.r[s.id]||{})[n]&&due<=upTo)out.push({s,n,due})})});
  return out.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:a.n-b.n)}
 function nextRevs(id){const d=st.s[id];if(!d)return null;return intsOf(id).map(n=>({n,due:addD(d.d,n),ok:!!(st.r[id]||{})[n]}))}
@@ -15213,7 +15278,7 @@ function semanaHTML(off){
   const dow=(new Date(T+'T12:00:00').getDay()+6)%7;
   const seg=addD(T,-dow+off*7);
   const NOMES=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
-  let totPrev=0,totFeitos=0,cols='';
+  let totPrev=0,totFeitos=0,totS=0,totQ=0,cols='';
   for(let i=0;i<7;i++){
     const d=addD(seg,i);const passado=d<T,hojeE=d===T;
     let its=[];
@@ -15221,23 +15286,23 @@ function semanaHTML(off){
     let nRev=0,rotulo='';
     if(passado){Object.keys(st.r).forEach(id=>Object.keys(st.r[id]||{}).forEach(n=>{const x=st.r[id][n];if(x&&x.d===d)nRev++}));rotulo=nRev?`🔁 ${nRev} revis${nRev>1?'ões feitas':'ão feita'}`:''}
     else if(hojeE){nRev=revDue(d).length;rotulo=nRev?`🔔 ${nRev} revis${nRev>1?'ões':'ão'}`:''}
-    else{estudados().forEach(s=>{if(s.k!=='c')return;const dd=st.s[s.id];if(!dd)return;intsOf(s.id).forEach(n=>{if(addD(dd.d,n)===d&&!(st.r[s.id]||{})[n])nRev++})});rotulo=nRev?`🔔 ${nRev} revis${nRev>1?'ões':'ão'} previst${nRev>1?'as':'a'}`:''}
+    else{ALL.forEach(s=>{if(s.k!=='c')return;const dd=st.s[s.id];if(!dd)return;intsOf(s.id).forEach(n=>{if(addD(dd.d,n)===d&&!(st.r[s.id]||{})[n])nRev++})});rotulo=nRev?`🔔 ${nRev} revis${nRev>1?'ões':'ão'} previst${nRev>1?'as':'a'}`:''}
     const itens=its.filter(x=>!x.livre);
     itens.forEach(x=>{totPrev++;if(x.s&&done(x.s.id))totFeitos++});
     const lista=its.map(x=>{
       if(x.livre)return `<div class="p3s-it p3s-livre"><span class="rt-tag ${MAT[x.m][1]}">${esc(MAT[x.m][0])}</span> questões livres · ${dur(x.min)}</div>`;
       const s=x.s,ok=!!done(s.id),[mn,mc]=MAT[s.m];
       return `<div class="p3s-it ${ok?'p3s-ok':''}"><span class="rt-tag ${mc}">${esc(mn)} · ${dur(x.min)}</span> ${ok?'✓ ':''}${esc(s.t)}${isKnown(s.id)&&!ok?' <span class="p3s-rev" title="Marcado como já conhecido: no Roteiro só entram as revisões 7/30 dias">🔁 só revisar</span>':''}</div>`}).join('');
+    // o que você fez no dia, para a semana mostrar o real e não só o previsto
+    const sg=(db.sessions||{})[d]||0,qd=((db.questoesPorDia||{})[d]||{}).n||0;totS+=sg;totQ+=qd;
+    const fez=d<=T&&(sg||qd)?`<div class="p3s-fez">${sg?`<span title="Tempo estudado">⏱ ${p3Dur(sg)}</span>`:''}${qd?`<span title="Questões feitas">🎯 ${qd}</span>`:''}</div>`:'';
     cols+=`<div class="p3s-dia ${hojeE?'p3s-hoje':''} ${passado?'p3s-pass':''}"><div class="p3s-cab"><b>${NOMES[i]}</b><span>${fmt(d)}${hojeE?' · hoje':''}${FER[d]?' · '+FER[d]:''}</span></div>`
-      +(lista||`<div class="p3s-vazio">${d<START?'antes do plano':d>END?'depois do plano':'nada planejado'}</div>`)
+      +fez+(lista||(fez?'':`<div class="p3s-vazio">${passado?'sem registro':d<START?'antes do plano':d>END?'depois do plano':'livre'}</div>`))
       +(rotulo?`<div class="p3s-revs">${rotulo}</div>`:'')+`</div>`}
   const fim=addD(seg,6);
-  const nav=`<div class="p3s-nav"><button type="button" class="rt-card-go" onclick="p3SemanaIr(${off-1})">‹ anterior</button>`
-    +`<span class="p3s-t">${fmt(seg)} a ${fmt(fim)}${off===0?' · esta semana':''}</span>`
-    +(off!==0?`<button type="button" class="rt-card-go" onclick="p3SemanaIr(0)">hoje</button>`:'')
-    +`<button type="button" class="rt-card-go" onclick="p3SemanaIr(${off+1})">próxima ›</button>`
-    +`<span class="p3s-res">${totFeitos}/${totPrev} temas</span><button type="button" class="rt-card-go" data-rtgo="1">Abrir roteiro ›</button></div>`;
-  return `<div class="p3s-box"><div class="p3s-tit">🧭 Roteiro da semana</div>${nav}<div class="p3s-grade">${cols}</div></div>`}
+  return `<div class="p3-tit"><h3>📅 Minha semana</h3><span class="p3-mini">${fmt(seg)} a ${fmt(fim)} · ${totFeitos} de ${totPrev} temas${totS?` · ⏱ ${p3Dur(totS)}`:''}${totQ?` · 🎯 ${totQ} questões`:''}</span>
+    <span class="p3s-nav"><button type="button" class="rt-card-go" onclick="p3SemanaIr(${off-1})" aria-label="Semana anterior">‹</button>${off!==0?`<button type="button" class="rt-card-go" onclick="p3SemanaIr(0)">hoje</button>`:''}<button type="button" class="rt-card-go" onclick="p3SemanaIr(${off+1})" aria-label="Próxima semana">›</button></span></div>
+    <div class="p3s-grade">${cols}</div>`}
 function cardHTML(){return memoDe('card',cardHTML0);}
 function cardHTML0(){
   rtSync();if(P.key!==st.plan)loadPlan();compute();
@@ -16631,19 +16696,19 @@ function pbAplicarImportar(){
 }
 
 // ===== RECURSOS DESLIGADOS =====
-// Sala de Estudo, Redação (com o Banco de Repertório) e Agenda estão DESLIGADAS: somem do menu e as telas não abrem. Nada foi apagado —
+// Sala de Estudo, Redação (com o Banco de Repertório), Agenda e Plano de assunto (24/12/2026, o Leonardo não usava) estão DESLIGADAS: somem do menu e as telas não abrem. Nada foi apagado —
 // o código, as redações e os dados continuam guardados. Para religar: tire o nome da lista abaixo, ou abra o app com
 // ?ligar=sala,redacoes (vale só naquela visita, bom para testar).
-const RECURSOS_DESLIGADOS=['sala','redacoes','agenda'];
+const RECURSOS_DESLIGADOS=['sala','redacoes','agenda','plano'];
 function recursosLigadosAgora(){
   const l=new Set((window.__VDN_LIGAR||[]).map(String));
   try{String(new URLSearchParams(location.search).get('ligar')||'').split(',').forEach(x=>{x=x.trim().toLowerCase();if(x)l.add(x);});}catch(e){}
   return l;
 }
 function recursoDesligado(nome){return RECURSOS_DESLIGADOS.includes(nome)&&!recursosLigadosAgora().has(nome);}
-const RECURSO_DA_TELA={sala:'sala',redacoes:'redacoes',repertorio:'redacoes',agenda:'agenda'};
+const RECURSO_DA_TELA={sala:'sala',redacoes:'redacoes',repertorio:'redacoes',agenda:'agenda',plano:'plano'};
 function recursosAplicar(){
-  ['sala','redacoes','agenda'].forEach(r=>document.body.classList.toggle('rec-off-'+r,recursoDesligado(r)));
+  RECURSOS_DESLIGADOS.forEach(r=>document.body.classList.toggle('rec-off-'+r,recursoDesligado(r)));
 }
 function showScreen(name){
   if(RECURSO_DA_TELA[name]&&recursoDesligado(RECURSO_DA_TELA[name]))name='dashboard';   // tela desligada: volta pro Painel
@@ -32805,6 +32870,7 @@ function renderBadges(){
   }).join('');
   const summaryEl=document.getElementById('dash-badges-summary');
   if(summaryEl)summaryEl.textContent=`${unlockedTotal} / ${maxTotal} níveis`;
+  conqPerto=highlights;try{p3ConqRender();}catch(e){console.warn(e);}
 }
 
 // ===== TELA DE CONQUISTAS =====
@@ -33091,13 +33157,13 @@ function renderStudyChartEm(wrapId,totalId){
     // aparece só nas duas últimas (ontem e hoje); o das outras fica no passar do mouse.
     const ultimas=i>=bars.length-2;
     if(b.seconds>0&&(ultimas||bw>=48)){
-      svgValues+=`<text x="${x+bw/2}" y="${y-3}" text-anchor="middle" font-size="12" fill="${b.isToday?'#6c47ff':'#6b7280'}" font-weight="700">${fmtTime(b.seconds)}</text>`;
+      svgValues+=`<text x="${x+bw/2}" y="${y-3}" text-anchor="middle" font-size="12" fill="${b.isToday?'var(--accent)':'var(--muted)'}" font-weight="700">${fmtTime(b.seconds)}</text>`;
     }
     // Uma data por barra quando cabe; senão uma sim, uma não (ou uma a cada três) — o
     // "hoje" nunca some.
     const passo=bw>=46?1:bw>=24?2:3;
     const cabe=b.isToday||(bars.length-1-i)%passo===0;
-    if(cabe)svgLabels+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${b.isToday?'#6c47ff':'#6b7280'}" font-weight="${b.isToday?'900':'600'}">${b.label}</text>`;
+    if(cabe)svgLabels+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${b.isToday?'var(--accent)':'var(--muted)'}" font-weight="${b.isToday?'900':'600'}">${b.label}</text>`;
   });
 
   wrap.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;overflow:visible">
@@ -33111,7 +33177,7 @@ function renderStudyChartEm(wrapId,totalId){
         <stop offset="100%" stop-color="#f97316"/>
       </linearGradient>
     </defs>
-    <line x1="${padL}" y1="${padT+chartH}" x2="${W-padR}" y2="${padT+chartH}" stroke="#e2e0ff" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT+chartH}" x2="${W-padR}" y2="${padT+chartH}" stroke="var(--border)" stroke-width="1"/>
     ${svgBars}${svgValues}${svgLabels}
   </svg>
   <div id="chart-tip" style="text-align:center;font-size:12px;color:var(--accent);font-weight:800;min-height:14px;margin-top:2px"></div>`;
@@ -33941,7 +34007,7 @@ function dashMaquinaRender(){
   const nCards=fcVencidosContagem(),o=granPeriodo(45),fr=granFracos(o,1)[0];
   el.innerHTML=`<div class="dash-maq-tit">⚡ Atalhos</div>
     <button class="dash-maq-btn" onclick="showScreen('questoes')">
-      <span>🎯</span><b>Questões no Gran</b><small>${fr?`pior assunto: ${escapeHtml((db.granNomes||{})[fr.i]||'')} (${fr.p}%)`:'matérias, assuntos e pontos fracos'}</small></button>
+      <span>🎯</span><b>Questões no Gran</b><small>${fr?`pior assunto: ${escapeHtml(fr.n)} (${fr.p}%)`:'matérias, assuntos e pontos fracos'}</small></button>
     <button class="dash-maq-btn" onclick="showScreen('flashcards')">
       <span>🃏</span><b>Flashcards a revisar</b><small>${nCards?`${nCards} cards vencidos`:'nenhum card vencido'}</small></button>
     ${granLigado()?`<div class="card q-card" style="grid-column:1/-1"><h3>📚 Gran por matéria <small>30 dias</small></h3>${granMateriasHTML(granPeriodo(30))}</div>`:''}`;
@@ -34117,6 +34183,47 @@ function revEscadaSugerida(sub){
 // flashcard — só não disputa as horas de revisão enquanto não estiver no seu edital.
 // Guardado por id num mapa próprio pra não tocar no objeto do reino (que vai e volta
 // pelo Modelo de Estudo).
+// FOCO DA PROVA: com o plano Fiscal (COFEN/COREN-SP) ativo, a fila de revisões e a de flashcards só trazem os chefões que
+// caem nessa prova. Os outros não são apagados nem remarcados: esperam e voltam quando o plano do Roteiro mudar. A escolha
+// da pessoa (db.revFoco[plano][idChefão]=1|0) manda na sugestão abaixo.
+const REV_FOCO={fiscal:{nome:'COFEN/COREN',reinos:/fiscal|coren|cofen|portugu|racioc|informat|dir\.? ?admin|direito/,
+  chefoes:/legislacao (de|em) enferm|administracao em enferm|\betica\b|dimensionam|biosseguranca|\biras\b|servico de contr|seguranca do pac|residuos|vacina|imuniza|8\.?080|8\.?142|constituicao|politicas de saude|niveis de atencao|vigilancia/}};
+let revFocoMemo={};
+function revFocoPlano(){return (db.roteiro&&db.roteiro.plan)||'ebserh';}
+function revFocoSugere(t,k){
+  const f=REV_FOCO[revFocoPlano()];if(!f)return true;
+  const c=revFocoPlano()+'|'+(k.name||'')+'|'+(t.name||'');
+  return c in revFocoMemo?revFocoMemo[c]:(revFocoMemo[c]=f.reinos.test(granAppNorm(k.name||''))||f.chefoes.test(granAppNorm(t.name||'')));
+}
+function revNoFoco(t,k){const e=((db.revFoco||{})[revFocoPlano()]||{})[t.id];return e==null?revFocoSugere(t,k):!!e;}
+function revFocoGuardados(){let n=0;(db.kingdoms||[]).forEach(k=>{if(!revReinoFora(k.id))(db.topics[k.id]||[]).forEach(t=>{if(!revNoFoco(t,k))(t.subtopics||[]).forEach(s=>{if(s.studied&&!s.revDominado)n++;});});});return n;}
+function revFocoLinha(){
+  const n=revFocoGuardados(),f=REV_FOCO[revFocoPlano()];if(!f&&!n)return '';
+  return `<div class="rev-foco"><span>🎯 ${f?`Revisando só o que cai no <b>${f.nome}</b>`:'Revisando os assuntos que você escolheu'}.${n?` ${n} assuntos de fora estão guardados.`:''}</span><button type="button" class="btn btn-xs btn-ghost" onclick="revFocoAbrir()">escolher</button></div>`;
+}
+function revFocoAbrir(){
+  const f=REV_FOCO[revFocoPlano()];
+  const gs=(db.kingdoms||[]).filter(k=>!revReinoFora(k.id)).map(k=>{
+    const ts=(db.topics[k.id]||[]).map(t=>({t,n:(t.subtopics||[]).filter(s=>s.studied&&!s.revDominado).length})).filter(x=>x.n);
+    return ts.length?`<div class="rev-foco-g"><b>${iconeReino(k.icon||'🏰')} ${escapeHtml(k.name)}</b>${ts.map(x=>`<label><input type="checkbox" data-t="${x.t.id}" ${revNoFoco(x.t,k)?'checked':''}><span>${escapeHtml(x.t.name)}</span><small>${x.n}</small></label>`).join('')}</div>`:'';}).join('');
+  openModal('🎯 O que revisar agora',`<p class="q-m">Marque o que deve aparecer nas revisões e nos flashcards do dia${f?` enquanto o plano for ${f.nome}`:''}. O que ficar desmarcado continua guardado.</p>
+    <div id="rev-foco-l">${gs||'<p class="q-m">Nenhum assunto estudado ainda.</p>'}</div>
+    <div class="q-bts" style="margin-top:14px"><button type="button" class="btn btn-sm btn-primary" onclick="revFocoSalvar()">Salvar</button><button type="button" class="btn btn-sm btn-ghost" onclick="revFocoSalvar(true)">Voltar à sugestão</button></div>`);
+}
+function revFocoSalvar(zerar){
+  const p=revFocoPlano();if(!db.revFoco||typeof db.revFoco!=='object')db.revFoco={};
+  if(zerar)delete db.revFoco[p];
+  else{
+    // guarda só o que difere da sugestão: o que a pessoa não mexeu segue a regra do plano
+    const o={},on={};document.querySelectorAll('#rev-foco-l input[data-t]').forEach(i=>{on[i.dataset.t]=i.checked;});
+    (db.kingdoms||[]).forEach(k=>(db.topics[k.id]||[]).forEach(t=>{const v=t.id in on?on[t.id]:revNoFoco(t,k);if(v!==revFocoSugere(t,k))o[t.id]=v?1:0;}));
+    if(Object.keys(o).length)db.revFoco[p]=o;else delete db.revFoco[p];
+  }
+  saveDB();closeModal();toast('Revisões atualizadas.','var(--green)');
+  const id=(document.querySelector('.screen.active')||{}).id;
+  if(id==='screen-revisions')renderRevisions();else if(id==='screen-dashboard')renderDashboard();
+  try{updateRevBadge();}catch(e){}
+}
 function revReinoFora(kid){return !!(db.revReinosFora&&db.revReinosFora[kid]);}
 // Ícone que nunca vira "??" na tela. Dois casos: o dado corrompeu (U+FFFD, o caractere
 // "não sei o que era isso" que sobra quando um emoji de 4 bytes é decodificado errado)
@@ -34570,6 +34677,7 @@ function revCandidatos(){
   db.kingdoms.forEach(k=>{
     if(revReinoFora(k.id))return;
     (db.topics[k.id]||[]).forEach(t=>{
+      if(!revNoFoco(t,k))return;
       (t.subtopics||[]).forEach(s=>{
         if(!s.studied||s.revDominado)return;
         if(revUltimoContato(s)===hoje&&revPassadas(s)>0)return;
@@ -34600,9 +34708,9 @@ function revPool(){
   const out=[];
   db.kingdoms.forEach(k=>{
     if(revReinoFora(k.id))return;
-    (db.topics[k.id]||[]).forEach(t=>(t.subtopics||[]).forEach(s=>{
+    (db.topics[k.id]||[]).forEach(t=>{if(revNoFoco(t,k))(t.subtopics||[]).forEach(s=>{
       if(s.studied&&!s.revDominado)out.push(s);
-    }));
+    });});
   });
   return out;
 }
@@ -34640,7 +34748,7 @@ function fcVencidosContagem(){return memoNoEscopo('fcVencidos',fcVencidosContage
 let fcVencMemoK=null,fcVencMemoV=0;
 function fcVencidosContagemCalc(){
   // refaz só quando o banco mudou (lastModified) ou o dia virou: 6000 cards custavam ~20 ms por desenho
-  const k=todayStr()+'|'+db.lastModified+'|'+(db.flashcards?Object.keys(db.flashcards).length:0);
+  const k=todayStr()+'|'+db.lastModified+'|'+revFocoPlano()+JSON.stringify(db.revFoco||0)+(db.flashcards?Object.keys(db.flashcards).length:0);
   if(k===fcVencMemoK)return fcVencMemoV;
   fcVencMemoV=fcVencidosContagemCalc0();fcVencMemoK=k;return fcVencMemoV;
 }
@@ -34712,7 +34820,7 @@ function renderFilaRevisao(container){
   const todos=revCandidatos();
   const n=revPorDia();
   const fila=todos.slice(0,n);
-  let html=revBarraHTML();
+  let html=revFocoLinha()+revBarraHTML();
   if(!fila.length){
     const e=revEstado();
     html+=`<div class="empty"><i class="fa fa-check-double"></i><p>${
@@ -41003,7 +41111,7 @@ function getAllFCForTopic(topicId){
 function fcTopicosPausados(){
   const fora=new Set();
   (db.kingdoms||[]).forEach(k=>{
-    if(revReinoFora(k.id))(db.topics[k.id]||[]).forEach(t=>fora.add(t.id));
+    (db.topics[k.id]||[]).forEach(t=>{if(revReinoFora(k.id)||!revNoFoco(t,k))fora.add(t.id);});
   });
   return fora;
 }

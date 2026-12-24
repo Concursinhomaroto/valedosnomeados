@@ -97,19 +97,21 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - Tela `screen-questoes` (botão "Questões" do menu, id `nav-simgeral`). Treinar, Provas, Caderno, Acervo e Dicas continuam, com link lá embaixo.
   `bancoBaixarTudo` gera o banco inteiro em ZIP (texto por matéria/chefão + `banco-completo.json`), para infográficos e resumos.
 - **Estudar agora no Edital:** `db.roteiro.adi[idTema]=data` puxa o tema para hoje (fica até ser feito ou devolvido) e `compute()` libera a data antiga.
-- `revDue` cobre os temas estudados em **todos** os planos; o Painel inclui até 1/3 do teto com revisões do Roteiro (`revsHoje`).
+- O Painel inclui até 1/3 do teto com revisões do Roteiro (`revsHoje`), só do plano ativo (v356).
 - `IGUAIS` liga temas do Fiscal aos equivalentes dos outros planos (aviso no Edital para marcar "só revisar").
 - v353: minibosses só são montados ao abrir o chefão (`topicoMontarSubs`); `renderSimGeralScreen` só desenha a aba da frente.
 
 ## Painel (dashboard) — layout
-- **Painel v3 (v340):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). `p3Montar` MOVE os contêineres
-  existentes por id/classe para a nova estrutura (as funções de render antigas continuam valendo). Ordem: AGORA (hero + ▶ COMEÇAR) →
-  abas Fila (Roteiro / Revisões 5 linhas + "ver as N" / Flashcards) → COMO ESTOU (prova, meta, streak, questões + faixa de nível/XP,
-  link para a tela Conquistas) → RUMO À PROVA (barras por matéria) → acordeões `.p3-det` fechados (Tempo e flashcards, Por que você
-  erra, Desempenho, Conquistas e ranking, Agenda semanal) → Totais → Mensagem do dia. Coluna única (sem grade de 2 colunas).
-  **Agenda semanal (v341):** primeiro acordeão, aberto por padrão: `#p3-semana` (`semanaHTML(off)` no closure do Roteiro, `p3SemanaIr`)
-  mostra seg→dom com os temas previstos por dia (`itensDoDia`), revisões do dia/previstas e selo "só revisar" (`isKnown`), + os blocos pessoais.
-  Hook em `renderDashboardInterno`: `p3Montar` (1x) + `hojeClasse` + `hojeRevisoesRender` + `p3Render`.
+- **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
+  (pedido do Leonardo: "se eu precisar clicar para ver, não tem lógica"). `p3Montar` MOVE contêineres existentes para a nova estrutura.
+  Ordem: AGORA → 4 números (meta, questões, sequência, prova) → Para fazer hoje (abas Roteiro/Revisões/Flashcards) | Tempo de estudo
+  (gráfico + hoje/semana/média) → Minha semana (`semanaHTML(off)`, com tempo e questões feitos em cada dia) → Rumo à prova | Desempenho
+  (Gran 30 dias; sem Gran, treinos do app) → Suas matérias (tempo, revisões atrasadas, acerto nos cards) | Conquistas → totais em uma linha.
+  "Por que você erra" saiu a pedido (só existe no painel antigo). Linha com barra: usar `p3Linha`; cartão: `.p3-cx` + `.p3-tit`; duas colunas: `.p3-duas`.
+- **Foco da prova (v356):** `revNoFoco(t,k)` filtra `revCandidatos`, `revPool` e `fcTopicosPausados`. Com o plano `fiscal`, só entram os chefões do
+  COFEN/COREN (`REV_FOCO`, por nome); a pessoa ajusta em "escolher" (`db.revFoco[plano][idChefão]`). Nada é apagado nem remarcado.
+  `revDue` do Roteiro só olha os temas do plano ativo.
+- "Plano" (de assunto) está em `RECURSOS_DESLIGADOS`: some do menu, dados guardados.
 - Grade de duas colunas (`.dash-col-hoje` e `.dash-diag`), equilibradas por `dashBalancear()`. O card do roteiro fica no
   topo da coluna direita para não deixar vazio embaixo.
 - Preferência do usuário (repetida várias vezes): **compacto, organizado, sem espaço vazio, sem blocos duplicados**,
