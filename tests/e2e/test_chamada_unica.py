@@ -107,7 +107,7 @@ async def main():
             print(f"  chamadas: {len(chamadas2)} | buscas: {len(buscas2)}")
             print('  (10 questões em 3 unidades: 4+3+3)')
             assert len(chamadas2)==3, len(chamadas2)
-            assert 'MINIBOSS/ASSUNTO ESPECÍFICO' in chamadas2[0], 'devia ser o prompt por assunto'
+            assert 'TÓPICO/ASSUNTO ESPECÍFICO' in chamadas2[0], 'devia ser o prompt por assunto'
             assert 'TEMA CENTRAL' not in chamadas2[0]
             print('  ✓ seleção parcial continua assunto a assunto, com o prompt específico')
             assert not real_errors(errors), real_errors(errors)

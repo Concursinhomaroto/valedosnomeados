@@ -77,7 +77,7 @@ async def main():
           const dlg=(tfIniciarDialogo(),document.getElementById('tf-dlg')?1:0);closeModal();
           treinoSessao=null;treinoResumo=null;renderSimGeralScreen();return {n,c,todas,qtd3:s2.itens.length,seq,titulo:s2.titulo,dlg};}""")
         print('   ',r)
-        assert r['c']==str(r['n']) and r['todas']==r['n']==8 and r['qtd3']==3 and r['seq']==['s1','s1','s1'] and r['titulo']=='Chefão · Saúde da Mulher'
+        assert r['c']==str(r['n']) and r['todas']==r['n']==8 and r['qtd3']==3 and r['seq']==['s1','s1','s1'] and r['titulo']=='Assunto · Saúde da Mulher'
         print('   OK\n')
 
         print('=== E) status pessoal, palavra-chave, formato, favoritas (filtro avancado) ===')

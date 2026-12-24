@@ -112,7 +112,7 @@ async def main():
         print('=== G) o aviso na tela explica que mede o reino, nao o assunto ===')
         r=await page.evaluate("""()=>document.getElementById('kingdom-externos').textContent
             .replace(/\\s+/g,' ')""")
-        assert 'mede o reino, não cada assunto' in r and 'metade da força' in r
+        assert 'mede a matéria, não cada assunto' in r and 'metade da força' in r
         print('   %s'%r[r.index('Isso mede'):][:150])
         print('   OK\n')
 

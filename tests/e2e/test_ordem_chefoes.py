@@ -54,7 +54,7 @@ async def main():
             await page.wait_for_timeout(400)
             sg=await page.evaluate("()=>[...document.querySelectorAll('#sg-picker .sg-linha-chefao .sg-linha-nome')].map(e=>e.textContent.trim())")
             print(' ',sg)
-            assert [x.replace('⚔️ ','') for x in sg][:2]==['Urgência e Emergência','Legislação de Enfermagem'], sg
+            assert [x.replace('📘 ','') for x in sg][:2]==['Urgência e Emergência','Legislação de Enfermagem'], sg
             print('  ✓ mesma ordem nas duas telas')
 
             print('\n=== botão explica o que faz ===')
