@@ -2997,6 +2997,7 @@ body.missao-ligada #dash-overdue-revs{display:none;}
 .rev-acoes-sec{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
 .rev-acoes .rev-acao-principal{order:2;}
 .rev-acao-principal{padding:7px 16px;font-size:13px;}
+.rev-acoes-sec{gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;flex-wrap:nowrap;}.rev-acoes-sec .btn{margin:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none;min-height:36px;padding:0 12px;}.rev-acoes-sec .btn+.btn{border-left:1px solid var(--border)!important;}.rev-acoes-sec .btn:hover{background:color-mix(in srgb,var(--muted) 14%,transparent)!important;}
 .rev-acao-denovo{background:var(--st-pendente-bg);color:var(--st-pendente);border:1.5px solid rgba(234,88,12,0.35);}
 .rev-acao-dominado{background:var(--panel2);color:var(--gold-t);border:1.5px solid rgba(180,83,9,0.3);}
 @media(max-width:600px){.rev-acoes{align-items:stretch;width:100%;}.rev-acoes-sec{justify-content:flex-start;}}
@@ -3763,6 +3764,7 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
           <span id="map-total-bosses">0 assuntos</span> ·
           <span id="map-total-mini">0 tópicos</span>
         </div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="openAddKingdomModal()">+ Nova matéria</button>
       </div>
     </div>
     <!-- SVG decorative map lines -->
@@ -3821,11 +3823,11 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
   <div class="sec-title"><svg class="ic" aria-hidden="true"><use href="#ic-rev"/></svg> Revisões</div>
 
   <div class="filter-row">
-    <button class="chip active" onclick="filterRevs('fila',this)">🎯 Fila de hoje</button>
-    <button class="chip" onclick="filterRevs('dominados',this)">🏆 Dominados</button>
-    <button class="chip" onclick="filterRevs('done',this)">✅ Concluídas</button>
-    <button class="chip" onclick="filterRevs('all',this)">📋 Todas</button>
-    <button class="chip" onclick="filterRevs('erros',this)">🎯 Mais erro</button>
+    <button class="chip active" onclick="filterRevs('fila',this)">Fila de hoje</button>
+    <button class="chip" onclick="filterRevs('dominados',this)">Dominados</button>
+    <button class="chip" onclick="filterRevs('done',this)">Concluídas</button>
+    <button class="chip" onclick="filterRevs('all',this)">Todas as datas</button>
+    <button class="chip" onclick="filterRevs('erros',this)">Onde mais erro</button>
   </div>
   <div id="err-assuntos-card" class="section-card" style="display:none">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap">
@@ -11963,6 +11965,13 @@ raciocinio-logico-volume-dos-paralelepipedos-cubo-e-cilindro-425352</script>
 .e3-card{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--panel);}
 .e3-card h3{margin:0;font-size:16px;font-weight:900;color:var(--text);overflow-wrap:anywhere;}.e3-card small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);}
 .e3-capa{display:grid;place-items:center;height:96px;border-radius:12px;font-size:44px;background:linear-gradient(135deg,var(--accent),#0a5e84);cursor:pointer;border:0;width:100%;}
+.e3-cid{display:grid;grid-template-columns:minmax(220px,30%) minmax(0,1fr);gap:18px;margin-bottom:14px;}.e3-cid .e3-capa{height:100%;min-height:190px;padding:0;overflow:hidden;background:linear-gradient(#0f6d8c,#f2a65e 92%);}.e3-cid .e3-capa svg{width:100%;height:100%;display:block;}
+.e3-corpo{min-width:0;display:flex;flex-direction:column;gap:14px;}.e3-topo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}.e3-topo>div:first-child{flex:1 1 220px;min-width:0;}.e3-cid .e3-bts{margin:0;align-items:flex-start;}.e3-cid h3{font-size:19px;}
+.e3-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}.e3-nums b{display:block;font-size:22px;line-height:1.15;color:var(--text);font-family:var(--tec);}.e3-nums b small{display:inline;font-size:13px;}.e3-nums span{font-size:12.5px;color:var(--muted);}
+.e3-mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 20px;}.e3-card .e3-mats small{display:inline;margin:0;}.e3-pe,.e3-grade+.p3-cx{margin-top:14px;}
+.jm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px 26px;}.jm-m{padding-bottom:4px;border-bottom:1px solid var(--border);font-size:13px;font-weight:800;color:var(--accent);}.jm-m span{color:var(--muted);font-weight:700;}
+.jm-l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:36px;font-size:13.5px;color:var(--text);}.jm-l>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.jm-l small{font-size:12px;color:var(--muted);white-space:nowrap;}.jm-l button{min-height:36px;padding:0 2px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;}.jm-l button:hover{color:var(--text);}
+@media (max-width:760px){.e3-cid{grid-template-columns:minmax(0,1fr);}.e3-cid .e3-capa{height:130px;min-height:0;}.e3-nums{grid-template-columns:repeat(2,minmax(0,1fr));}.jm-l{padding:4px 0;}.jm-l>span{white-space:normal;}}
 .e3-bts{display:flex;gap:6px;margin-top:auto;}.e3-bts .btn-primary{flex:1;}
 .e3-novo{align-items:center;justify-content:center;text-align:center;min-height:190px;border:2px dashed var(--border);background:transparent;cursor:pointer;color:var(--muted);font:inherit;font-size:13.5px;}
 .e3-novo b{font-size:15px;color:var(--text);}.e3-novo:hover,.e3-novo.e3-solta{border-color:var(--accent);}
@@ -14030,7 +14039,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v374';
+const APP_VERSION='v375';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15888,11 +15897,12 @@ function p3Render(){
     // o dia inteiro à vista: Roteiro em cima; revisões, flashcards e questões em uma linha cada
     const qh=(db.questoesPorDia||{})[T]||{},ab=p3AbaGet()==='rev';
     const lin=(ic,nome,info,ok,bts)=>`<div class="p3-dl"><span class="p3-dl-i${ok?' feito':''}">${ico(ok?'ok':ic)}</span><div><b>${nome}</b><small>${info}</small></div><div class="p3-dl-b">${bts}</div></div>`;
-    const de=document.getElementById('p3-dia');
+    const de=document.getElementById('p3-dia'),cid=e3Lista().find(e3EhCidade);
     if(de)de.innerHTML=lin('rev','Revisões',totRev?`${feitasRev} de ${totRev} hoje${n.atrasadas>teto?` · ${n.atrasadas} atrasadas no total`:''}`:'nada para revisar',feitasRev>=totRev,
         `<button type="button" class="btn btn-sm btn-ghost" id="p3-ver-rev" aria-expanded="${ab}" onclick="p3AbaSet('${ab?'rot':'rev'}')">${ab?'fechar lista':'ver lista'}</button><button type="button" class="btn btn-sm btn-primary" onclick="showScreen('revisions')">Revisar</button>`)
       +lin('cards','Flashcards',n.cardsVencidos?`${n.cardsVencidos.toLocaleString('pt-BR')} para hoje`:'em dia',!n.cardsVencidos,`<button type="button" class="btn btn-sm ${n.cardsVencidos?'btn-primary':'btn-ghost'}" onclick="showScreen('flashcards')">Estudar</button>`)
-      +lin('alvo','Questões',qh.n?`${qh.n} hoje · ${granPc(qh.c||0,qh.n)}% de acerto`:'nenhuma ainda hoje',false,`<button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('questoes')">Abrir</button>`);
+      +lin('alvo','Questões',qh.n?`${qh.n} hoje · ${granPc(qh.c||0,qh.n)}% de acerto`:'nenhuma ainda hoje',false,`<button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('questoes')">Abrir</button>`)
+      +(cid?lin('cubo','Cidade 3D',cid.p?`${cid.p.d===T&&cid.p.dq?cid.p.dq+' questões hoje · ':''}${cid.p.e} de ${cid.p.t} assuntos estudados`:'estudar jogando',false,`<button type="button" class="btn btn-sm btn-ghost" onclick="e3Abrir('${cid.id}')">Entrar</button>`):'');
     const pr=document.getElementById('p3-pn-rev');if(pr)pr.style.display=ab?'':'none';
     [p3TempoRender,p3RumoRender,p3MateriasRender,p3ConqRender,p3TotaisRender].forEach(f=>{try{f();}catch(e){console.warn('painel3',f.name,e);}});
   }catch(e){console.warn('painel3',e);}
@@ -16464,10 +16474,10 @@ function granSairamHTML(){
 }
 function granItemHTML(sub,m){
   const l=m[sub.id]||[],c=granContar(sub,l),lig=granLigado();
-  const lan=`<button type="button" onclick="granAppDeSub('${sub.id}');setTimeout(()=>{const e=document.getElementById('gm-q');if(e)e.focus();},80)">✍️ já fiz, lançar</button>`;
+  const lan=`<button type="button" onclick="granAppDeSub('${sub.id}');setTimeout(()=>{const e=document.getElementById('gm-q');if(e)e.focus();},80)">já fiz, lançar</button>`;
   const n=c.q>=granRevMin()?`<b>${c.q}</b> questões, <b class="gran-baixo">${granPc(c.a,c.q)}%</b>: fica até chegar a ${granRevPct()}%`:`<b>${c.q} de ${granRevMin()}</b> questões${c.q?`, ${granPc(c.a,c.q)}%`:''}`;
-  if(!l.length)return `<div class="gran-lig">${c.q?n+' · ':''}${lan}${lig?` · <button type="button" onclick="granAppDeSub('${sub.id}')">🔗 ligar ao Gran</button>`:''}</div>`;
-  return `<div class="gran-lig">🔗 ${escapeHtml(granAssuntoNome(l[0]))} · ${n} · ${lan}</div>`;
+  if(!l.length)return `<div class="gran-lig">${c.q?n+' · ':''}${lan}${lig?` · <button type="button" onclick="granAppDeSub('${sub.id}')">ligar ao Gran</button>`:''}</div>`;
+  return `<div class="gran-lig">${ico('elo')} ${escapeHtml(granAssuntoNome(l[0]))} · ${n} · ${lan}</div>`;
 }
 function granLigacoes(){
   const m=granVincMapa(),f=revCandidatos();
@@ -16635,13 +16645,28 @@ const E3_PARTE=600000,E3_MAX=30*1024*1024;
 let e3Aberto=null,e3Subindo='';
 function e3Lista(){return Object.keys(db.estudo3d||{}).map(id=>({id,...db.estudo3d[id]})).filter(x=>x.f).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));}
 function e3Chave(x){return lsKey()+'_3d_'+x;}
+const E3_CIDADE='<svg viewBox="0 -90 320 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="252" cy="34" r="17" fill="#ffd27a" opacity=".9"/><path d="M0 120V84q42-34 92-12t88-8 78 10 62-12v58z" fill="#0b4a5c"/><g fill="#0c2f42"><path d="M18 120V70h26v50zM50 120V56h22v64zM232 120V60h24v60zM262 120V74h30v46z"/><path d="M104 120V44h84v76zM88 120V92h116v28z" fill="#123f56"/></g><g fill="#8fe3ff" opacity=".75"><path d="M112 54h8v7h-8zM126 54h8v7h-8zM158 54h8v7h-8zM172 54h8v7h-8zM112 68h8v7h-8zM126 68h8v7h-8zM158 68h8v7h-8zM172 68h8v7h-8zM56 64h4v5h-4zM63 64h4v5h-4zM56 76h4v5h-4zM63 88h4v5h-4zM24 78h5v5h-5zM33 90h5v5h-5zM238 68h4v5h-4zM246 80h4v5h-4zM268 82h5v5h-5zM280 94h5v5h-5z"/></g><path d="M143 52h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="#fff"/><path d="M136 120V98h20v22z" fill="#ffd27a"/></svg>';
+function e3EhCidade(x){return !!x.p||/tropic|cidade|hospital/i.test(x.nome||'');}
+// O resumo do que foi estudado na cidade (x.p) é gravado por jogoLer, que tem a lista de temas do jogo; aqui só se mostra
+function e3CidadeHTML(x){
+  const p=x.p;if(!p||!p.t)return '';
+  const hj=p.d===todayStr()?+p.dq||0:0,pc=granPc(p.a,p.q);
+  const mt=crLista(p.m||[]).filter(m=>m&&m[2]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+  return `<div class="e3-nums">${p3Num(`${p.e}<small> de ${p.t}</small>`,'assuntos estudados')}${p3Num((+p.q||0).toLocaleString('pt-BR'),'questões feitas')}${p3Num(pc===null?'–':pc+'%','de acerto')}${p3Num(hj,'questões hoje')}</div>
+    <div class="e3-mats">${mt.map(m=>p3Linha(escapeHtml(m[0]),`<b>${m[1]}</b><small>/${m[2]}</small>`,Math.round(m[1]/m[2]*100),'var(--accent)')).join('')}</div>`;
+}
 function renderEstudo3D(){
   const el=document.getElementById('estudo3d-content');if(!el)return;
-  const l=e3Lista(),kn=id=>(db.kingdoms.find(k=>k.id===id)||{});
-  el.innerHTML=`<div class="e3-grade">${l.map(x=>`<div class="e3-card"><button type="button" class="e3-capa" onclick="e3Abrir('${x.id}')" aria-label="Abrir ${escapeHtml(x.nome)}">${iconeReino(kn(x.k).icon||'🧊')}</button>
-      <div><h3>${escapeHtml(x.nome)}</h3><small>${kn(x.k).name?escapeHtml(kn(x.k).name)+' · ':''}${x.ab?'aberto em '+fmtDateBR(x.ab):'ainda não aberto'}</small></div>
-      <div class="e3-bts"><button type="button" class="btn btn-sm btn-primary" onclick="e3Abrir('${x.id}')">▶ Estudar</button><button type="button" class="btn btn-sm btn-ghost" onclick="e3Editar('${x.id}')">Editar</button></div></div>`).join('')}
-    <button type="button" class="e3-card e3-novo" id="e3-novo" onclick="e3Escolher()">${e3Subindo?`<b>${escapeHtml(e3Subindo)}</b>`:`<span style="font-size:44px;color:var(--accent);line-height:1"><svg class="ic" aria-hidden="true"><use href="#ic-cubo"/></svg></span><b>Adicionar material 3D</b><span>Clique ou arraste o arquivo .html para cá. Pode ser mais de um.</span>`}</button></div>${jogoHTML()}`;
+  const l=e3Lista().sort((a,b)=>(e3EhCidade(b)?1:0)-(e3EhCidade(a)?1:0)),kn=id=>(db.kingdoms.find(k=>k.id===id)||{});
+  const card=x=>{const c=e3EhCidade(x),n=escapeHtml(x.nome);
+    return `<div class="e3-card${c?' e3-cid':''}"><button type="button" class="e3-capa" onclick="e3Abrir('${x.id}')" aria-label="Abrir ${n}">${c?E3_CIDADE:iconeReino(kn(x.k).icon||'🧊')}</button>
+      <div class="e3-corpo"><div class="e3-topo"><div><h3>${n}</h3><small>${!c&&kn(x.k).name?escapeHtml(kn(x.k).name)+' · ':''}${x.ab?'aberto em '+fmtDateBR(x.ab):'ainda não aberto'}${c&&x.p&&x.p.u?` · na última vez: ${escapeHtml(x.p.u)}`:''}</small></div>
+        <div class="e3-bts"><button type="button" class="btn btn-sm btn-primary" onclick="e3Abrir('${x.id}')">${ico('play')} ${c?'Entrar na cidade':'Estudar'}</button><button type="button" class="btn btn-sm btn-ghost" onclick="e3Editar('${x.id}')">Editar</button></div></div>${c?e3CidadeHTML(x):''}</div></div>`;};
+  // com material na conta, "Adicionar" vira um botão discreto; vazio, ocupa a tela para ensinar o que fazer
+  const novo=l.length&&!e3Subindo?`<button type="button" class="btn btn-sm btn-ghost" id="e3-novo" onclick="e3Escolher()">+ Adicionar material 3D</button>`
+    :`<button type="button" class="e3-card e3-novo" id="e3-novo" onclick="e3Escolher()">${e3Subindo?`<b>${escapeHtml(e3Subindo)}</b>`:`<span style="font-size:44px;color:var(--accent);line-height:1">${ico('cubo')}</span><b>Adicionar material 3D</b><span>Clique ou arraste o arquivo .html para cá. Pode ser mais de um.</span>`}</button>`;
+  const cid=l.filter(e3EhCidade),out=l.filter(x=>!e3EhCidade(x));
+  el.innerHTML=cid.map(card).join('')+(out.length?`<div class="e3-grade">${out.map(card).join('')}</div>`:'')+jogoHTML()+`<div class="e3-pe">${novo}</div>`;
   const n=document.getElementById('e3-novo');
   n.ondragover=e=>{e.preventDefault();n.classList.add('e3-solta');};n.ondragleave=()=>n.classList.remove('e3-solta');
   n.ondrop=e=>{e.preventDefault();n.classList.remove('e3-solta');e3Adicionar([...e.dataTransfer.files]);};
@@ -16951,11 +16976,25 @@ function jogoCriar(num,titulo){
 }
 function jogoObj(){const j=db.jogo=db.jogo&&typeof db.jogo==='object'?db.jogo:{};['s','r','c','f'].forEach(k=>{if(!j[k]||typeof j[k]!=='object')j[k]={};});return j;}
 function jogoDia(n){return new Date(n*864e5).toISOString().slice(0,10);}   // o jogo conta os dias desde 1970, já no fuso do aparelho
+// Resumo para as telas: [e] assuntos estudados (a mesma regra do check), questões, acertos, por matéria e o último assunto. Vai no índice do material (db.estudo3d)
+function jogoResumo(a,S,T){
+  const x=(db.estudo3d||{})[a.id];if(!x)return;
+  const m={},hj=todayStr(),dias=Object.keys(S.dia||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=hj).sort(),ud=dias.pop(),dia=(ud&&S.dia[ud])||{};let e=0,q=0,c=0;
+  a.temas.forEach(([i,t,nc,nq])=>{
+    const s=S.t[i]||{},v=crLista(s.v||[]).length,qs=Object.values(s.q||{}),ok=(nc>0&&v*2>=nc)||qs.length>=Math.min(5,nq||5)&&qs.length>0;
+    const n=T.tit[granNomeLimpo(t)],k=n&&T.dest[n]?T.dest[n][0]:'Treinos e revisão',r=m[k]=m[k]||[k,0,0];r[2]++;if(ok){r[1]++;e++;}
+    q+=qs.length;c+=qs.filter(y=>+y===1).length;});
+  const u=Object.keys(dia).sort((y,z)=>(+(dia[z]||[])[0]||0)-(+(dia[y]||[])[0]||0))[0],ut=u!==undefined&&a.temas.find(y=>String(y[0])===u);
+  const p={t:a.temas.length,e,q,a:c,m:Object.values(m),d:ud||'',dq:Object.values(dia).reduce((z,y)=>z+(+(y||[])[0]||0),0)};
+  if(ut)p.u=String(ut[1]).slice(0,120);
+  if(JSON.stringify(p)!==JSON.stringify(x.p)){x.p=p;saveDB();}
+}
 function jogoLer(a){
   if(!a.temas||!a.lido||!granPronto())return 0;
   let S=null;for(const k in a.lido){try{const o=JSON.parse(a.lido[k]);if(o&&typeof o==='object'&&o.t&&typeof o.t==='object'){S=o;break;}}catch(e){}}
   if(!S)return 0;
   const T=jogoTabela(),hj=todayStr(),info={},idx={};
+  try{jogoResumo(a,S,T);}catch(e){console.warn('jogo resumo',e);}
   a.temas.forEach(([i,t,nc,nq])=>{
     const n=T.tit[granNomeLimpo(t)];if(!n)return;idx[i]=n;
     const e=S.t[i]||{},v=crLista(e.v||[]).length,q=Object.keys(e.q||{}).length;if(!v&&!q)return;
@@ -17025,11 +17064,13 @@ function jogoAvisar(l){
 function jogoHTML(){
   const j=db.jogo||{},de=addDays(todayStr(),-6),l=[];
   Object.keys(j.s||{}).forEach(id=>{const d=j.s[id],s=d!=='-'&&simFindSub(id);if(!s||!s.studied)return;
-    const p=(db.revisions[id]||[]).filter(r=>r&&!r.completed&&r.date).map(r=>r.date).sort()[0];l.push({d,n:s.name,x:p?'revisão em '+fmtDateBR(p):'',c:`jogoDesfazer('s','${id}')`});});
-  Object.keys(j.r||{}).forEach(id=>{const d=j.r[id];if(d!=='-'&&((db.roteiro||{}).s||{})[id])l.push({d,n:jogoNomeRot(id),x:'feito no Roteiro',c:`jogoDesfazer('r','${id}')`});});
+    const p=(db.revisions[id]||[]).filter(r=>r&&!r.completed&&r.date).map(r=>r.date).sort()[0],ct=simTopicKingdomDoSub(id);l.push({d,m:(ct&&ct.kingdom&&ct.kingdom.name)||'Outros',n:s.name,x:p?'revisar '+fmtDateBR(p).slice(0,5):'',c:`jogoDesfazer('s','${id}')`});});
+  Object.keys(j.r||{}).forEach(id=>{const d=j.r[id];if(d!=='-'&&((db.roteiro||{}).s||{})[id])l.push({d,m:'Roteiro',n:jogoNomeRot(id),x:'feito '+fmtDateBR(d).slice(0,5),c:`jogoDesfazer('r','${id}')`});});
   const v=l.filter(x=>x.d>=de).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);if(!v.length)return '';
-  const li=x=>`<div class="gran-saiu"><span>✓ <b>${escapeHtml(x.n)}</b> <small>${fmtDateBR(x.d)}${x.x?' · '+x.x:''}</small></span><button type="button" class="btn btn-xs btn-ghost" onclick="${x.c}">desfazer</button></div>`;
-  return `<div class="gran-fila" id="jogo-marcou" style="margin-top:18px"><div class="p3-sub">O jogo marcou para você nesta semana (${v.length})</div>${v.slice(0,8).map(li).join('')}${v.length>8?`<details><summary class="q-m" style="cursor:pointer;padding:8px 0">ver mais ${v.length-8}</summary>${v.slice(8).map(li).join('')}</details>`:''}</div>`;
+  const g={};v.forEach(x=>(g[x.m]=g[x.m]||[]).push(x));
+  const li=x=>`<div class="jm-l"><span title="${escapeHtml(x.n)}">${escapeHtml(x.n)}</span><small>${x.x}</small><button type="button" onclick="${x.c}" aria-label="Desfazer ${escapeHtml(x.n)}">desfazer</button></div>`;
+  return `<div class="p3-cx" id="jogo-marcou"><div class="p3-tit"><h3>${ico('ok')} Marcado pelo jogo</h3><small class="p3-mini">${v.length} nesta semana</small></div>
+    <div class="jm-g">${Object.keys(g).sort((a,b)=>g[b].length-g[a].length).map(m=>`<div><div class="jm-m">${escapeHtml(m)} <span>${g[m].length}</span></div>${g[m].map(li).join('')}</div>`).join('')}</div></div>`;
 }
 function jogoDesfazer(tipo,id){
   const j=jogoObj(),s=tipo==='s'?simFindSub(id):null;
@@ -17055,6 +17096,7 @@ function e3Fechar(){
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   const t=document.getElementById('e3-tela');if(t)t.remove();document.body.style.overflow='';if(a.url)URL.revokeObjectURL(a.url);
   if(document.getElementById('screen-estudo3d').classList.contains('active'))renderEstudo3D();
+  else if(document.getElementById('screen-dashboard').classList.contains('active')&&typeof p3Render==='function')p3Render();
   if(a.novos&&a.novos.length)jogoAvisar(a.novos);
   const x=(db.estudo3d||{})[a.id],min=Math.round(a.seg/60);
   // o tempo não entra sozinho: a janela pode ter ficado aberta sem estudo. Vem preenchido, a pessoa confirma.
@@ -19264,9 +19306,12 @@ function showScreen(name){
     return;
   }
   stopPixCheckPolling();
+  // trocar de tela abre no topo: antes a posição da tela anterior ficava e a nova aparecia pelo meio
+  const telaNova=!document.getElementById('screen-'+name).classList.contains('active');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
+  if(telaNova)window.scrollTo(0,0);
   const nb=document.getElementById('nav-'+navName);if(nb)nb.classList.add('active');
   if(name==='provas')renderProvasScreen();
   if(name==='caderno')renderCadernoScreen();
@@ -19316,7 +19361,7 @@ function renderMap(){
     card.style.cssText=`border-color:${k.color}40;`;
     card.innerHTML=`
       <div style="position:absolute;top:0;left:0;right:0;height:4px;background:${k.color};border-radius:16px 16px 0 0"></div>
-      <span class="territory-icon" onclick="event.stopPropagation();openChangeIcon('${k.id}')" title="Clique para trocar o ícone" style="cursor:pointer;position:relative">${k.icon||'📚'}<span style="position:absolute;bottom:-2px;right:-4px;font-size:12px;background:rgba(7,125,175,0.15);border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center">✎</span></span>
+      <span class="territory-icon" onclick="event.stopPropagation();openChangeIcon('${k.id}')" title="Clique para trocar o ícone" style="cursor:pointer;position:relative">${k.icon||'📚'}</span>
       <div class="territory-name" style="color:${k.color};cursor:pointer" onclick="event.stopPropagation();renameKingdom('${k.id}')" title="Clique para renomear a matéria">${k.name} <span style="font-size:12px;opacity:0.6">✎</span></div>
       <div class="territory-stats">
         <div class="t-stat"><div class="tv" style="color:${k.color}">${topics.length}</div><div class="tl">Assuntos</div></div>
@@ -19340,12 +19385,6 @@ function renderMap(){
     card.addEventListener('mouseleave',()=>del.style.opacity='0');
     cont.appendChild(card);
   });
-  // Add button
-  const add=document.createElement('div');
-  add.className='add-territory';
-  add.innerHTML=`<i class="fa fa-plus-circle"></i><span>NOVA MATÉRIA</span><div style="font-size:12px;color:var(--muted);text-align:center">Comece uma matéria do zero</div>`;
-  add.onclick=openAddKingdomModal;
-  cont.appendChild(add);
   // Update map stats
   document.getElementById('map-total-kingdoms').textContent=totKing+' matérias';
   document.getElementById('map-total-bosses').textContent=totBoss+' assuntos';
@@ -37355,6 +37394,7 @@ function revBarraHTML(){
     </div>
   </div>`;
 }
+let revFilaMat='';   // matéria escolhida nas abas da fila (só filtra a vista; a ordem e o teto do dia não mudam)
 function renderFilaRevisao(container){
   const todos=revCandidatos();
   const n=revPorDia();
@@ -37367,11 +37407,15 @@ function renderFilaRevisao(container){
                  :'Estude um tópico pra ele entrar na fila.'}</p></div>`+granSairamHTML();
     container.innerHTML=html;return;
   }
-  html+=fila.map(it=>{
+  const porMat={};fila.forEach(it=>{(porMat[it.kingdom.id]=porMat[it.kingdom.id]||{n:it.kingdom.name,q:0}).q++;});
+  if(!porMat[revFilaMat])revFilaMat='';
+  const abasMat=Object.keys(porMat).sort((a,b)=>porMat[b].q-porMat[a].q),aba=(v,t,q)=>`<button type="button" class="p3-aba${revFilaMat===v?' on':''}" onclick="revFilaMat='${v}';renderRevisions()">${escapeHtml(t)} ${q}</button>`;
+  if(abasMat.length>1)html+=`<div class="p3-abas" id="rev-mats">${aba('','Todas',fila.length)}${abasMat.map(k=>aba(k,porMat[k].n,porMat[k].q)).join('')}</div>`;
+  html+=fila.filter(it=>!revFilaMat||it.kingdom.id===revFilaMat).map(it=>{
     const ac=it.acerto;
     const corAc=ac===null?'var(--muted)':ac<0.6?'var(--red-t)':ac<0.78?'var(--orange-t)':'var(--green-t)';
     const selo=ac===null
-      ?'<span style="font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;color:var(--orange-t);background:rgba(194,65,12,.10);border:1px dashed var(--orange-t);white-space:nowrap">sem medição</span>'
+      ?''   // quase todos estão sem medição: o selo repetido em cada linha só poluía
       :`<div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><b style="font-size:14px;font-weight:900;color:${corAc};font-variant-numeric:tabular-nums">${Math.round(ac*100)}%</b><span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">questões</span><span style="font-size:10px;color:var(--muted);font-weight:700">${it.sub.simStats.questoesTotal} resp.</span></div>`;
     const rt=it.retencao;
     const corRt=rt?(rt.r<0.6?'var(--red-t)':rt.r<0.8?'var(--orange-t)':'var(--green-t)'):'var(--muted)';
@@ -37398,8 +37442,8 @@ function renderFilaRevisao(container){
         <button class="btn btn-sm btn-ghost" style="order:3" title="Revisar por questões: abre o Gran já filtrado neste assunto, só não resolvidas" onclick="granAppDeSub('${it.sub.id}')"><i class="fa fa-link"></i> Questões</button>
         <div class="rev-acoes-sec">
           <button class="btn btn-xs btn-green-s rev-acao-ok" title="Revisei agora — o próximo prazo é marcado sozinho" onclick="revConcluirDaFila('${it.sub.id}',4)">✓ Revisei</button>
-          <button class="btn btn-xs rev-acao-denovo" title="Não lembrava — volta logo e sobe na fila" onclick="revConcluirDaFila('${it.sub.id}',1)">↺ Preciso ver de novo</button>
-          <button class="btn btn-xs rev-acao-dominado" title="Sai da fila de revisão. Dá pra desfazer na aba Dominados." onclick="revDominar('${it.sub.id}',true)">🏆 Dominado</button>
+          <button class="btn btn-xs rev-acao-denovo" title="Não lembrava — volta logo e sobe na fila" onclick="revConcluirDaFila('${it.sub.id}',1)">↺ Ver de novo</button>
+          <button class="btn btn-xs rev-acao-dominado" title="Sai da fila de revisão. Dá pra desfazer na aba Dominados." onclick="revDominar('${it.sub.id}',true)">Dominado</button>
         </div>
       </div>
     </div>`;

@@ -48,6 +48,7 @@ async def main():
         ontem2=await val("()=>addDays(todayStr(),-2)")
         assert r[0]=={'fpor04':{'d':T},'fenf04':{'d':ontem2},'fenf05':{'d':ontem2}} and r[1]==ontem2,r
         assert r[2]==[['Direito Constitucional',[['Direitos sociais',True]]]],r[2]
+        r=await val("()=>Object.values(db.estudo3d)[0].p"); assert r['t']==8 and r['e']==5 and sum(m[2] for m in r['m'])==8,r   # o resumo da cidade usa a mesma regra
         n=await val("()=>JSON.stringify([db.jogo,db.topics,db.roteiro.s])"); await joga(S)
         assert n==await val("()=>JSON.stringify([db.jogo,db.topics,db.roteiro.s])")   # abrir de novo não repete nada
 
@@ -62,6 +63,8 @@ async def main():
         assert await val("()=>db.revisions.etica.filter(r=>r.completed).length")==0 and await val("()=>db.jogoDias[todayStr()].etica")==[12,8]
         assert await val("()=>Object.keys(db.roteiro.r.fenf04||{}).length")==0
         S['dia']={T:{'1':[30,26,0]}}; await joga(S)
+        r=await val("()=>Object.values(db.estudo3d)[0].p"); assert r['dq']==30 and r['d']==T and 'Código de Ética' in r['u'],r
+        assert '30 questões hoje' in await val("()=>{showScreen('dashboard');const t=document.getElementById('p3-dia').innerText;showScreen('estudo3d');return t}")
         r=await val("()=>db.revisions.etica"); assert r[0]['completed'] and r[1]['date']>T,r
         assert list(await val("()=>Object.keys(db.roteiro.r.fenf04||{})"))==['1']   # a de 1 dia; a de 7 ainda não venceu
 

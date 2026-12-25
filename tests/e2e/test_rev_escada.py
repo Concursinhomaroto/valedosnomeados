@@ -298,7 +298,7 @@ async def abaErros():
           const depois=!!(linha.compareDocumentPosition(caixa)&Node.DOCUMENT_POSITION_FOLLOWING);
           filterRevs('fila',tela.querySelector('.filter-row .chip'));
           const naFila={caixa:caixa.style.display,lista:document.getElementById('revisions-list').style.display};
-          const chipErro=[].find.call(tela.querySelectorAll('.filter-row .chip'),e=>e.textContent.indexOf('Mais erro')>=0);
+          const chipErro=[].find.call(tela.querySelectorAll('.filter-row .chip'),e=>e.textContent.indexOf('Onde mais erro')>=0);
           chipErro.click();
           const naAba={caixa:caixa.style.display,lista:document.getElementById('revisions-list').style.display,
                        temInput:!!document.getElementById('err-assunto-input')};
@@ -307,10 +307,10 @@ async def abaErros():
         print('   abas: %s'%r['chips'])
         print('   a caixa esta depois dos chips no HTML: %s'%r['depois'])
         print('   na Fila de hoje  -> caixa: "%s" · lista: "%s"'%(r['naFila']['caixa'],r['naFila']['lista']))
-        print('   na aba Mais erro -> caixa: "%s" · lista: "%s" · campo funciona: %s'
+        print('   na aba Onde mais erro -> caixa: "%s" · lista: "%s" · campo funciona: %s'
               %(r['naAba']['caixa'],r['naAba']['lista'],r['naAba']['temInput']))
         assert r['depois'], 'a caixa tem que sair de cima da tela'
-        assert any('Mais erro' in c for c in r['chips'])
+        assert any('Onde mais erro' in c for c in r['chips'])
         assert r['naFila']['caixa']=='none' and r['naFila']['lista']!='none'
         assert r['naAba']['caixa']!='none' and r['naAba']['lista']=='none' and r['naAba']['temInput']
         print('   OK\n')

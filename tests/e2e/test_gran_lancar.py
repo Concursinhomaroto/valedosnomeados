@@ -51,7 +51,7 @@ async def main():
         await page.evaluate("()=>{closeModal();showScreen('revisions');}"); await page.wait_for_timeout(300)
         await page.screenshot(path='/tmp/an/gl_fila.png',full_page=True)
         await page.set_viewport_size({'width':390,'height':844})
-        await page.click('text=✍️ já fiz, lançar >> nth=0'); await page.wait_for_timeout(300)
+        await page.click('text=já fiz, lançar >> nth=0'); await page.wait_for_timeout(300)
         assert await page.evaluate("()=>document.activeElement.id")=='gm-q'
         await page.evaluate("()=>document.querySelectorAll('.toast').forEach(t=>t.remove())"); await page.screenshot(path='/tmp/an/gl_cel.png')
         e=real_errors(errs); assert not e,e
