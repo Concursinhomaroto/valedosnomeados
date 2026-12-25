@@ -69,7 +69,7 @@ async def main():
         r=await val("""()=>{const T=jogoTabela(),ids=new Set(Object.keys(T.dest)),ruim=[];const ve=(k,l)=>l.forEach(n=>{if(!ids.has(n))ruim.push(k+':'+n)});
           Object.entries(T.ex).concat(T.pre,Object.entries(T.lei)).forEach(([k,l])=>ve(k,l));Object.entries(T.rot).forEach(([k,g])=>{g.forEach(l=>ve(k,l));if(jogoNomeRot(k)==='Tema do Roteiro')ruim.push(k)});
           return [Object.keys(T.tit).length,ids.size,ruim]}""")
-        assert r==[508,508,[]],r
+        assert r==[530,530,[]],r
         ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
         await b.close(); print('TUDO OK')
 
