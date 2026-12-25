@@ -1,0 +1,77 @@
+"""O que é estudado no jogo 3D vira check, revisão e tema do Roteiro na plataforma; o que não existe é criado na matéria certa."""
+import asyncio,sys,os,json
+sys.path.insert(0,os.path.dirname(__file__))
+from test_sala import async_playwright, setup_page, real_errors
+from test_gran_ligado import make_seed
+
+def sub(i,n,**k): return {'id':i,'name':n,'priority':70,'studied':False,**k}
+def seed():
+    return make_seed({'studyNickname':'Leo',
+      'kingdoms':[{'id':'kS','name':'Saúde Pública','icon':'🏥','color':'#22d3ee'},{'id':'kE','name':'Enfermagem','icon':'💉','color':'#22d3ee'},{'id':'kA','name':'Dir. Administrativo','icon':'⚖️','color':'#22d3ee'},{'id':'kP','name':'Português','icon':'📖','color':'#22d3ee'}],
+      'topics':{'kS':[{'id':'t1','name':'Políticas de equidade e saúde de populações específicas','icon':'x','subtopics':[sub('neg','PNSIPN: Política Nacional de Saúde Integral da População Negra')]}],
+        'kE':[{'id':'t2','name':'Legislação de Enfermagem','icon':'x','subtopics':[sub('etica','Resolução COFEN nº 564/2017 (Código de Ética)'),sub('l59','Lei nº 5.905/1973: criação do Cofen e dos Corens')]}],
+        'kA':[],'kP':[{'id':'t3','name':'Sintaxe','icon':'x','subtopics':[sub('crase','Crase'),sub('porque','Uso do porquê'),sub('reg','Regência')]}]},
+      'roteiro':{'plan':'fiscal','s':{},'r':{},'k':{},'g':{}}})
+
+TEMAS=[['Saúde da População Negra (Portaria 992)',12,25],['Res. Cofen 564/2017: Código de Ética',12,20],['Crase',4,50],['Regência',4,55],['Remédio que não existe na tabela',4,10],
+       ['Direitos sociais',10,20],['Lei 5.905/1973: Cofen e Corens',12,20],['Caça ao erro',4,30]]
+HTML="""<!doctype html><html><head><title>Jogo</title></head><body><script>
+window.__app={T:%s.map((t,i)=>({i,t:t[0],c:Array(t[1]),q:Array(t[2])}))};
+window.poe=o=>localStorage.setItem('hospital3d.v1',JSON.stringify(o));</script></body></html>"""%json.dumps(TEMAS)
+
+async def main():
+    async with async_playwright() as p:
+        b,page,errs=await setup_page(p,seed())
+        i=await page.evaluate("async h=>{showScreen('estudo3d');await e3Adicionar([new File([h],'J.html',{type:'text/html'})]);return e3Lista()[0].id}",HTML)
+        quadro=lambda:next(f for f in page.frames if f!=page.main_frame and f.url.startswith('blob:'))
+        async def joga(S):
+            await page.evaluate("i=>e3Abrir(i)",i); await page.wait_for_function("()=>e3Aberto&&e3Aberto.ok&&e3Aberto.temas",timeout=9000)
+            await quadro().evaluate("S=>poe(S)",S); await page.wait_for_timeout(300)
+            await page.evaluate("()=>{e3Fechar();closeModal()}"); await page.wait_for_timeout(200)
+        val=lambda js,*a: page.evaluate(js,*a)
+        T=await val("()=>todayStr()"); dia=await val("()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)")
+
+        print('=== A) estudou meia aula: check no tópico, revisão marcada, e entra na fila mesmo fora do foco ===')
+        assert not await val("()=>revNoFoco(db.topics.kS[0],db.kingdoms[0])")
+        await joga({'t':{'0':{'v':[0,1,2,3,4,5]},'1':{'v':[0,1]},'2':{'v':[0,1,2,3]},'4':{'v':[0,1,2,3]},'7':{'v':[0,1,2,3]}},'rev':{}})
+        r=await val("()=>['neg','etica','crase','porque'].map(id=>{const s=simFindSub(id);return [s.studied,s.studiedAt||'',(db.revisions[id]||[]).map(r=>r.date).join()]})")
+        d7=await val("()=>addDays(todayStr(),7)")
+        assert r[0]==[True,T,d7] and r[2]==[True,T,d7] and r[1][0]is False and r[3][0]is False,r   # duas cartas de doze não contam; crase não leva os porquês
+        assert await val("()=>revPool().map(s=>s.id).includes('neg')")
+        assert await val("()=>Object.keys(db.roteiro.s)")==[]   # regência e crase: um só tema do Roteiro, falta a regência
+        assert await val("()=>Object.values(db.topics).flat().flatMap(t=>t.subtopics).length")==6   # título fora da tabela e treino solto não criam nada
+
+        print('=== B) Roteiro fecha quando todas as partes foram estudadas; tópico que faltava é criado; dia do estudo vem do jogo ===')
+        S={'t':{'0':{'v':[0,1,2,3,4,5]},'1':{'v':list(range(11))},'2':{'v':[0,1,2,3]},'3':{'v':[0,1,2,3]},'5':{'v':list(range(6))}},'rev':{'1':{'d':dia-1,'n':0}}}
+        await joga(S)
+        r=await val("()=>[db.roteiro.s,simFindSub('etica').studiedAt,(db.topics.kA||[]).map(t=>[t.name,t.subtopics.map(s=>[s.name,s.studied])])]")
+        ontem2=await val("()=>addDays(todayStr(),-2)")
+        assert r[0]=={'fpor04':{'d':T},'fenf04':{'d':ontem2},'fenf05':{'d':ontem2}} and r[1]==ontem2,r
+        assert r[2]==[['Direito Constitucional',[['Direitos sociais',True]]]],r[2]
+        n=await val("()=>JSON.stringify([db.jogo,db.topics,db.roteiro.s])"); await joga(S)
+        assert n==await val("()=>JSON.stringify([db.jogo,db.topics,db.roteiro.s])")   # abrir de novo não repete nada
+
+        print('=== C) o cartão mostra e desfaz, e o desfeito não volta ===')
+        t=await page.inner_text('#jogo-marcou'); assert 'População Negra' in t and 'Regência verbal e nominal e crase' in t,t
+        await val("()=>{jogoDesfazer('s','neg');jogoDesfazer('r','fpor04')}"); await joga(S)
+        assert await val("()=>[simFindSub('neg').studied,!!db.revisions.neg,!!db.roteiro.s.fpor04]")==[False,False,False]
+
+        print('=== D) revisão vencida: só sai com 10 questões e 80% no jogo ===')
+        await val("()=>{db.revisions.etica=[{date:todayStr(),completed:false}]}")
+        S['dia']={T:{'1':[12,8,0]}}; await joga(S)
+        assert await val("()=>db.revisions.etica.filter(r=>r.completed).length")==0 and await val("()=>db.jogoDias[todayStr()].etica")==[12,8]
+        assert await val("()=>Object.keys(db.roteiro.r.fenf04||{}).length")==0
+        S['dia']={T:{'1':[30,26,0]}}; await joga(S)
+        r=await val("()=>db.revisions.etica"); assert r[0]['completed'] and r[1]['date']>T,r
+        assert list(await val("()=>Object.keys(db.roteiro.r.fenf04||{})"))==['1']   # a de 1 dia; a de 7 ainda não venceu
+
+        print('=== E) toda a tabela é válida ===')
+        r=await val("""()=>{const T=jogoTabela(),ids=new Set(Object.keys(T.dest)),ruim=[];const ve=(k,l)=>l.forEach(n=>{if(!ids.has(n))ruim.push(k+':'+n)});
+          Object.entries(T.ex).concat(T.pre,Object.entries(T.lei)).forEach(([k,l])=>ve(k,l));Object.entries(T.rot).forEach(([k,g])=>{g.forEach(l=>ve(k,l));if(jogoNomeRot(k)==='Tema do Roteiro')ruim.push(k)});
+          return [Object.keys(T.tit).length,ids.size,ruim]}""")
+        assert r==[508,508,[]],r
+        ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
+        await b.close(); print('TUDO OK')
+
+if __name__=="__main__":
+    asyncio.run(main())
