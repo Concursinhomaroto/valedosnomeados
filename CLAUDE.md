@@ -126,7 +126,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   (não enxerga a conta) e recebe um localStorage de mentira por `postMessage`. Ao fechar, oferece lançar o tempo.
 - **Dificuldades para o 3D (v368):** ao abrir, `e3MandarFracos` manda ao iframe `{vdnFracos:[{materia:'',assunto,acerto}]}` (de `granFracos`, 45 dias). O hospital-jogo casa por
   pedaço do título do tema; `E3_PONTE` traduz o nome do Gran para esse pedaço (sem tema = não manda). Repetição na lista = peso. Mudou título no hospital? Conferir a tabela.
-  **v370:** o jogo ganhou a universidade (5º e 6º andar; na v371, 512 temas). Matéria do Gran com tabela própria em `E3_PONTE_M` (por id da disciplina; vale a primeira linha que bater); `'= título'` casa só com o título inteiro.
+  **v370:** o jogo ganhou a universidade (5º e 6º andar; na v371, 512 temas; a v373 já traz os 22 da Ebserh, 512 a 533). Matéria do Gran com tabela própria em `E3_PONTE_M` (por id da disciplina; vale a primeira linha que bater); `'= título'` casa só com o título inteiro.
   Os 3D avulsos (Informática, Português, RL, Constitucional) saíram da conta a pedido dele; o progresso antigo ficou em `users/{uid}/vdn_3d_antigos`.
 - **Recarga com o 3D aberto (v369):** o iPad recarrega a página quando falta memória. `e3Marcar` guarda em `sessionStorage` o que estava aberto e `e3Voltar` reabre (até 3 min
   depois, no máximo 2 voltas seguidas, nunca se a pessoa já tocou na tela). `appConferirVersao` não recarrega com `e3Aberto`. Progresso: aparelho na hora, nuvem com 1,5 s.
