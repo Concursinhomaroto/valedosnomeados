@@ -70,6 +70,10 @@ async def main():
           Object.entries(T.ex).concat(T.pre,Object.entries(T.lei)).forEach(([k,l])=>ve(k,l));Object.entries(T.rot).forEach(([k,g])=>{g.forEach(l=>ve(k,l));if(jogoNomeRot(k)==='Tema do Roteiro')ruim.push(k)});
           return [Object.keys(T.tit).length,ids.size,ruim]}""")
         assert r==[530,530,[]],r
+        print('=== F) um pedaço do assunto não marca o assunto inteiro ===')
+        r=await val("""()=>{const P='Política Nacional de Atenção Básica (Portaria 2.436/2017)',j=(s,t)=>jogoTemasDe({name:s},{name:t}).join();return [j('PNAB: gestão, financiamento e responsabilidades das esferas de governo',P),
+          j('PNAB: UBS, população adscrita e tipos de equipe',P),j('Risco do Petróleo e Fatores Para Saúde','Gerenciamento de Resíduos'),j('RDC 222/2018 - Resíduos','Gerenciamento de Resíduos'),j('Anexação de arquivos','Uso de correio eletrônico'),j(P,'Políticas de Saúde').split(',').length]}""")
+        assert r==['458','454,316','','269,314','356',8],r
         ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
         await b.close(); print('TUDO OK')
 
