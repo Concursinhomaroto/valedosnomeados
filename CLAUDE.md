@@ -134,6 +134,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   assunto; tópico → temas (basta um); `> roteiro` → temas (`,` = todos, `/` = ou). O nome do assunto só vale em linha `assunto>tópico` (v374; antes, um pedaço da PNAB marcava a PNAB inteira). Casa pelo TÍTULO inteiro, nunca por semelhança: tema novo ou renomeado no jogo precisa entrar na tabela.
   Metade da aula ou 5 questões = tópico estudado (revisão em 7 dias) e fora da regra do foco (`revSubNoFoco`); Roteiro pede 80% da aula ou 10 questões. Tema sem tópico na conta: `jogoCriar` cria na hora
   (autorizado por ele). Estado em `db.jogo` (`'-'` = desfeito, não volta). Se o jogo gravar `S.dia[data][tema]=[questões,acertos,cartões]`, isso vira `db.jogoDias` e a revisão vencida sai com 10 questões e 80%.
+- **Organização (v375, "fique à vontade para organizar"):** Estudo 3D = cidade em destaque (`e3EhCidade`) com o resumo `db.estudo3d[id].p` gravado por `jogoResumo` (só muda ao abrir o jogo),
+  "Marcado pelo jogo" agrupado por matéria; linha "Cidade 3D" em Para fazer hoje; fila de revisão com abas por matéria (`revFilaMat`, só filtra a vista); trocar de tela abre no topo.
 - **Foco da prova (v356):** `revNoFoco(t,k)` filtra `revCandidatos`, `revPool` e `fcTopicosPausados`. Com o plano `fiscal`, só entram os chefões do
   COFEN/COREN (`REV_FOCO`, por nome); a pessoa ajusta em "escolher" (`db.revFoco[plano][idChefão]`). Nada é apagado nem remarcado.
   `revDue` do Roteiro só olha os temas do plano ativo.
