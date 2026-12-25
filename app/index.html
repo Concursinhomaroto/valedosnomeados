@@ -4892,6 +4892,14 @@ redes de atencao as ues=17,321
 rede de urgencia e emergencia=17,321
 pnab ubs populacao adscrita*=454,316
 pnab atribuicoes do enfermeiro*=455,317
+pnab estrategia de agentes comunitarios*=454,455
+pnab regulacao do acesso*=457
+pnab infraestrutura ambiencia*=452
+pnab participacao social*=453
+pnab formacao e educacao permanente*=457
+pnab gestao financiamento*=458
+uso de correio eletronico>preparo e envio de mensagens*=356
+uso de correio eletronico>anexacao de arquivos*=356
 processo de trabalho na atencao basica*=457
 pnsipn*=462
 17 politica nacional de saude integral da populacao negra*=462
@@ -14022,7 +14030,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v373';
+const APP_VERSION='v374';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -16918,7 +16926,8 @@ function jogoTemasDe(sub,topic){const k=topic.name+'>'+sub.name;let r=jogoMemo.g
 function jogoTemasCalc(sub,topic){
   const T=jogoTabela(),n=granNomeLimpo(sub.name),c=granNomeLimpo(topic.name)+'>'+n;if(!n||n.startsWith('idecan '))return [];
   const r=T.ex[c]||T.ex[n];if(r)return r;
-  const p=T.pre.find(x=>c.startsWith(x[0])||n.startsWith(x[0]));if(p)return p[1];
+  // o nome do assunto só conta quando a linha da tabela o cita ("assunto>tópico*"): sem isso, estudar uma parte da PNAB marcava os 8 tópicos dela
+  const p=T.pre.find(x=>(x[0].includes('>')?c:n).startsWith(x[0]));if(p)return p[1];
   const m=granAppNorm(sub.name).replace(/^[^a-z0-9]+/,'').match(/^(lei|decreto|res(?:olucao|\.)?\s+cofen|cofen|rdc(?:\s+anvisa)?)\s*(?:n[^a-z0-9\s]*\s*)?0*(\d[\d.]*)\s*(?:\/|de\s)/);
   return m&&T.lei[(m[1]==='lei'?'l':m[1]==='decreto'?'d':m[1].startsWith('rdc')?'a':'r')+m[2].replace(/\./g,'')]||[];
 }

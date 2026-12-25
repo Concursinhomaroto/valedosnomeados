@@ -131,7 +131,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Recarga com o 3D aberto (v369):** o iPad recarrega a página quando falta memória. `e3Marcar` guarda em `sessionStorage` o que estava aberto e `e3Voltar` reabre (até 3 min
   depois, no máximo 2 voltas seguidas, nunca se a pessoa já tocou na tela). `appConferirVersao` não recarrega com `e3Aberto`. Progresso: aparelho na hora, nuvem com 1,5 s.
 - **Estudou no jogo, marca aqui (v372):** o calço manda a lista de temas do jogo (`vdn3d:'temas'`) e `jogoLer` cruza com o progresso salvo (`S.t`). Tabela `#jogo-vinculos`: tema → matéria e
-  assunto; tópico → temas (basta um); `> roteiro` → temas (`,` = todos, `/` = ou). Casa pelo TÍTULO inteiro, nunca por semelhança: tema novo ou renomeado no jogo precisa entrar na tabela.
+  assunto; tópico → temas (basta um); `> roteiro` → temas (`,` = todos, `/` = ou). O nome do assunto só vale em linha `assunto>tópico` (v374; antes, um pedaço da PNAB marcava a PNAB inteira). Casa pelo TÍTULO inteiro, nunca por semelhança: tema novo ou renomeado no jogo precisa entrar na tabela.
   Metade da aula ou 5 questões = tópico estudado (revisão em 7 dias) e fora da regra do foco (`revSubNoFoco`); Roteiro pede 80% da aula ou 10 questões. Tema sem tópico na conta: `jogoCriar` cria na hora
   (autorizado por ele). Estado em `db.jogo` (`'-'` = desfeito, não volta). Se o jogo gravar `S.dia[data][tema]=[questões,acertos,cartões]`, isso vira `db.jogoDias` e a revisão vencida sai com 10 questões e 80%.
 - **Foco da prova (v356):** `revNoFoco(t,k)` filtra `revCandidatos`, `revPool` e `fcTopicosPausados`. Com o plano `fiscal`, só entram os chefões do
