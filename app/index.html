@@ -13906,6 +13906,8 @@ async function loadDB(callback){
         db.onboardingCompleted=false;
         db.plan='trial';
         db.trialStartedAt=todayStr();
+        // O Roteiro começa na semana do cadastro, já no plano escolhido em "Qual é a sua prova?" no site.
+        db.roteiro=Object.assign({},db.roteiro,{ini:todayStr()},URL_PROVA?{plan:URL_PROVA}:{});
       }
     }
     // Nesse ponto, se o Firebase devolveu vazio no PRIMEIRO carregamento da sessão, ainda
@@ -14041,7 +14043,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v380';
+const APP_VERSION='v381';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -14264,20 +14266,25 @@ function onboardFinish(){
   if(window.gtag)gtag('event','onboarding_completed');
   closeModal();
 }
+function onboardProva(p){
+  db.roteiro=Object.assign({},db.roteiro,{plan:p});
+  onboardFinish();
+  showScreen('dashboard');renderDashboard();
+}
 function renderOnboardStep(){
   if(onboardStep===1){
-    openModal('👋 Bem-vindo ao Vale dos Nomeados!',`
-      <div style="font-size:13.5px;color:var(--text2);line-height:1.6;margin-bottom:16px">
-        Vamos te mostrar o essencial em poucos minutos, criando seu primeiro conteúdo de
-        verdade. Aqui você organiza os estudos pra concurso com:
+    // Uma tela só: quem chega precisa da prova, e o plano pronto faz o resto. Cadastrar matéria à mão ficou como opção.
+    const at=(db.roteiro||{}).plan||'ebserh',fim=todayStr()>'2027-03-07';
+    const op=[['fiscal','COFEN e COREN-SP','Enfermeiro Fiscal, banca Quadrix'],['ebserh','Ebserh (HU Brasil)','Enfermeiro assistencial, banca FGV'],['geral','Outra prova de enfermagem','Prefeituras, estados e outras bancas']].filter(x=>!(fim&&x[0]==='fiscal'));
+    openModal('Boas-vindas ao Vale dos Nomeados',`
+      <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:14px">
+        Qual é a sua prova? O plano já vem pronto: todo dia o Painel mostra o que estudar e o que revisar.
       </div>
-      <ul style="font-size:13px;color:var(--text);line-height:2;margin:0 0 20px;padding-left:20px">
-        <li>🃏 Flashcards com revisão espaçada de verdade (SM-2)</li>
-        <li>🎯 Simulados e 📝 redação corrigidos por IA</li>
-        <li>🔥 Streak, metas diárias e conquistas pra manter a constância</li>
-      </ul>
-      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="onboardStep=2;renderOnboardStep()">Vamos lá →</button>
-      <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:8px" onclick="onboardFinish()">Pular, quero explorar sozinho</button>
+      <div style="display:grid;gap:8px;margin-bottom:16px">${op.map(x=>`
+        <button class="btn ${x[0]===at?'btn-primary':'btn-ghost'}" style="width:100%;justify-content:flex-start;text-align:left;min-height:54px" onclick="onboardProva('${x[0]}')"><span><b style="font-size:14.5px">${x[1]}</b><br><span style="font-size:12.5px;font-weight:500">${x[2]}</span></span></button>`).join('')}
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">Dá para trocar depois, na tela Roteiro.</div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="onboardStep=2;renderOnboardStep()">Quero cadastrar as minhas matérias</button>
     `);
   }else if(onboardStep===2){
     const rows=db.kingdoms.map(k=>`
@@ -17355,11 +17362,16 @@ const FER={'2026-12-25':'Natal','2027-01-01':'Ano Novo','2027-02-09':'Carnaval'}
 let st={s:{},r:{},k:{},plan:'ebserh'};
 let ui={tab:'hoje',date:null,week:null,filter:'todos'};
 // ---------- plan
-let P,START,END,MORDER,ITEMS,SLOTS,FIXED,EXT,ALL,GRP;
-function loadPlan(){P=DATA.plans[st.plan]||DATA.plans.ebserh;MAT.ext[0]=P.extName||'Enfermagem extra';START=P.start;END=P.end;MORDER=P.mats;GRP=P.grp;
+let P,START,END,MORDER,ITEMS,SLOTS,FIXED,EXT,ALL,GRP,INI='';
+// st.ini = dia do cadastro (só em conta nova). As datas do plano são fixas no arquivo; quem chega depois começa na própria semana,
+// senão entraria atrasado e, passada a última data, receberia um plano terminado. O Fiscal não anda: tem prova marcada.
+const planoVelho=()=>P.key!==st.plan||INI!==(st.ini||'');
+function loadPlan(){P=DATA.plans[st.plan]||DATA.plans.ebserh;MAT.ext[0]=P.extName||'Enfermagem extra';INI=st.ini||'';
+ const anda=INI&&P.key!=='fiscal'?Math.max(0,Math.floor(Math.round((new Date(INI+'T12:00:00')-new Date(P.start+'T12:00:00'))/864e5)/7)*7):0,dt=d=>anda?addD(d,anda):d;
+ START=dt(P.start);END=dt(P.end);MORDER=P.mats;GRP=P.grp;
  const mk=id=>({id,...TOP[id],g:(GRP[id]||[])[0],gn:(GRP[id]||[])[1],gq:(GRP[id]||[])[2]});
- ITEMS={};SLOTS={};MORDER.forEach(m=>{ITEMS[m]=P.order[m].map(mk);SLOTS[m]=P.slots[m]});
- FIXED=P.fixed.map(x=>({...x}));EXT=(P.ext||[]).map(mk);
+ ITEMS={};SLOTS={};MORDER.forEach(m=>{ITEMS[m]=P.order[m].map(mk);SLOTS[m]=P.slots[m].map(x=>({...x,d:dt(x.d)}))});
+ FIXED=P.fixed.map(x=>({...x,d:dt(x.d)}));EXT=(P.ext||[]).map(mk);
  ALL=[...MORDER.flatMap(m=>ITEMS[m]),...EXT,...FIXED];
  ROOT.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plan===P.key));
  ui.date=clampDate(today());ui.week=weekOf(ui.date)}
@@ -17596,6 +17608,7 @@ function rtSync(){
   if(!o.k||typeof o.k!=='object')o.k={};
   if(!o.g||typeof o.g!=='object'||Array.isArray(o.g))o.g={};
   if(!o.m||typeof o.m!=='object'||Array.isArray(o.m))o.m={};   // vínculo tema do Roteiro -> minibosses: m[idTema]=[idMiniboss]   // placar do Gran: g[idTema][data]={q,a}
+  if(o.ini!==undefined&&!/^\d{4}-\d\d-\d\d$/.test(o.ini))delete o.ini;
   if(o.adi&&(typeof o.adi!=='object'||Array.isArray(o.adi)))delete o.adi;   // temas adiantados: adi[idTema]=data em que você puxou
   if(o.plan!=='geral'&&o.plan!=='fiscal')o.plan='ebserh';
   st=o;
@@ -17604,9 +17617,9 @@ let AGORA=null;
 function save(){saveDB();roteiroCardRender();roteiroBadgeRender();roteiroBarraRender();}
 // memo: o estado do roteiro é pequeno, mas compute() varre ~200 itens; só refaz se algo mudou
 let memoK=null,memo={};
-function chave(){rtSync();return today()+'|'+st.plan+'|'+JSON.stringify([st.s,st.r,st.k,st.g,st.adi||0])+'|'+((db.gran||{}).em||0);}
+function chave(){rtSync();return today()+'|'+st.plan+'|'+(st.ini||'')+'|'+JSON.stringify([st.s,st.r,st.k,st.g,st.adi||0])+'|'+((db.gran||{}).em||0);}
 function memoDe(nome,fn){const k=chave();if(memoK!==k){memoK=k;memo={};}if(!(nome in memo))memo[nome]=fn();return memo[nome];}
-function atrasadas(){return memoDe('atr',()=>{if(P.key!==st.plan)loadPlan();return revDue(addD(today(),-1)).length});}
+function atrasadas(){return memoDe('atr',()=>{if(planoVelho())loadPlan();return revDue(addD(today(),-1)).length});}
 function encerrarAgora(id){
   if(AGORA!==id)return;AGORA=null;
   try{if(typeof ftGetElapsed==='function'&&ftGetElapsed()>=10){if(ftRunning)floatTimerToggle();floatTimerSave();}}catch(e){}
@@ -17631,7 +17644,7 @@ function agoraAlvo(it){
   const tid=best.ref.slice(2),k=reinoDe(tid);return k?{reino:k,chefao:tid}:null;
 }
 function estudarAgora(id){
-  rtSync();if(P.key!==st.plan)loadPlan();if(!PLAN)compute();
+  rtSync();if(planoVelho())loadPlan();if(!PLAN)compute();
   let puxou=false;
   try{
     AGORA=id;
@@ -17758,7 +17771,7 @@ function audCalc(){
 }
 function audGravar(id,refs){rtSync();st.m[id]=refs;save();}
 function auditoria(){
-  if(P.key!==st.plan)loadPlan();
+  if(planoVelho())loadPlan();
   AUD={pick:null};AUD.r=audCalc();audDesenhar();
 }
 // Proposta automática: o app sugere o chefão mais parecido para cada tema pendente e mostra o RELATÓRIO antes de gravar.
@@ -17894,7 +17907,7 @@ function audOp(op,a,b){
 }
 // Temas do Roteiro ligados a um chefão (direto ou por algum miniboss dele) e como estão
 function chefaoModal(tid){
-  rtSync();if(P.key!==st.plan)loadPlan();
+  rtSync();if(planoVelho())loadPlan();
   let topic=null;Object.keys(db.topics||{}).forEach(k=>(db.topics[k]||[]).forEach(t=>{if(t.id===tid)topic=t;}));
   if(!topic)return;
   const subs=new Set((topic.subtopics||[]).map(s=>s.id));
@@ -17905,27 +17918,27 @@ function chefaoModal(tid){
   openModal('🧭 Roteiro neste assunto — '+esc(topic.name),`<div class="rt-fd"><p><b>${fe} de ${its.length}</b> temas feitos${Q?` · ${A}/${Q} questões (${pc(A,Q)}%)`:''}.</p><ul style="padding-left:6px;list-style:none">${its.map(lin).join('')}</ul><p><button type="button" class="rt-kn rt-sm" onclick="closeModal();showScreen('roteiro')">Abrir o Roteiro</button></p></div>`);
 }
 function hojeResumo(){
-  rtSync();if(P.key!==st.plan)loadPlan();compute();
+  rtSync();if(planoVelho())loadPlan();compute();
   const T=today();if(T>END)return{fim:true,itens:[]};
   const d=T<START?START:T;
   return{itens:itensDoDia(d).filter(x=>x.s).map(x=>({id:x.s.id,t:x.s.t,m:x.s.m,mn:MAT[x.s.m][0],min:x.min,done:!!done(x.s.id)}))};
 }
 // Temas do plano ativo para a rede do Painel: um ponto por tema.
 function rede(){
-  rtSync();if(P.key!==st.plan)loadPlan();compute();
+  rtSync();if(planoVelho())loadPlan();compute();
   const T=today(),hj=T<START?START:T,ids=new Set((PLAN.byDate[hj]||[]).filter(x=>x.s).map(x=>x.s.id));
   return MORDER.flatMap(m=>ITEMS[m].map(s=>{const f=done(s.id),at=PLAN.at[s.id];
     return{id:s.id,t:s.t,m,mn:MAT[m][0],done:!!f,quando:f?f.d:at||'',hoje:!f&&ids.has(s.id)};}));
 }
 function rumo(){
-  rtSync();if(P.key!==st.plan)loadPlan();compute();
+  rtSync();if(planoVelho())loadPlan();compute();
   const rt=ritmo(),T=today();
   const mats=MORDER.filter(m=>rt[m]&&rt[m].total).map(m=>({m,nome:MAT[m][0],fe:rt[m].fe,total:rt[m].total,esp:T<START?0:rt[m].esp}));
   const tot=mats.reduce((a,x)=>a+x.total,0);
   return{mats,geral:{fe:rt.geral.fe,total:tot},dias:Math.max(0,Math.round((new Date(END+'T12:00:00')-new Date(T+'T12:00:00'))/864e5))};
 }
 function fecharDia(){
-  rtSync();if(P.key!==st.plan)loadPlan();compute();
+  rtSync();if(planoVelho())loadPlan();compute();
   const T=today(),d=T<START?START:T;
   const it=itensDoDia(d),fe=it.filter(x=>x.s&&done(x.s.id)),sobra=it.filter(x=>x.s&&!done(x.s.id));
   const dias=atividades()[T]||{n:0,q:0,a:0};const p=pc(dias.a,dias.q);
@@ -17940,7 +17953,7 @@ function fecharDia(){
 }
 function barraHTML(){
   return memoDe('barra',()=>{
-    if(P.key!==st.plan)loadPlan();compute();
+    if(planoVelho())loadPlan();compute();
     const T=today();if(T>END)return '';
     const d=T<START?START:T;
     const it=itensDoDia(d).filter(x=>!x.livre);
@@ -17963,7 +17976,7 @@ function atividades(){
 function sequencia(){const dias=atividades();let d=today();if(!dias[d])d=addD(d,-1);let n=0;while(dias[d]){n++;d=addD(d,-1)}return n}
 // itens previstos até hoje (pelas datas das sessões) x feitos: dá o "adiantado/atrasado" do ritmo
 function ritmo(){const T=today();const out={};let tf=0,te=0;
-  MORDER.forEach(m=>{const total=ITEMS[m].length;const esp=Math.min(total,SLOTS[m].filter(x=>x.d<=T).length);
+  MORDER.forEach(m=>{const total=ITEMS[m].length;const esp=Math.min(total,SLOTS[m].filter(x=>x.d<=T&&x.d>INI).length);
     const fe=ITEMS[m].filter(s=>done(s.id)).length;out[m]={esp,fe,total};tf+=fe;te+=esp});
   out.geral={esp:te,fe:tf};return out}
 function semanaMins(){const w=weekOf(clampDate(today()));const a=addD(START,(w-1)*7),b=addD(a,6);
@@ -17977,7 +17990,7 @@ function itensDoDia(d){const T=today();const out=[];
   return out}
 // Semana (seg→dom) do Roteiro: o que está previsto em cada dia + revisões. off = semanas a partir da atual.
 function semanaHTML(off){
-  rtSync();if(P.key!==st.plan)loadPlan();compute();
+  rtSync();if(planoVelho())loadPlan();compute();
   const T=today();off=+off||0;
   const dow=(new Date(T+'T12:00:00').getDay()+6)%7;
   const seg=addD(T,-dow+off*7);
@@ -18009,7 +18022,7 @@ function semanaHTML(off){
     <div class="p3s-grade">${cols}</div>`}
 function cardHTML(){return memoDe('card',cardHTML0);}
 function cardHTML0(){
-  rtSync();if(P.key!==st.plan)loadPlan();compute();
+  rtSync();if(planoVelho())loadPlan();compute();
   const T=today();
   const link=`<button type="button" class="rt-card-go" data-rtfd="1">🌙 Fechar o dia</button><button type="button" class="rt-card-go" data-rtgo="1">Abrir roteiro ›</button>`;
   const cab=`<div class="dash-head"><div class="sec-title dash-sec">🧭 Roteiro de hoje</div><span class="rt-card-plano">${esc(P.name)}</span>${link}</div>`;
@@ -18045,7 +18058,7 @@ function extraRitmo(){
      cel+=`<i class="rt-hc rt-hc${nv}${dd===T?' rt-hoje':''}${dd>T&&prev?' rt-prev':''}${dd>END?' rt-fora':''}" title="${wday(dd)} ${fmt(dd)}: ${n} marcado${n===1?'':'s'}${FER[dd]?' · '+FER[dd]:''}"></i>`}
    h+=`<h2>Mapa de calor do plano</h2><div class="rt-heat" style="grid-template-rows:repeat(7,16px)">${cel}</div><div class="rt-mini" style="margin-top:6px">Cada coluna é uma semana (seg a dom). Mais escuro = mais itens marcados no dia; contorno = dia com estudo previsto.</div>`}
   return h}
-function render(){rtSync();if(!P||P.key!==st.plan)loadPlan();
+function render(){rtSync();if(!P||planoVelho())loadPlan();
   const m=ROOT.querySelector('#rt-main');
   const ae=document.activeElement;const key=ae&&ae.dataset&&ae.dataset.qa?[ae.dataset.qa,ae.dataset.f,ae.dataset.n||''].join('|'):null;
   const y=window.scrollY;
@@ -18078,11 +18091,11 @@ ROOT.addEventListener('change',e=>{const t=e.target;rtSync();
  else if(t.id==='wsel'){ui.week=+t.value;render()}
  else if(t.dataset.qa){setQA(t.dataset.qa,t.dataset.f,t.value,t.dataset.n);render()}});
 // Revisões do Roteiro para a fila do Painel: até um terço do teto do dia, para não tomar o lugar das outras.
-function revsHoje(teto){rtSync();if(P.key!==st.plan)loadPlan();const T=today(),due=revDue(T),max=Math.max(1,Math.round(teto/3));
+function revsHoje(teto){rtSync();if(planoVelho())loadPlan();const T=today(),due=revDue(T),max=Math.max(1,Math.round(teto/3));
  let feitas=0;Object.values(st.r).forEach(r=>Object.values(r||{}).forEach(x=>{if(x&&x.d===T)feitas++}));
  return{total:due.length,feitas,lista:due.slice(0,Math.max(0,max-feitas)).map(x=>({id:x.s.id,n:x.n,t:x.s.t,mn:(MAT[x.s.m]||[''])[0],atraso:Math.max(0,daysDiff(x.due,T))}))}}
 return{render,cardHTML,revsHoje,barraHTML,semanaHTML,atrasadas,fecharDia,estudarAgora,gran,granLancar,auditoria,audOp,chefaoModal,hojeResumo,rumo,rede,
-  alternar(id){rtSync();if(P.key!==st.plan)loadPlan();toggle(id)},
+  alternar(id){rtSync();if(planoVelho())loadPlan();toggle(id)},
   alternarRev(id,n){rtSync();toggleRev(id,n)}};
 }
 
@@ -18563,6 +18576,12 @@ function isInTrialWindow(){
 // Plano que a pessoa clicou na landing (?plano=anual, por ex.) — capturado uma vez em
 // applyDefaults() pra db.intendedPlan (ver mais abaixo) e usado como padrão na tela de
 // pagamento, em vez de sempre cair no Mensal sem relação com o que ela escolheu no site.
+// Prova escolhida no site (?prova=fiscal|ebserh|geral). Depois da prova do COREN-SP o plano fiscal acabou: cai no geral.
+const URL_PROVA=(()=>{
+  const p=new URLSearchParams(location.search).get('prova');
+  if(p==='fiscal'&&todayStr()>'2027-03-07')return 'geral';
+  return ['fiscal','ebserh','geral'].includes(p)?p:null;
+})();
 const URL_PLANO_INTENT=(()=>{
   const p=new URLSearchParams(location.search).get('plano');
   return Object.prototype.hasOwnProperty.call(PIX_PLANS,p)?p:null;
@@ -18942,7 +18961,7 @@ async function renderPixTierUI(){
   }
   const note=document.getElementById('pix-tier-note');
   if(selectedPixTier==='vitalicio'){
-    note.textContent='🔥 Oferta de lançamento: restam poucas vagas. Acesso vitalício não expira, mesmo depois da sua aprovação.';
+    note.textContent='Vagas limitadas. O acesso não expira, nem depois da sua aprovação.';
     note.style.display='block';
   }else if(selectedPixTier==='anual'){
     note.textContent='Equivale a R$12,49/mês — bem mais em conta que pagar mês a mês.';

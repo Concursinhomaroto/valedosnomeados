@@ -131,10 +131,24 @@ figcaption{font-size:13.5px;color:var(--suave);margin-top:10px}
 .lista .ic{color:var(--verde);margin-top:4px;width:20px;height:20px}
 .com-voce .ic{color:var(--gelo)}
 
-.ferr{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px;margin-top:40px}
-.ferr .ic{width:26px;height:26px;color:var(--gelo);margin-bottom:10px}
-.ferr h3{font-size:18.5px;margin-bottom:6px}
-.ferr p{color:var(--suave);font-size:16px}
+/* Mapa: as linhas são desenhadas pelo script a partir da posição dos pontos (em % da caixa) */
+.mapa-g{display:grid;grid-template-columns:.72fr 1.28fr;gap:40px;align-items:center}
+.mapa{position:relative;height:560px}
+.mapa>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mapa line{stroke:#2b5877;stroke-width:1.3;vector-effect:non-scaling-stroke;transition:stroke .3s,opacity .3s}
+.mapa.tem line{opacity:.35}
+.mapa line.on{stroke:var(--gelo);stroke-width:2.2;opacity:1;stroke-dasharray:7 7;animation:corre 1s linear infinite}
+@keyframes corre{to{stroke-dashoffset:-14}}
+.mapa button{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:7px;width:104px;background:none;border:0;color:#cfe0ec;font:600 14.5px/1.2 'Inter',system-ui,sans-serif;cursor:pointer;transition:color .3s}
+.mapa button i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#0f2536;border:1.5px solid #35617f;color:var(--gelo);box-shadow:0 0 0 7px var(--bg),0 0 26px rgba(76,196,247,.16);transition:background .3s,border-color .3s,color .3s}
+.mapa button .ic{width:26px;height:26px}
+.mapa button span{background:var(--bg);padding:1px 5px;border-radius:6px}
+.mapa.tem button{color:#7f9bad}.mapa.tem button i{color:#4f86a6;border-color:#274a63}
+.mapa.tem button.viz,.mapa.tem button[aria-pressed=true]{color:var(--texto)}
+.mapa.tem button.viz i{border-color:var(--gelo);color:var(--gelo)}
+.mapa.tem button[aria-pressed=true] i{background:var(--ambar);border-color:var(--ambar);color:var(--escuro);box-shadow:0 0 0 7px var(--bg),0 0 40px rgba(255,184,77,.45)}
+.mapa-txt{margin-top:28px;padding-left:20px;border-left:2px solid var(--ambar);min-height:150px}
+.mapa-txt p{color:var(--suave);margin-top:8px}
 
 .precos{display:flex;justify-content:center;gap:20px;margin-top:44px;align-items:stretch;flex-wrap:wrap}
 .preco{flex:1 1 280px;max-width:370px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--linha);border-radius:20px;padding:30px 26px}
@@ -200,22 +214,21 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
 
 @media(max-width:900px){
   .topo nav{display:none}.sec{padding:68px 0}
-  .escolha,.passo,.passo:nth-child(even),.duas{grid-template-columns:1fr;gap:34px}.duas{gap:16px}
+  .escolha,.mapa-g,.passo,.passo:nth-child(even),.duas{grid-template-columns:1fr;gap:34px}.duas{gap:16px}
   .passo:nth-child(even)>div{order:0}.passo{gap:22px}.passos{gap:56px;margin-top:40px}
-  .ferr{grid-template-columns:1fr 1fr;gap:28px}
 }
 @media(max-width:560px){
   body{font-size:16.5px}
   .topo .wrap{gap:12px;height:60px;width:calc(100% - 28px)}.marca{font-size:15px;gap:6px}.marca .ic{width:22px;height:22px}.topo .btn{padding:8px 11px;font-size:13.5px}.entrar{padding:10px 2px}
   .hero{min-height:660px;height:calc(100svh - 60px);max-height:760px}.hero .sub{font-size:17.5px}.hero .acoes .btn{flex:1 1 100%}.mostra{padding-bottom:64px}
   .escolha{padding:22px 16px;margin-top:-34px}.provas button{font-size:13.5px;padding:10px 5px}
-  .ferr{grid-template-columns:1fr;gap:26px}
   .cx{padding:22px 20px}
+  .mapa{height:600px}.mapa button{width:92px;font-size:13.5px}.mapa button i{width:54px;height:54px}.mapa-txt{min-height:138px}
   .so-pc{display:none!important}
   .whatsapp-float{width:50px;height:50px;bottom:14px;right:14px}
 }
 @media(min-width:561px){.so-cel{display:none!important}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 <!-- SDK do Firebase (compat) — usado só pra leitura pública de promo/lifetime (plano
      vitalício). Sem login aqui, é uma página estática de qualquer forma. -->
@@ -225,10 +238,11 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
 </head>
 <body>
 <!-- Ícones de traço, os mesmos do app (Lucide, licença ISC) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ic-orbita" viewBox="0 0 24 24"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /> <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /> <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" /></symbol><symbol id="ic-roteiro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol><symbol id="ic-rev" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3" /> <path d="M13 18H7a2 2 0 0 1-2-2V6" /> <path d="m22 15-3 3-3-3" /> <path d="M11 6h6a2 2 0 0 1 2 2v10" /></symbol><symbol id="ic-alvo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></symbol><symbol id="ic-dias" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="ic-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="ic-cards" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="ic-tempo" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></symbol><symbol id="ic-medalha" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" /> <path d="M11 12 5.12 2.2" /> <path d="m13 12 5.88-9.8" /> <path d="M8 7h8" /> <circle cx="12" cy="17" r="5" /> <path d="M12 18v-2h-.5" /></symbol><symbol id="ic-edital" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="ic-nuvem" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></symbol><symbol id="ic-grafico" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol><symbol id="ic-sair" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="ic-rumo" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /> <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /> <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="ic-livros" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="ic-vale" viewBox="0 0 24 24"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7" stroke="none"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4" stroke="none"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d" stroke="none"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ic-orbita" viewBox="0 0 24 24"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /> <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /> <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" /></symbol><symbol id="ic-roteiro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol><symbol id="ic-rev" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3" /> <path d="M13 18H7a2 2 0 0 1-2-2V6" /> <path d="m22 15-3 3-3-3" /> <path d="M11 6h6a2 2 0 0 1 2 2v10" /></symbol><symbol id="ic-alvo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></symbol><symbol id="ic-dias" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="ic-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="ic-cards" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="ic-tempo" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></symbol><symbol id="ic-medalha" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" /> <path d="M11 12 5.12 2.2" /> <path d="m13 12 5.88-9.8" /> <path d="M8 7h8" /> <circle cx="12" cy="17" r="5" /> <path d="M12 18v-2h-.5" /></symbol><symbol id="ic-edital" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="ic-nuvem" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></symbol><symbol id="ic-grafico" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol><symbol id="ic-sair" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="ic-rumo" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /> <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /> <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="ic-livros" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="ic-vale" viewBox="0 0 24 24"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7" stroke="none"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4" stroke="none"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d" stroke="none"/></symbol><symbol id="ic-painel" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></symbol></defs></svg>
 <header class="topo"><div class="wrap">
   <a class="marca" href="#inicio"><svg class="ic " aria-hidden="true"><use href="#ic-vale"/></svg>Vale dos Nomeados</a>
   <nav aria-label="Seções da página">
+    <a href="#mapa">Mapa</a>
     <a href="#plataforma">Como funciona</a>
     <a href="#precos">Preços</a>
     <a href="#duvidas">Dúvidas</a>
@@ -271,7 +285,7 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
         <li>Processo administrativo: prazos, delegação e impedimento <span>90 min</span></li>
         <li>Lei 5.905/1973: competências do Cofen e dos Corens <span>90 min</span></li>
       </ul>
-      <a class="btn btn-primary" href="app/" onclick="return openAuthModal('signup','app/')">Começar este plano</a>
+      <a class="btn btn-primary" id="pl-cta" href="app/?prova=fiscal" onclick="return openAuthModal('signup',this.getAttribute('href'))">Começar este plano</a>
     </div>
   </div>
   <figure>
@@ -280,6 +294,17 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
       <img class="tela" src="landing-assets/tela-painel.webp" width="1800" height="1388" alt="Painel da plataforma com os temas de hoje, as revisões, os flashcards e o tempo de estudo da semana" fetchpriority="high">
     </picture>
   </figure>
+</div></section>
+
+<section class="sec mapa-sec" id="mapa"><div class="wrap">
+  <div class="mapa-g">
+    <div>
+      <h2>Tudo conversa com tudo</h2>
+      <p class="intro">O que você faz em uma parte atualiza as outras. Toque em um ponto do mapa para ver as ligações.</p>
+      <div class="mapa-txt" id="mapa-txt" aria-live="polite"><h3>Roteiro</h3><p>Divide o edital em dias e se reorganiza quando você atrasa. Cada tema marcado como feito agenda as próprias revisões.</p></div>
+    </div>
+    <div class="mapa" id="mapa-rede"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  </div>
 </div></section>
 
 <section class="sec faixa" id="plataforma"><div class="wrap">
@@ -319,36 +344,24 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
   </div>
 </div></section>
 
-<section class="sec faixa"><div class="wrap">
-  <h2>Também está incluído</h2>
-  <div class="ferr">
-    <div><svg class="ic " aria-hidden="true"><use href="#ic-cards"/></svg><h3>Flashcards</h3><p>Crie os seus. Os difíceis voltam logo, os fáceis demoram mais.</p></div>
-    <div><svg class="ic " aria-hidden="true"><use href="#ic-tempo"/></svg><h3>Cronômetro de estudo</h3><p>Seu tempo por dia, por semana e por matéria.</p></div>
-    <div><svg class="ic " aria-hidden="true"><use href="#ic-medalha"/></svg><h3>Níveis e conquistas</h3><p>78 conquistas para dar vontade de voltar amanhã.</p></div>
-    <div><svg class="ic " aria-hidden="true"><use href="#ic-edital"/></svg><h3>Área de editais</h3><p>Datas e informações das provas reunidas em um só lugar.</p></div>
-    <div><svg class="ic " aria-hidden="true"><use href="#ic-nuvem"/></svg><h3>Computador, tablet e celular</h3><p>Você começa em um e continua no outro. Dá para instalar na tela inicial.</p></div>
-    <div><svg class="ic " aria-hidden="true"><use href="#ic-grafico"/></svg><h3>Desempenho</h3><p>Veja se o seu acerto está subindo semana a semana.</p></div>
-  </div>
-</div></section>
-
-<section class="sec" id="precos"><div class="wrap centro">
+<section class="sec faixa" id="precos"><div class="wrap centro">
   <h2>Teste primeiro. Assine se fizer sentido.</h2>
   <p class="intro">Todos os planos têm a mesma plataforma, com tudo o que você viu acima.</p>
   <div class="precos" style="text-align:left">
-    <div class="preco"><h3>Mensal</h3><div class="valor">R$ 19,90</div><p>Acesso por 1 mês. Renova só se você quiser.</p><a class="btn btn-ghost" href="app/" onclick="return openAuthModal('signup','app/')">Testar 3 dias grátis</a></div>
-    <div class="preco melhor"><span class="selo">37% mais barato que pagar mês a mês</span><h3>Anual</h3><div class="valor">R$ 149,90</div><p>Sai a R$ 12,49 por mês. Acesso por 1 ano inteiro.</p><a class="btn btn-primary" href="app/" onclick="return openAuthModal('signup','app/')">Testar 3 dias grátis</a></div>
+    <div class="preco"><h3>Mensal</h3><div class="valor">R$ 19,90</div><p>Acesso por 1 mês. Renova só se você quiser.</p><a class="btn btn-ghost" href="app/?plano=mensal" onclick="return openAuthModal('signup',this.getAttribute('href'))">Testar 3 dias grátis</a></div>
+    <div class="preco melhor"><span class="selo">37% mais barato que pagar mês a mês</span><h3>Anual</h3><div class="valor">R$ 149,90</div><p>Sai a R$ 12,49 por mês. Acesso por 1 ano inteiro.</p><a class="btn btn-primary" href="app/?plano=anual" onclick="return openAuthModal('signup',this.getAttribute('href'))">Testar 3 dias grátis</a></div>
     <!-- Só aparece quando o banco confirma que ainda há vagas: é a mesma regra da tela de pagamento do app. -->
-    <div class="preco" id="preco-vitalicio" hidden><h3>Vitalício</h3><div class="valor">R$ 397</div><p>Um pagamento só, acesso para sempre. Vagas limitadas.</p><a class="btn btn-ghost" href="app/" onclick="return openAuthModal('signup','app/')">Testar 3 dias grátis</a></div>
+    <div class="preco" id="preco-vitalicio" hidden><h3>Vitalício</h3><div class="valor">R$ 397</div><p>Um pagamento só, acesso para sempre. Vagas limitadas.</p><a class="btn btn-ghost" href="app/?plano=vitalicio" onclick="return openAuthModal('signup',this.getAttribute('href'))">Testar 3 dias grátis</a></div>
   </div>
   <ul class="garantias"><li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>Pagamento por Pix</li><li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>Sem cartão para testar</li><li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>Sem renovação automática</li></ul>
 </div></section>
 
-<section class="faixa"><div class="wrap pdf">
+<section><div class="wrap pdf">
   <div><h2>Só quer o material em PDF?</h2><p>O material COFEN e COREN‑SP também é vendido separado, sem assinatura.<span id="pdf-preco"></span></p></div>
   <a class="btn btn-ghost" href="loja.html?p=cofen">Ver o PDF</a>
 </div></section>
 
-<section class="sec" id="duvidas"><div class="wrap">
+<section class="sec faixa" id="duvidas"><div class="wrap">
   <h2 class="centro">Dúvidas comuns</h2>
   <div class="faq">
     <details><summary>Preciso de cartão para testar?</summary><p>Não. Você cria a conta com e-mail ou Google e usa tudo por 3 dias. Quando o teste acaba, nada é cobrado: você decide se quer pagar.</p></details>
@@ -482,8 +495,62 @@ document.querySelectorAll('.provas button').forEach(b=>b.addEventListener('click
     if(min){const s=document.createElement('span');s.textContent=min+' min';li.append(s);}
     return li;
   }));
+  document.getElementById('pl-cta').setAttribute('href','app/?prova='+b.dataset.p);
   if(window.gtag)gtag('event','escolheu_prova',{plano:b.dataset.p});
 }));
+
+// Passada a prova do COREN-SP, o plano fiscal sai da escolha (a data mora no plano do app).
+if(new Date()>new Date('2027-03-08T00:00:00-03:00')){
+  document.querySelector('[data-p=ebserh]').click();
+  document.querySelector('[data-p=fiscal]').remove();
+  document.querySelector('.provas').style.gridTemplateColumns='1fr 1fr';
+}
+
+// ===== MAPA DA PLATAFORMA =====
+// Cada ponto: ícone, posição no computador, posição no celular (% da caixa) e o que ele faz pelos outros.
+(function mapa(){
+  const N={
+    edital:['edital','Edital',[14,12],[17,8],'Os temas da sua prova, na ordem de estudo. É daqui que nasce o Roteiro.'],
+    roteiro:['roteiro','Roteiro',[42,20],[55,17],'Divide o edital em dias e se reorganiza quando você atrasa. Cada tema marcado como feito agenda as próprias revisões.'],
+    painel:['painel','Painel',[70,11],[84,31],'A primeira tela. Junta os temas do dia, as revisões e os flashcards em uma lista só.'],
+    revisoes:['rev','Revisões',[88,36],[52,42],'Aparecem no dia certo. Quando o seu acerto no assunto está alto, a revisão sai da lista e volta mais tarde.'],
+    questoes:['alvo','Questões',[56,49],[17,33],'Você lança quantas fez e quantas acertou. Isso alimenta o desempenho, os pontos fracos e as revisões.'],
+    fracos:['rumo','Pontos fracos',[24,51],[17,60],'Os assuntos em que você mais erra. Dali você já vai treinar as questões deles.'],
+    cards:['cards','Flashcards',[90,72],[84,58],'Você cria os seus. Os difíceis voltam logo, os fáceis demoram mais, e os do dia entram no Painel.'],
+    tempo:['tempo','Cronômetro',[62,84],[84,85],'Guarda o tempo de estudo por dia e por matéria, e mostra no Painel e no Desempenho.'],
+    desempenho:['grafico','Desempenho',[34,83],[50,71],'Junta temas feitos, acertos e tempo para mostrar se você está melhorando.'],
+    conquistas:['medalha','Conquistas',[9,84],[17,90],'78 conquistas e muitos níveis, que andam conforme você estuda.']
+  };
+  const L=[['edital','roteiro'],['roteiro','painel'],['roteiro','revisoes'],['roteiro','questoes'],['roteiro','desempenho'],['revisoes','painel'],['questoes','revisoes'],['questoes','fracos'],['questoes','desempenho'],['fracos','desempenho'],['cards','painel'],['tempo','painel'],['tempo','desempenho'],['desempenho','conquistas'],['cards','revisoes']];
+  const cx=document.getElementById('mapa-rede'),svg=cx.querySelector('svg'),txt=document.getElementById('mapa-txt'),cel=matchMedia('(max-width:560px)');
+  const bt={},li=[];let tocou=false,atual='';
+  L.forEach(([a,b])=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');svg.append(l);li.push([a,b,l])});
+  Object.keys(N).forEach(k=>{
+    const b=document.createElement('button');b.type='button';
+    b.innerHTML='<i><svg class="ic" aria-hidden="true"><use href="#ic-'+N[k][0]+'"/></svg></i><span>'+N[k][1]+'</span>';
+    b.onclick=()=>{tocou=true;escolhe(k)};cx.append(b);bt[k]=b;
+  });
+  function poe(){
+    const m=cel.matches?3:2;
+    // a linha vai ao centro do círculo, que fica um pouco acima do centro do botão (o nome vem embaixo)
+    const sobe=13/cx.clientHeight*100;
+    Object.keys(N).forEach(k=>{bt[k].style.left=N[k][m][0]+'%';bt[k].style.top=N[k][m][1]+'%'});
+    li.forEach(([a,b,l])=>{l.setAttribute('x1',N[a][m][0]);l.setAttribute('y1',N[a][m][1]-sobe);l.setAttribute('x2',N[b][m][0]);l.setAttribute('y2',N[b][m][1]-sobe)});
+  }
+  function escolhe(k){
+    atual=k;cx.classList.add('tem');const v=new Set();
+    li.forEach(([a,b,l])=>{const on=a===k||b===k;l.classList.toggle('on',on);if(on){v.add(a);v.add(b)}});
+    Object.keys(N).forEach(x=>{bt[x].setAttribute('aria-pressed',x===k);bt[x].classList.toggle('viz',x!==k&&v.has(x))});
+    txt.replaceChildren(Object.assign(document.createElement('h3'),{textContent:N[k][1]}),Object.assign(document.createElement('p'),{textContent:N[k][4]}));
+  }
+  poe();escolhe('roteiro');cel.addEventListener('change',poe);
+  // Enquanto ninguém toca, o mapa passeia sozinho (parado para quem pediu menos movimento).
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.IntersectionObserver){
+    let vista=false;new IntersectionObserver(e=>{vista=e[0].isIntersecting},{threshold:.4}).observe(cx);
+    const K=Object.keys(N);txt.removeAttribute('aria-live');
+    const r=setInterval(()=>{if(tocou){clearInterval(r);txt.setAttribute('aria-live','polite');return}if(vista&&!document.hidden)escolhe(K[(K.indexOf(atual)+1)%K.length])},4500);
+  }
+})();
 
 // Preço do PDF: vem da loja, que é quem manda no valor. Se ela não responder, a frase fica sem preço.
 fetch('https://vdn-loja.nomeadodescomplicado.workers.dev/produtos').then(r=>r.json()).then(c=>{
