@@ -3639,7 +3639,11 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
 (function(){
   try{
     var t=localStorage.getItem('vdn_theme');
-    if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);
+    // sem escolha salva vale o do aparelho; o atributo vai sempre escrito, porque o CSS do branco e azul depende dele
+    var m=matchMedia('(prefers-color-scheme:dark)');
+    var poe=function(){document.documentElement.setAttribute('data-theme',t==='dark'||t==='light'?t:m.matches?'dark':'light');};
+    poe();
+    if(t!=='dark'&&t!=='light'&&m.addEventListener)m.addEventListener('change',function(){try{if(!localStorage.getItem('vdn_theme'))poe();}catch(e){}});
   }catch(e){}
 })();
 </script>
@@ -12657,6 +12661,52 @@ body:has(#screen-kingdom.active) #nav-map .nav-icon{color:#4cc4f7;}
 .territory-name,.rank-nome,.fc-mb-name,#kingdom-title>span:nth-child(2){color:var(--text)!important;}
 .territory-name,#kingdom-title{font-family:var(--tec);}
 :root[data-theme="dark"] :is(.t-stat .tv,.tp-label span+span){filter:brightness(1.35) saturate(.85);}
+
+/* ===== BRANCO E AZUL (v382) =====
+   O modo claro do botão Tema. Escolha da dona da conta: ficar com os dois, este de dia e o azul-noite (igual ao site) de noite.
+   Menu e barra de baixo também são claros; só a cabine e o topo de Questões seguem azul-escuros, porque a rede de matérias precisa de fundo escuro. */
+:root[data-theme="light"]{--bg:#f3f8fc;--bg2:#e9f2f9;--panel:#fff;--panel2:#f1f7fc;--border:#d3e3ef;--border2:#a9cde4;--accent:#0a6fb0;--accent2:#0a6fb0;--text:#0b2136;--muted:#4c6579;--st-acao-fill:#0a6fb0;}
+:root[data-theme="light"] body{background:linear-gradient(180deg,#e2f0fa 0,#f3f8fc 420px);}
+:root[data-theme="light"] #bg-canvas{display:none;}
+:root[data-theme="light"] #sidebar{background:#fff;border-color:#d3e3ef;}
+:root[data-theme="light"] :is(.nav-btn,.sidebar-info *,.sidebar-logo h1){color:#28465c!important;}
+:root[data-theme="light"] .sidebar-logo h1{color:#0b2136!important;}
+:root[data-theme="light"] .nav-group{color:#5b7488;}:root[data-theme="light"] .nav-group::after{background:#d3e3ef;}
+:root[data-theme="light"] .sidebar-info{background:#eef6fc;border-color:#d3e3ef;}
+:root[data-theme="light"] .sidebar-info input{background:#fff!important;border-color:#c3d8e6!important;}
+:root[data-theme="light"] .nav-btn:hover{background:#eaf4fb;}
+:root[data-theme="light"] .nav-btn.active{color:#fff!important;background:#0a6fb0;box-shadow:none;}
+:root[data-theme="light"] .nav-btn.active :is(.nav-icon,.nav-label){color:#fff!important;}
+:root[data-theme="light"] .sidebar-bottom-row{border-color:#d3e3ef;}
+:root[data-theme="light"] :is(.theme-toggle-btn,.sidebar-timer-btn,.sb-rodape-admin){background:#eef6fc!important;border-color:#d3e3ef!important;color:#28465c!important;}
+:root[data-theme="light"] :is(.p3-cx,.q-card,.section-card){box-shadow:0 1px 2px rgba(11,33,54,.05),0 8px 22px rgba(11,80,130,.06);}
+:root[data-theme="light"] :is(.cab,.q-topo){background:radial-gradient(460px 320px at 53% 48%,rgba(60,160,220,.38),transparent 72%),linear-gradient(120deg,#0f3b5e,#0a2a45 55%,#0e3555);border-color:#0f3b5e;}
+:root[data-theme="light"] .cab{--muted:#bcd6e8;}
+:root[data-theme="light"] .cab :is(.p3-ag-sub,.p3-ag-n,.cab-leg-n,.cab-leg-t small){color:#c6dcec;}
+:root[data-theme="light"] .cab #p3-como-lista :is(.gamify-lbl,.gamify-sub){color:#c6dcec!important;}
+:root[data-theme="light"] .cab #p3-como-lista .section-card.gamify-card{border-top-color:#2c5778!important;box-shadow:none;}
+:root[data-theme="light"] .cab-seg i:not(.on){background:#2a5273;}
+:root[data-theme="light"] .cab-leg-t{background:rgba(6,28,48,.5);border-color:#2c5778;}
+:root[data-theme="light"] :is(.sidebar-timer-btn,.theme-toggle-btn,.sb-rodape-admin) :is(span,small){color:#28465c!important;}
+:root[data-theme="light"] .sidebar-bottom-row *{color:#28465c!important;}
+@media(max-width:768px){
+:root[data-theme="light"] nav{background:#fff;box-shadow:0 -1px 0 #d3e3ef;}
+:root[data-theme="light"] .nav-btn.active{background:#e3f1fb;box-shadow:inset 0 2px 0 #0a6fb0;}
+:root[data-theme="light"] .nav-btn.active :is(.nav-icon,.nav-label){color:#0a5c98!important;}
+:root[data-theme="light"] :is(.xp-pill,.days-pill){background:#eef6fc;border-color:#c3d8e6;}
+:root[data-theme="light"] .sidebar-info{background:none;border:0;}
+}
+:root[data-theme="light"] .sidebar-bottom-row *::after,:root[data-theme="light"] .sidebar-bottom-row *::before{color:#28465c!important;}
+:root[data-theme="light"]{--green-t:#116a36;}
+/* cores que vêm do dado (matéria, nível da conquista) são claras demais para letra sobre branco: escurece só o texto */
+:root[data-theme="light"] :is(.t-stat .tv,.tp-label span+span,.conq-card-tier,.conq-rarity-badge,.rep-eixo-header){filter:brightness(.58) saturate(1.2);}
+:root[data-theme="light"] body:has(#screen-kingdom.active) #nav-map{background:#0a6fb0;box-shadow:none;}
+:root[data-theme="light"] body:has(#screen-kingdom.active) #nav-map :is(.nav-icon,.nav-label){color:#fff!important;}
+@media(max-width:768px){
+:root[data-theme="light"] body:has(#screen-kingdom.active) #nav-map{background:#e3f1fb;box-shadow:inset 0 2px 0 #0a6fb0;}
+:root[data-theme="light"] body:has(#screen-kingdom.active) #nav-map :is(.nav-icon,.nav-label){color:#0a5c98!important;}
+:root[data-theme="light"] body.nav-mais-aberto .sidebar-bottom-row{background:#fff;}
+}
 </style>
 <script>
 // ===== CANVAS BG =====
@@ -14043,7 +14093,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v381';
+const APP_VERSION='v382';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.

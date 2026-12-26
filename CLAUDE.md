@@ -180,6 +180,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   miniboss = **tópico**. Os nomes internos NÃO mudaram (`kingdoms`, `topics`, `subtopics`, `reino*`, `chefao*`, chaves do banco) e os comentários antigos
   usam os termos velhos: não "corrigir" identificadores. Níveis em `LEVEL_TITLES`; títulos em `ACHIEVEMENTS_REGISTRY` (ids intocados). Sem dragão, espada,
   castelo nem fonte Cinzel. A marca "Vale dos Nomeados" continua.
+- **Duas cores (v382, escolha da dona da conta):** azul-noite (escuro, as mesmas cores do site) e **branco e azul** (claro), trocadas no botão Tema. O claro fica no fim de `#visual-futuro`, sempre com
+  `:root[data-theme="light"]`; o atributo é escrito já no `<head>`, mesmo sem escolha salva. No claro, só a cabine e o topo de Questões são escuros. Cor nova com número fixo: conferir nos dois.
 - Tema claro/escuro via variáveis (`--panel`, `--border`, `--text`, `--muted`, `--accent`, `--green-t`, `--red-t`...).
   Cores de texto de aviso: usar as variáveis `-t`. Conferir contraste nos dois temas.
 - Comentários em português explicando o **porquê** (a base inteira segue isso).
