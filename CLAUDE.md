@@ -137,6 +137,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Questões do jogo contam (v376):** `jogoContar` soma `S.dia` em `questoesPorDia`, com o que já foi somado em `db.jogoQ[dia]={n,c,t:{nº do tema:[q,a]},b}` (`b` = respondidas antes de o jogo
   ter diário, lançadas uma vez só, `db.jogo.h`). Só cresce. São questões à parte das do Gran (somam, não disputam pelo maior): `granCreditar` as desconta do que é "digitado". `granPeriodo` já devolve
   Gran + cidade em `q`, `a` e `d` (não em `s`), e `qaOf` soma por tema. Modo novo no jogo só conta se chamar `__vdnDia(tema,1,acertou)` na primeira tentativa.
+  **Repetidas (v377):** `S.dia[data][tema]=[questões,acertos,cartões,repetidas,acertos nas repetidas]`. A mesma questão antes de 7 dias vai nas duas últimas (quem separa é o jogo): não soma
+  em conta nenhuma, mas vale para tirar a revisão da fila (`jogoFeitas`).
 - **Organização (v375, "fique à vontade para organizar"):** Estudo 3D = cidade em destaque (`e3EhCidade`) com o resumo `db.estudo3d[id].p` gravado por `jogoResumo` (só muda ao abrir o jogo),
   "Marcado pelo jogo" agrupado por matéria; linha "Cidade 3D" em Para fazer hoje; fila de revisão com abas por matéria (`revFilaMat`, só filtra a vista); trocar de tela abre no topo.
 - **Foco da prova (v356):** `revNoFoco(t,k)` filtra `revCandidatos`, `revPool` e `fcTopicosPausados`. Com o plano `fiscal`, só entram os chefões do

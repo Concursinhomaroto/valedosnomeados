@@ -14039,7 +14039,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v376';
+const APP_VERSION='v377';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -16988,7 +16988,7 @@ function jogoResumo(a,S,T){
     const s=S.t[i]||{},v=crLista(s.v||[]).length,qs=Object.values(s.q||{}),ok=(nc>0&&v*2>=nc)||qs.length>=Math.min(5,nq||5)&&qs.length>0;
     const n=T.tit[granNomeLimpo(t)],k=n&&T.dest[n]?T.dest[n][0]:'Treinos e revisão',r=m[k]=m[k]||[k,0,0];r[2]++;if(ok){r[1]++;e++;}
     q+=qs.length;c+=qs.filter(y=>+y===1).length;});
-  const u=Object.keys(dia).sort((y,z)=>(+(dia[z]||[])[0]||0)-(+(dia[y]||[])[0]||0))[0],ut=u!==undefined&&a.temas.find(y=>String(y[0])===u);
+  const u=Object.keys(dia).sort((y,z)=>jogoFeitas(dia[z])[0]-jogoFeitas(dia[y])[0])[0],ut=u!==undefined&&a.temas.find(y=>String(y[0])===u);
   const p={t:a.temas.length,e,q,a:c,m:Object.values(m),d:ud||'',dq:Object.values(dia).reduce((z,y)=>z+(+(y||[])[0]||0),0)};
   if(ut)p.u=String(ut[1]).slice(0,120);
   if(JSON.stringify(p)!==JSON.stringify(x.p)){x.p=p;saveDB();}
@@ -17019,6 +17019,9 @@ function jogoContar(S,idx){
   Object.keys(Q).forEach(d=>{if(d<addDays(hj,-180)&&(Q[d].t||Q[d].b)){delete Q[d].t;delete Q[d].b;}});
   return mexeu.size>0;
 }
+// S.dia[data][tema]=[questões,acertos,cartões,repetidas,acertos nas repetidas]. Repetida = a mesma questão antes de 7 dias: não entra em conta
+// nenhuma (jogoContar só lê as duas primeiras), mas rever no dia seguinte continua sendo revisão, então aqui as duas partes somam
+function jogoFeitas(x){x=x||[];return[(+x[0]||0)+(+x[3]||0),(+x[1]||0)+(+x[4]||0)];}
 function jogoDoDia(d){const r=(db.jogoQ||{})[d];return r?[r.n||0,r.c||0]:[0,0];}
 const JOGO_DISC={'Enfermagem':'405752','Saúde Pública':'1083','SUS':'1083','Raciocínio Lógico':'404257','Informática':'405030','Português':'403587','Direito Constitucional':'405199','Dir. Administrativo':'404335'};
 // [disciplina do Gran, feitas, certas] desde um dia, para a cidade e o Gran aparecerem juntos na mesma matéria
@@ -17076,11 +17079,11 @@ function jogoLer(a){
     jogoObj().r[id]=d;novos.push(jogoNomeRot(id));mudou=true;
   });
   try{if(jogoContar(S,idx))mudou=true;}catch(e){console.warn('jogo questões',e);}
-  // 3) revisões vencidas: valem as questões do dia (S.dia), com a mesma regra do Gran (10 questões, 80%)
+  // 3) revisões vencidas: valem as questões do dia (S.dia), repetidas também, com a mesma regra do Gran (10 questões, 80%)
   if(S.dia&&typeof S.dia==='object'){
     const de=addDays(hj,-13),dias={};
     Object.keys(S.dia).forEach(d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d)||d<de||d>hj)return;const o=S.dia[d]||{},x={};
-      Object.keys(o).forEach(i=>{const n=idx[i],q=+((o[i]||[])[0])||0,c=+((o[i]||[])[1])||0;if(n&&q>0&&q<2000)x[n]=[q,Math.min(q,Math.max(0,c))];});dias[d]=x;});
+      Object.keys(o).forEach(i=>{const n=idx[i],z=jogoFeitas(o[i]),q=z[0],c=z[1];if(n&&q>0&&q<2000)x[n]=[q,Math.min(q,Math.max(0,c))];});dias[d]=x;});
     const soma=(d,l)=>l.reduce((z,n)=>{const x=dias[d][n];return x?[z[0]+x[0],z[1]+x[1]]:z;},[0,0]),jd={};
     Object.keys(dias).forEach(d=>porSub.forEach(([s,l])=>{const z=soma(d,l);if(z[0]){jd[d]=jd[d]||{};jd[d][s.id]=z;}}));
     if(JSON.stringify(jd)!==JSON.stringify(db.jogoDias||{})){db.jogoDias=jd;mudou=true;}
