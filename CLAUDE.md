@@ -153,6 +153,13 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - Preferência do usuário (repetida várias vezes): **compacto, organizado, sem espaço vazio, sem blocos duplicados**,
   e botões de ferramenta agrupados (Tempo manual, Sincronizar, backup no canto direito do título).
 
+## Site e venda (v380)
+- `index.html` = página de venda, só enfermagem por enquanto (pedido do Leonardo). Não prometer o que o app não faz: sem redação por IA, sem depoimentos (os antigos não eram reais),
+  sem "poucas vagas" fixo (o vitalício só aparece com `promo/lifetime` ativo). **A cidade 3D não aparece ali**: será vendida à parte, por concurso.
+  Os números de "Qual é a sua prova?" (`PLANOS`) são copiados do `#roteiro-dados`: mudou lá, mudar aqui.
+- Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
+- Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.
+
 ## Desempenho (medido, iPad ≈ 4x mais lento)
 - Maiores custos: `renderFlashcardsScreen` (~530 ms com 6000 cards), `renderDashboard` (~250 ms), `structuredClone` do banco.
 - Contagem de flashcards vencidos é memoizada (`fcVencidosContagemCalc`).
