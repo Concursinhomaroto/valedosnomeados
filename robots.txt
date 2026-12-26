@@ -5,4 +5,4 @@ Allow: /icons/
 Disallow: /app/
 Disallow: /app.html
 
-Sitemap: https://concursinhomaroto.github.io/valedosnomeados/sitemap.xml
+Sitemap: https://valedosnomeados.com.br/sitemap.xml
