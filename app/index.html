@@ -14039,7 +14039,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v375';
+const APP_VERSION='v376';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -16094,7 +16094,7 @@ function p3MateriasRender(){
   const tot=o?[o.q,o.a]:l.reduce((s,x)=>[s[0]+x.q,s[1]+Math.round(x.q*(x.p||0)/100)],[0,0]),g=granPc(tot[1],tot[0]);
   // conselho: a matéria da prova com o pior acerto, só quando há questões suficientes para o número valer
   const pior=l.filter(x=>x.foco&&x.q>=15&&x.p<77).sort((a,b)=>a.p-b.p)[0];
-  el.innerHTML=`<div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-livros"/></svg> Suas matérias</h3><span class="p3-mini">${g==null?'':`<b style="color:${faixaCorTexto(g)}">${g}%</b> em ${tot[0].toLocaleString('pt-BR')} questões${o?', 30 dias no Gran':''}`}</span><a class="dash-verlink" onclick="showScreen('questoes')">ver questões →</a></div>
+  el.innerHTML=`<div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-livros"/></svg> Suas matérias</h3><span class="p3-mini">${g==null?'':`<b style="color:${faixaCorTexto(g)}">${g}%</b> em ${tot[0].toLocaleString('pt-BR')} questões${o?`, 30 dias, Gran${o.j?' e cidade':''}`:''}`}</span><a class="dash-verlink" onclick="showScreen('questoes')">ver questões →</a></div>
     ${pior?`<p class="p3-dica"><svg class="ic" aria-hidden="true"><use href="#ic-sobe"/></svg> Comece por <b>${escapeHtml(pior.nome)}</b>: ${pior.p}% nas questões${pior.a?` e ${pior.a} revis${pior.a>1?'ões atrasadas':'ão atrasada'}`:''}.</p>`:''}
     <div class="p3-mt p3-mt-cab"><span></span><span>matéria</span><span>tempo</span><span>acerto nas questões</span><span title="Assuntos com revisão atrasada">revisar</span><span title="Acerto nos flashcards">cards</span></div>
     ${l.map(x=>`<button type="button" class="p3-mt" ${x.k?`onclick="openKingdom(db.kingdoms.find(k=>k.id==='${x.k.id}'))"`:`onclick="showScreen('questoes')"`}><span>${x.ic}</span>
@@ -16155,7 +16155,8 @@ function granCreditar(dia){
   // g.p = total esperado depois do que foi lançado num tópico e o Gran do computador ainda não leu (granMaoSalvar)
   const p=(g.p||{})[dia];if(p&&p[0]>r.q)r={q:p[0],a:p[1]};
   const q=db.questoesPorDia[dia]||{n:0,c:0,x:0},ja=g.c[dia]||[0,0];
-  const man=dia<g.desde?[Math.max(0,(q.n||0)-ja[0]),Math.max(0,(q.c||0)-ja[1])]:(g.m[dia]||[0,0]);
+  const jg=jogoDoDia(dia);   // as da cidade são outras questões: somam, não disputam com as do Gran
+  const man=dia<g.desde?[Math.max(0,(q.n||0)-ja[0]-jg[0]),Math.max(0,(q.c||0)-ja[1]-jg[1])]:(g.m[dia]||[0,0]);
   const n=Math.max(0,r.q-man[0]),c=n?Math.max(0,Math.min(n,r.a-man[1])):0;
   if(n===ja[0]&&c===ja[1])return false;
   q.n=Math.max(0,(q.n||0)+n-ja[0]);q.c=Math.max(0,(q.c||0)+c-ja[1]);q.x=Math.max(0,q.n-q.c);
@@ -16172,7 +16173,7 @@ function granReceber(dados){
   if(!validos.length)return 0;
   const novo=!granLigado();let mud=0,mais=0;
   const g=granObj(),nomesAntes=JSON.stringify(db.granNomes).length;
-  if(novo){g.desde=todayStr();const h=db.questoesPorDia[g.desde];if(h&&h.n)g.m[g.desde]=[h.n||0,h.c||0];}
+  if(novo){g.desde=todayStr();const h=db.questoesPorDia[g.desde];const jg=jogoDoDia(g.desde);if(h&&h.n>jg[0])g.m[g.desde]=[h.n-jg[0],Math.max(0,(h.c||0)-jg[1])];}
   validos.sort().forEach(d=>{
     const x=dias[d],r={q:granInt(x.q),a:Math.min(granInt(x.a),granInt(x.q)),d:{},s:{}},ant=db.granDias[d];
     // o Gran permite apagar o histórico: total menor que o guardado não apaga o que já está aqui
@@ -16490,6 +16491,8 @@ function granPeriodo(dias){
   const ini=addDays(todayStr(),-(dias-1)),o={q:0,a:0,d:{},s:{}};
   Object.keys(db.granDias||{}).forEach(k=>{if(k<ini)return;const r=db.granDias[k];o.q+=r.q||0;o.a+=r.a||0;
     ['d','s'].forEach(t=>Object.keys(r[t]||{}).forEach(i=>{const x=o[t][i]=o[t][i]||[0,0];x[0]+=+r[t][i][0]||0;x[1]+=+r[t][i][1]||0;}));});
+  Object.keys(db.jogoQ||{}).forEach(k=>{if(k<ini)return;const z=jogoDoDia(k);o.j=(o.j||0)+z[0];o.q+=z[0];o.a+=z[1];});
+  if(o.j)Object.entries(jogoPorMateria(ini)).forEach(([i,z])=>{const x=o.d[i]=o.d[i]||[0,0];x[0]+=z[0];x[1]+=z[1];});
   return o;
 }
 function granPc(a,q){return q?Math.round(a/q*100):null;}
@@ -16555,11 +16558,12 @@ function renderQuestoesScreen(){
   el.innerHTML=`${lig?'':granPassosHTML()}
     <section class="q-topo"><div class="q-nums">${num(h1,'hoje')}${num(h7,'em 7 dias')}${num(h30,'em 30 dias')}</div>
       <div class="q-ir"><a class="p3-ag-btn" href="https://questoes.grancursosonline.com.br/aluno/filtro/concursos" target="_blank" rel="noopener">▶ FAZER QUESTÕES</a>
+      ${jogoDoDia(T)[0]?`<span>Hoje, ${jogoDoDia(T)[0].toLocaleString('pt-BR')} na Cidade 3D</span>`:''}
       ${lig?`<span>${granErro?'⚠️ O Gran não respondeu. Abra o Gran e entre na sua conta.':`Gran lido ${granQuando(em)}${velho?'. Abra o Gran no computador para atualizar.':''}`}</span>`:''}<button type="button" class="btn btn-xs btn-ghost" onclick="granIpadModal()">📱 Fez no iPad?</button></div></section>
     <div class="p3-duas">
       <section class="p3-cx"><div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-grafico"/></svg> Últimos 14 dias</h3><span class="p3-mini">média de ${med} por dia</span></div><div class="q-dias">${barras}</div>
         <div class="q-leg"><span><i class="q-c"></i>acertos</span><span><i class="q-e"></i>erros</span></div></section>
-      ${lig?`<section class="p3-cx"><div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-livros"/></svg> Por matéria</h3><span class="p3-mini">no Gran, 30 dias</span></div>${granMateriasHTML(o30)}</section>`:''}
+      ${lig?`<section class="p3-cx"><div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-livros"/></svg> Por matéria</h3><span class="p3-mini">Gran${o30.j?' e cidade':''}, 30 dias</span></div>${granMateriasHTML(o30)}</section>`:''}
     </div>
     ${lig?`<section class="p3-cx"><div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-alvo"/></svg> Onde você mais erra</h3><span class="p3-mini">assuntos abaixo de 80%, com 3 questões ou mais, em 45 dias</span></div>
       <div id="q-fracos-cx">${granFracosHTML(o45)}</div></section>`:''}
@@ -16989,6 +16993,47 @@ function jogoResumo(a,S,T){
   if(ut)p.u=String(ut[1]).slice(0,120);
   if(JSON.stringify(p)!==JSON.stringify(x.p)){x.p=p;saveDB();}
 }
+// Questões respondidas no jogo somam nos números da plataforma (questoesPorDia, matérias e temas do Roteiro): são outras questões, não as do Gran.
+// db.jogoQ[dia]={n,c: já somados no contador do dia; t:{nº do tema na tabela:[feitas,certas]}, b: as de antes de o jogo ter diário}. Só cresce: se um
+// aparelho atrasado gravar por cima do progresso, nada é descontado nem somado de novo.
+function jogoContar(S,idx){
+  if(!S.dia||typeof S.dia!=='object')return false;
+  const hj=todayStr(),de=addDays(hj,-13),Q=db.jogoQ=db.jogoQ&&typeof db.jogoQ==='object'?db.jogoQ:{},soma={},mexeu=new Set();
+  // tema de treino, fora da tabela: conta para a matéria da sala dele (a do tema anterior), sem entrar no tema
+  const chave=i=>{if(idx[i])return idx[i];for(let k=+i-1;k>=0;k--)if(idx[k])return 'm'+idx[k];return 'm';};
+  const par=x=>{const q=Math.floor(+(x||[])[0]||0);return q>0&&q<2000?[q,Math.min(q,Math.max(0,Math.floor(+x[1]||0)))]:null;};
+  const dia=d=>{const r=Q[d]=Q[d]||{n:0,c:0};['t','b'].forEach(k=>{if(!r[k])r[k]={};});return r;};
+  const dias=Object.keys(S.dia).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=hj).sort();
+  dias.forEach(d=>{const x={};
+    Object.keys(S.dia[d]||{}).forEach(i=>{const z=par(S.dia[d][i]);if(!z)return;const k=chave(i),y=x[k]=x[k]||[0,0],w=soma[i]=soma[i]||[0,0];y[0]+=z[0];y[1]+=z[1];w[0]+=z[0];w[1]+=z[1];});
+    if(d<de)return;Object.keys(x).forEach(k=>{const r=dia(d),y=r.t[k];if(!y||x[k][0]>y[0]||(x[k][0]===y[0]&&x[k][1]>y[1])){r.t[k]=x[k];mexeu.add(d);}});});
+  // uma vez só: o que foi respondido antes de o jogo anotar os dias. O dia é o da revisão que ele marcou; sem isso, o primeiro dia do diário
+  const j=jogoObj();if(!j.h){j.h=1;
+    Object.keys(S.t).forEach(i=>{const v=Object.values((S.t[i]||{}).q||{}),w=soma[i]||[0,0],f=v.length-w[0];if(f<=0)return;
+      const r=(S.rev||{})[i];let d=r&&!r.n&&r.d>1?jogoDia(r.d-1):dias[0]||hj;if(d>hj||d<addDays(hj,-60))d=dias[0]||hj;
+      const b=dia(d).b,k=chave(i),y=b[k]=b[k]||[0,0];y[0]+=f;y[1]+=Math.min(f,Math.max(0,v.filter(x=>+x===1).length-w[1]));mexeu.add(d);});}
+  if(!db.questoesPorDia)db.questoesPorDia={};
+  mexeu.forEach(d=>{const r=Q[d];let n=0,c=0;['t','b'].forEach(k=>Object.values(r[k]).forEach(x=>{n+=x[0];c+=x[1];}));
+    const q=db.questoesPorDia[d]||{n:0,c:0,x:0};q.n=Math.max(0,(q.n||0)+n-r.n);q.c=Math.min(q.n,Math.max(0,(q.c||0)+c-r.c));q.x=q.n-q.c;db.questoesPorDia[d]=q;r.n=n;r.c=c;});
+  // o detalhe por tema serve por meio ano; o total do dia fica
+  Object.keys(Q).forEach(d=>{if(d<addDays(hj,-180)&&(Q[d].t||Q[d].b)){delete Q[d].t;delete Q[d].b;}});
+  return mexeu.size>0;
+}
+function jogoDoDia(d){const r=(db.jogoQ||{})[d];return r?[r.n||0,r.c||0]:[0,0];}
+const JOGO_DISC={'Enfermagem':'405752','Saúde Pública':'1083','SUS':'1083','Raciocínio Lógico':'404257','Informática':'405030','Português':'403587','Direito Constitucional':'405199','Dir. Administrativo':'404335'};
+// [disciplina do Gran, feitas, certas] desde um dia, para a cidade e o Gran aparecerem juntos na mesma matéria
+function jogoPorMateria(ini){
+  const T=jogoTabela(),o={};
+  Object.keys(db.jogoQ||{}).forEach(d=>{if(d<ini)return;['t','b'].forEach(p=>Object.entries((db.jogoQ[d]||{})[p]||{}).forEach(([k,x])=>{
+    const l=T.dest[k.replace('m','')];if(!l)return;const i=l[1]==='Legislação da Ebserh'?'2924':JOGO_DISC[l[0]];if(!i)return;const y=o[i]=o[i]||[0,0];y[0]+=x[0];y[1]+=x[1];}));});
+  return o;
+}
+// questões da cidade em um tema do Roteiro
+function jogoDoRoteiro(id){
+  const g=jogoTabela().rot[id],o=[0,0];if(!g||!db.jogoQ)return o;const l=[...new Set(g.flat())];
+  Object.values(db.jogoQ).forEach(r=>['t','b'].forEach(p=>{const y=r&&r[p];if(y)l.forEach(n=>{if(y[n]){o[0]+=y[n][0];o[1]+=y[n][1];}});}));
+  return o;
+}
 function jogoLer(a){
   if(!a.temas||!a.lido||!granPronto())return 0;
   let S=null;for(const k in a.lido){try{const o=JSON.parse(a.lido[k]);if(o&&typeof o==='object'&&o.t&&typeof o.t==='object'){S=o;break;}}catch(e){}}
@@ -17030,6 +17075,7 @@ function jogoLer(a){
     if(!ro.s||typeof ro.s!=='object')ro.s={};ro.s[id]=o;if(ro.adi)delete ro.adi[id];
     jogoObj().r[id]=d;novos.push(jogoNomeRot(id));mudou=true;
   });
+  try{if(jogoContar(S,idx))mudou=true;}catch(e){console.warn('jogo questões',e);}
   // 3) revisões vencidas: valem as questões do dia (S.dia), com a mesma regra do Gran (10 questões, 80%)
   if(S.dia&&typeof S.dia==='object'){
     const de=addDays(hj,-13),dias={};
@@ -17289,7 +17335,7 @@ function qaOf(id){const dias={};const pôr=(d,x)=>{if(!x||!(+x.q))return;const o
  Object.values(st.r[id]||{}).forEach(x=>pôr(x.d||'?',x));
  Object.keys((st.g&&st.g[id])||{}).forEach(k=>pôr(k,st.g[id][k]));
  const au=granAuto()[id]||{};Object.keys(au).forEach(k=>{if(!dias[k]||dias[k].q<au[k].q)dias[k]=au[k]});
- let q=0,a=0;Object.values(dias).forEach(x=>{q+=x.q;a+=x.a});return{q,a}}
+ let q=0,a=0;Object.values(dias).forEach(x=>{q+=x.q;a+=x.a});const jg=jogoDoRoteiro(id);return{q:q+jg[0],a:a+jg[1]}}
 // Distribui os assuntos que vieram do Gran entre os temas. Um assunto pode servir a mais de um tema (vários temas falam de
 // resoluções do Cofen): fica com o que você estudou naquele dia, depois com o que está em andamento, depois com o mais específico.
 let GAUTO=null,GAUTOK='';
@@ -17434,7 +17480,7 @@ function desempMats(){
  const rt=ritmo(),o=granLigado()?granPeriodo(45):null,atr=new Set();
  return MORDER.filter(m=>rt[m]&&rt[m].total).map(m=>{let q=0,a=0,fonte='temas do roteiro';
   if(o)(DESEMP_GRAN[m]||[]).forEach(d=>{const x=o.d[d];if(x){q+=x[0];a+=x[1]}});
-  if(q)fonte='Gran, 45 dias';else(ITEMS[m]||[]).forEach(s=>{const x=qaOf(s.id);q+=x.q;a+=x.a});
+  if(q)fonte=o.j?'Gran e cidade, 45 dias':'Gran, 45 dias';else(ITEMS[m]||[]).forEach(s=>{const x=qaOf(s.id);q+=x.q;a+=x.a});
   const e=PLAN.end[m];
   return{m,nome:MAT[m][0],fe:rt[m].fe,esp:rt[m].esp,total:rt[m].total,q,a,p:pc(a,q),fonte,fim:e==='ok'?'concluída':e?'termina em '+fmt(e):'passa do fim do plano',over:PLAN.over[m]||0}})}
 function vDesemp(){compute();const T=today(),META=77,mats=desempMats(),rt=ritmo(),dif=T<START?0:rt.geral.fe-rt.geral.esp;
@@ -17837,6 +17883,7 @@ function atividades(){
   Object.keys(st.r).forEach(id=>Object.keys(st.r[id]||{}).forEach(n=>{const x=st.r[id][n];if(x)add(x.d,x.q,x.a)}));
   Object.keys(st.g||{}).forEach(id=>Object.keys(st.g[id]||{}).forEach(d=>{const x=st.g[id][d];if(x)add(d,x.q,x.a)}));
   const gd=db.granDias||{};Object.keys(gd).forEach(d=>{const q=+gd[d].q||0;if(!q)return;const x=dias[d]=dias[d]||{n:0,q:0,a:0};if(q>x.q){x.q=q;x.a=+gd[d].a||0}});
+  Object.keys(db.jogoQ||{}).forEach(d=>{const z=jogoDoDia(d);if(!z[0])return;const x=dias[d]=dias[d]||{n:0,q:0,a:0};x.q+=z[0];x.a+=z[1]});
   return dias}
 function sequencia(){const dias=atividades();let d=today();if(!dias[d])d=addD(d,-1);let n=0;while(dias[d]){n++;d=addD(d,-1)}return n}
 // itens previstos até hoje (pelas datas das sessões) x feitos: dá o "adiantado/atrasado" do ritmo
@@ -36578,7 +36625,7 @@ function dashMaquinaRender(){
       <span>🎯</span><b>Questões no Gran</b><small>${fr?`pior assunto: ${escapeHtml(fr.n)} (${fr.p}%)`:'matérias, assuntos e pontos fracos'}</small></button>
     <button class="dash-maq-btn" onclick="showScreen('flashcards')">
       <span>🃏</span><b>Flashcards a revisar</b><small>${nCards?`${nCards} cards vencidos`:'nenhum card vencido'}</small></button>
-    ${granLigado()?`<div class="card q-card" style="grid-column:1/-1"><h3>📚 Gran por matéria <small>30 dias</small></h3>${granMateriasHTML(granPeriodo(30))}</div>`:''}`;
+    ${granLigado()?`<div class="card q-card" style="grid-column:1/-1"><h3>📚 Questões por matéria <small>30 dias, Gran${o.j?' e cidade':''}</small></h3>${granMateriasHTML(granPeriodo(30))}</div>`:''}`;
 }
 function renderNextSteps(){
   try{dashMaquinaRender();}catch(e){console.warn('máquina no Painel:',e);}

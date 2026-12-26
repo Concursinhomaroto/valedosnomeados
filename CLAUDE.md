@@ -134,6 +134,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   assunto; tópico → temas (basta um); `> roteiro` → temas (`,` = todos, `/` = ou). O nome do assunto só vale em linha `assunto>tópico` (v374; antes, um pedaço da PNAB marcava a PNAB inteira). Casa pelo TÍTULO inteiro, nunca por semelhança: tema novo ou renomeado no jogo precisa entrar na tabela.
   Metade da aula ou 5 questões = tópico estudado (revisão em 7 dias) e fora da regra do foco (`revSubNoFoco`); Roteiro pede 80% da aula ou 10 questões. Tema sem tópico na conta: `jogoCriar` cria na hora
   (autorizado por ele). Estado em `db.jogo` (`'-'` = desfeito, não volta). Se o jogo gravar `S.dia[data][tema]=[questões,acertos,cartões]`, isso vira `db.jogoDias` e a revisão vencida sai com 10 questões e 80%.
+- **Questões do jogo contam (v376):** `jogoContar` soma `S.dia` em `questoesPorDia`, com o que já foi somado em `db.jogoQ[dia]={n,c,t:{nº do tema:[q,a]},b}` (`b` = respondidas antes de o jogo
+  ter diário, lançadas uma vez só, `db.jogo.h`). Só cresce. São questões à parte das do Gran (somam, não disputam pelo maior): `granCreditar` as desconta do que é "digitado". `granPeriodo` já devolve
+  Gran + cidade em `q`, `a` e `d` (não em `s`), e `qaOf` soma por tema. Modo novo no jogo só conta se chamar `__vdnDia(tema,1,acertou)` na primeira tentativa.
 - **Organização (v375, "fique à vontade para organizar"):** Estudo 3D = cidade em destaque (`e3EhCidade`) com o resumo `db.estudo3d[id].p` gravado por `jogoResumo` (só muda ao abrir o jogo),
   "Marcado pelo jogo" agrupado por matéria; linha "Cidade 3D" em Para fazer hoje; fila de revisão com abas por matéria (`revFilaMat`, só filtra a vista); trocar de tela abre no topo.
 - **Foco da prova (v356):** `revNoFoco(t,k)` filtra `revCandidatos`, `revPool` e `fcTopicosPausados`. Com o plano `fiscal`, só entram os chefões do

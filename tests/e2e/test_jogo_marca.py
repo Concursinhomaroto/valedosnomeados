@@ -77,6 +77,21 @@ async def main():
         r=await val("""()=>{const P='Política Nacional de Atenção Básica (Portaria 2.436/2017)',j=(s,t)=>jogoTemasDe({name:s},{name:t}).join();return [j('PNAB: gestão, financiamento e responsabilidades das esferas de governo',P),
           j('PNAB: UBS, população adscrita e tipos de equipe',P),j('Risco do Petróleo e Fatores Para Saúde','Gerenciamento de Resíduos'),j('RDC 222/2018 - Resíduos','Gerenciamento de Resíduos'),j('Anexação de arquivos','Uso de correio eletrônico'),j(P,'Políticas de Saúde').split(',').length]}""")
         assert r==['458','454,316','','269,314','356',8],r
+        print('=== G) as questões do jogo somam no dia, nas matérias e no tema; nada conta duas vezes ===')
+        ONT=await val("()=>addDays(todayStr(),-1)")
+        S={'t':{'1':{'q':{str(k):int(k>1) for k in range(12)}},'2':{'q':{'0':1,'1':0}},'7':{'q':{'0':1}}},'rev':{'2':{'d':dia,'n':0}},'dia':{T:{'1':[8,6,3],'7':[1,1,0]}}}
+        await joga(S)   # o progresso guardado passa a ser este; agora zera a conta
+        await val("()=>{delete db.jogoQ;delete db.jogo.h;db.questoesPorDia={[todayStr()]:{n:20,c:15,x:5}};db.granDias={[todayStr()]:{q:20,a:15,d:{'405752':[20,15]},s:{}}};db.gran={em:Date.now(),desde:todayStr(),c:{[todayStr()]:[20,15]},m:{}};db.roteiro.g={}}")
+        await joga(S); q=lambda:val("()=>[db.questoesPorDia,db.jogoQ]")
+        r=await q()   # 20 do Gran + 9 do dia + 4 do tema 1 de antes do diário (a revisão não diz o dia); as 2 de crase foram ontem
+        assert r[0]=={T:{'n':33,'c':26,'x':7},ONT:{'n':2,'c':1,'x':1}},r
+        await joga(S); assert r==await q(),'abrir de novo contou outra vez'
+        S['dia'][T]['1']=[10,8,3]; await joga(S); r=await q(); assert r[0][T]=={'n':35,'c':28,'x':7},r
+        velho={**S,'dia':{T:{'1':[3,1,0]}}}; await joga(velho); assert r==await q(),'aparelho atrasado mexeu na conta'
+        r=await val("()=>{granReceber({dias:{[todayStr()]:{q:25,a:20,d:{},s:{}}}});return db.questoesPorDia[todayStr()]}"); assert r=={'n':40,'c':33,'x':7},r   # o Gran soma só o que é dele
+        r=await val("()=>{const o=granPeriodo(30);return [o.d['405752'],o.d['403587'],o.q,o.j]}"); assert r==[[15,13],[2,1],42,17],r   # o treino solto conta na matéria da sala dele
+        assert await val("()=>jogoDoRoteiro('fenf04')")==[14,12]
+        t=await val("()=>{showScreen('questoes');const t=document.getElementById('questoes-content').innerText;showScreen('estudo3d');return t}"); assert '15 na Cidade 3D' in t and 'Gran e cidade' in t,t[:400]
         ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
         await b.close(); print('TUDO OK')
 
