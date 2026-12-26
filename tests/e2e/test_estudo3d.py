@@ -64,6 +64,32 @@ async def main():
         await page.evaluate("()=>{e3Fechar();closeModal()}"); assert await page.evaluate("()=>sessionStorage.getItem('vdn_3d_aberto')")is None
         await page.evaluate("i=>e3Abrir(i)",i); await texto()
 
+        print('=== B4) questões extras: guarda por tema, o jogo pede só o que usa, outro aparelho baixa da nuvem ===')
+        await page.evaluate("""()=>{window.N={};window.GR=[];window.LE=[];const pega=c=>c.split('/').reduce((o,k)=>o==null?null:o[k]??null,N);window.UR=userRef;
+          userRef=c=>({set:async v=>{GR.push(c);const l=c.split('/'),u=l.pop();l.reduce((o,k)=>o[k]=o[k]||{},N)[u]=JSON.parse(JSON.stringify(v));},once:async()=>{LE.push(c);if(window.CAIU)throw 1;const v=pega(c);return{val:()=>v,exists:()=>v!=null};},on(){},off(){},remove:async()=>{}});}""")
+        q=lambda i,s:{'id':i,'s':s,'g':1,'a':['a','b'],'e':'x','f':'FGV','c':0}
+        poe="async o=>{GR.length=0;const n=await bqGuardar(o.map(x=>new File([JSON.stringify(x)],'q.json')));return [n,GR.filter(x=>x.includes('/d/')).length,db.jogoBanco]}"
+        assert await page.evaluate(poe,[{'372':[q('a1','um'),q('a2','dois'),q('a1','um de novo')],'201':[q('b1','três')]}])==[2,2,3]
+        assert await page.evaluate(poe,[[{**q('a1','um'),'tema':372},{**q('c1','ç <b>'),'tema':5}],{'201':[q('b1','três')]}])==[3,2,3]   # 201 igual não sobe outra vez
+        await page.evaluate("async()=>{for(const k of ['bqi','bq_t372_0','bq_t201_0','bq_t5_0'])await idbGravar(e3Chave(k),null);LE.length=0}")
+        h=HTML.replace('VERSAO','v4').replace('<script>',"<script>window.M=[];addEventListener('message',e=>{if(e.data.vdnBancoTem||e.data.vdnBanco)M.push(e.data)});",1)
+        await page.evaluate("()=>e3Fechar()"); await page.evaluate(add,[h,i]); await page.evaluate("i=>e3Abrir(i)",i); await texto()
+        async def pede(o):
+            await quadro().evaluate("o=>{M.length=0;parent.postMessage({vdnBanco:o},'*')}",o); await page.wait_for_timeout(400); return await quadro().evaluate("()=>M")
+        assert await pede({'oi':1})==[{'vdnBancoTem':{'372':1,'201':1,'5':1}}]
+        r=await pede({'n':7,'pede':[5,999]}); assert r==[{'vdnBanco':{'n':7,'temas':{'5':[{**q('c1','ç <b>'),'tema':5}],'999':[]}}}],r
+        assert await page.evaluate("()=>LE.filter(x=>x.includes('/d/'))")==['vdn_3d_bq/d/t5/0']
+        await page.evaluate("()=>{window.CAIU=1}")
+        assert 'temas' in (await pede({'n':8,'pede':[5]}))[0]['vdnBanco'] and await pede({'n':9,'pede':[201]})==[{'vdnBanco':{'n':9,'erro':1}}]
+        assert (await page.evaluate(poe,[{'9':[q('z','z')]}]))[:2]==[0,0]   # sem ler o índice, não grava por cima dele
+        # assunto grande: lotes; o próximo pedido traz o lote menos respondido
+        await page.evaluate("()=>{window.CAIU=0}"); assert (await page.evaluate(poe,[{'381':[q(f'p{k}','x') for k in range(1000)]}]))[0]==1
+        async def lote(): return [x['id'] for x in (await pede({'n':1,'pede':[381]}))[0]['vdnBanco']['temas']['381']]
+        l1=await lote(); assert 150<len(l1)<350 and len(set(l1))==len(l1),len(l1)
+        await quadro().evaluate("ids=>localStorage.setItem('hospital3d.v1',JSON.stringify({t:{},qb:{381:Object.fromEntries(ids.map(i=>[i,1]))}}))",l1[:5]); await page.wait_for_timeout(200)
+        l2=await lote(); assert not set(l1)&set(l2)
+        await page.evaluate("()=>{userRef=UR}")
+
         print('=== C) o tempo é oferecido já preenchido ===')
         r=await page.evaluate("""()=>{e3Aberto.seg=1500;e3Fechar();const v=i=>document.getElementById(i).value,o=[v('tm-reino'),v('tm-m'),document.getElementById('modal-title').innerText];
           const a=db.sessions[todayStr()]||0;tmSalvar();return o.concat((db.sessions[todayStr()]||0)-a);}""")
