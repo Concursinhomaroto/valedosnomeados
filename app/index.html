@@ -14041,7 +14041,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v378';
+const APP_VERSION='v379';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -17063,6 +17063,7 @@ function jogoResumo(a,S,T){
   if(JSON.stringify(p)!==JSON.stringify(x.p)){x.p=p;saveDB();}
 }
 // Questões respondidas no jogo somam nos números da plataforma (questoesPorDia, matérias e temas do Roteiro): são outras questões, não as do Gran.
+// Em 26/12/2026 a dona da conta pediu para tirar as repetidas antigas: entraram em b com sinal de menos (cópia de antes em vdn_jogoq_copia).
 // db.jogoQ[dia]={n,c: já somados no contador do dia; t:{nº do tema na tabela:[feitas,certas]}, b: as de antes de o jogo ter diário}. Só cresce: se um
 // aparelho atrasado gravar por cima do progresso, nada é descontado nem somado de novo.
 // respostas das questões extras (S.qb[tema][id]=1 ou 0): valem para marcar o assunto como estudado; nas contas do dia elas já vêm em S.dia
@@ -17084,7 +17085,7 @@ function jogoContar(S,idx){
       const r=(S.rev||{})[i];let d=r&&!r.n&&r.d>1?jogoDia(r.d-1):dias[0]||hj;if(d>hj||d<addDays(hj,-60))d=dias[0]||hj;
       const b=dia(d).b,k=chave(i),y=b[k]=b[k]||[0,0];y[0]+=f;y[1]+=Math.min(f,Math.max(0,v.filter(x=>+x===1).length-w[1]));mexeu.add(d);});}
   if(!db.questoesPorDia)db.questoesPorDia={};
-  mexeu.forEach(d=>{const r=Q[d];let n=0,c=0;['t','b'].forEach(k=>Object.values(r[k]).forEach(x=>{n+=x[0];c+=x[1];}));
+  mexeu.forEach(d=>{const r=Q[d];let n=0,c=0;['t','b'].forEach(k=>Object.values(r[k]).forEach(x=>{if(x){n+=x[0];c+=x[1];}}));   // o Firebase devolve chaves 0,1,3… como lista com buracos
     const q=db.questoesPorDia[d]||{n:0,c:0,x:0};q.n=Math.max(0,(q.n||0)+n-r.n);q.c=Math.min(q.n,Math.max(0,(q.c||0)+c-r.c));q.x=q.n-q.c;db.questoesPorDia[d]=q;r.n=n;r.c=c;});
   // o detalhe por tema serve por meio ano; o total do dia fica
   Object.keys(Q).forEach(d=>{if(d<addDays(hj,-180)&&(Q[d].t||Q[d].b)){delete Q[d].t;delete Q[d].b;}});
@@ -17098,7 +17099,7 @@ const JOGO_DISC={'Enfermagem':'405752','Saúde Pública':'1083','SUS':'1083','Ra
 // [disciplina do Gran, feitas, certas] desde um dia, para a cidade e o Gran aparecerem juntos na mesma matéria
 function jogoPorMateria(ini){
   const T=jogoTabela(),o={};
-  Object.keys(db.jogoQ||{}).forEach(d=>{if(d<ini)return;['t','b'].forEach(p=>Object.entries((db.jogoQ[d]||{})[p]||{}).forEach(([k,x])=>{
+  Object.keys(db.jogoQ||{}).forEach(d=>{if(d<ini)return;['t','b'].forEach(p=>Object.entries((db.jogoQ[d]||{})[p]||{}).forEach(([k,x])=>{if(!x)return;
     const l=T.dest[k.replace('m','')];if(!l)return;const i=l[1]==='Legislação da Ebserh'?'2924':JOGO_DISC[l[0]];if(!i)return;const y=o[i]=o[i]||[0,0];y[0]+=x[0];y[1]+=x[1];}));});
   return o;
 }

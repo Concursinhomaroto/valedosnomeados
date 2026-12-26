@@ -102,6 +102,9 @@ async def main():
         assert await val("()=>[jogoTemasDe({name:'Processo Transexualizador no SUS'},{name:'x'}),jogoTabela().tit[granNomeLimpo('Processo Transexualizador no SUS e direitos da população trans')]]")==[['534'],'534']
         antes=await q(); e0=await val("()=>Object.values(db.estudo3d)[0].p.q"); S['t']['0']={}; S['qb']={'0':{'x1':1,'x2':1,'x3':0,'x4':1,'x5':1}}; await joga(S)
         r=await val("()=>[Object.values(db.estudo3d)[0].p.q]"); assert r==[e0+5],(r,e0); assert antes==await q()
+        print('=== J) lista com buracos (Firebase) e desconto negativo não travam a conta ===')
+        await val("()=>{const r=db.jogoQ[todayStr()],l=[];Object.entries(r.t).forEach(([k,x])=>{if(+k>=0)l[+k]=x});r.t=JSON.parse(JSON.stringify(l));r.b={1:[-2,-1]};r.n-=2+4;}")
+        n0=await val("()=>db.jogoQ[todayStr()].n"); S['dia'][T]['1'][0]+=1; await joga(S); r=await val("()=>[db.jogoQ[todayStr()].n,granPeriodo(30).q>0]"); assert r[1] and r[0]>=n0,r
         ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
         await b.close(); print('TUDO OK')
 
