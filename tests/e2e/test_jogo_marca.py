@@ -72,7 +72,7 @@ async def main():
         r=await val("""()=>{const T=jogoTabela(),ids=new Set(Object.keys(T.dest)),ruim=[];const ve=(k,l)=>l.forEach(n=>{if(!ids.has(n))ruim.push(k+':'+n)});
           Object.entries(T.ex).concat(T.pre,Object.entries(T.lei)).forEach(([k,l])=>ve(k,l));Object.entries(T.rot).forEach(([k,g])=>{g.forEach(l=>ve(k,l));if(jogoNomeRot(k)==='Tema do Roteiro')ruim.push(k)});
           return [Object.keys(T.tit).length,ids.size,ruim]}""")
-        assert r==[530,530,[]],r
+        assert r==[531,531,[]],r
         print('=== F) um pedaço do assunto não marca o assunto inteiro ===')
         r=await val("""()=>{const P='Política Nacional de Atenção Básica (Portaria 2.436/2017)',j=(s,t)=>jogoTemasDe({name:s},{name:t}).join();return [j('PNAB: gestão, financiamento e responsabilidades das esferas de governo',P),
           j('PNAB: UBS, população adscrita e tipos de equipe',P),j('Risco do Petróleo e Fatores Para Saúde','Gerenciamento de Resíduos'),j('RDC 222/2018 - Resíduos','Gerenciamento de Resíduos'),j('Anexação de arquivos','Uso de correio eletrônico'),j(P,'Políticas de Saúde').split(',').length]}""")
@@ -98,6 +98,10 @@ async def main():
         assert await val("()=>[db.jogoDias[todayStr()].etica,db.revisions.etica[0].completed]")==[[13,11],True]
         await val("()=>{db.revisions.etica=[{date:todayStr(),completed:false}]}")
         S['dia'][T]['1']=[10,8,3,30,6]; await joga(S); assert not await val("()=>db.revisions.etica[0].completed"),'errou as repetidas e saiu da fila'
+        print('=== I) questões extras (S.qb) marcam o assunto, sem somar de novo no dia ===')
+        assert await val("()=>[jogoTemasDe({name:'Processo Transexualizador no SUS'},{name:'x'}),jogoTabela().tit[granNomeLimpo('Processo Transexualizador no SUS e direitos da população trans')]]")==[['534'],'534']
+        antes=await q(); e0=await val("()=>Object.values(db.estudo3d)[0].p.q"); S['t']['0']={}; S['qb']={'0':{'x1':1,'x2':1,'x3':0,'x4':1,'x5':1}}; await joga(S)
+        r=await val("()=>[Object.values(db.estudo3d)[0].p.q]"); assert r==[e0+5],(r,e0); assert antes==await q()
         ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
         await b.close(); print('TUDO OK')
 
