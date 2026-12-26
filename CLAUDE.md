@@ -157,6 +157,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - `index.html` = página de venda, só enfermagem por enquanto (pedido do Leonardo). Não prometer o que o app não faz: sem redação por IA, sem depoimentos (os antigos não eram reais),
   sem "poucas vagas" fixo (o vitalício só aparece com `promo/lifetime` ativo). **A cidade 3D não aparece ali**: será vendida à parte, por concurso.
   Os números de "Qual é a sua prova?" (`PLANOS`) são copiados do `#roteiro-dados`: mudou lá, mudar aqui.
+- **Conta nova (v381):** o site manda `?prova=` (plano do Roteiro) e `?plano=` (preço escolhido). `db.roteiro.ini` = dia do cadastro: `loadPlan` anda as datas dos planos `ebserh` e `geral`
+  em semanas inteiras para a pessoa começar na semana dela; o `fiscal` não anda (prova marcada) e sai do site depois de 07/03/2027. Conta sem `ini` fica como sempre foi.
+- O mapa da página (`mapa()`) liga as partes do app; ligação nova só entra se existir de verdade.
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
 - Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.
 
