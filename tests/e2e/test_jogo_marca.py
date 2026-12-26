@@ -92,6 +92,12 @@ async def main():
         r=await val("()=>{const o=granPeriodo(30);return [o.d['405752'],o.d['403587'],o.q,o.j]}"); assert r==[[15,13],[2,1],42,17],r   # o treino solto conta na matéria da sala dele
         assert await val("()=>jogoDoRoteiro('fenf04')")==[14,12]
         t=await val("()=>{showScreen('questoes');const t=document.getElementById('questoes-content').innerText;showScreen('estudo3d');return t}"); assert '15 na Cidade 3D' in t and 'Gran e cidade' in t,t[:400]
+        print('=== H) questão repetida antes de 7 dias não soma, mas vale como revisão ===')
+        antes=await q(); await val("()=>{db.revisions.etica=[{date:todayStr(),completed:false}];delete db.roteiro.r.fenf04}")
+        S['dia'][T]['1']=[10,8,3,3,3]; await joga(S); assert antes==await q(),'repetida somou'
+        assert await val("()=>[db.jogoDias[todayStr()].etica,db.revisions.etica[0].completed]")==[[13,11],True]
+        await val("()=>{db.revisions.etica=[{date:todayStr(),completed:false}]}")
+        S['dia'][T]['1']=[10,8,3,30,6]; await joga(S); assert not await val("()=>db.revisions.etica[0].completed"),'errou as repetidas e saiu da fila'
         ruins=[e for e in real_errors(errs) if 'serviceWorker' not in e]; assert not ruins,ruins
         await b.close(); print('TUDO OK')
 
