@@ -3959,16 +3959,16 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
         <div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-lista"/></svg> Para fazer hoje</h3><span class="p3-mini" id="p3-dia-sub"></span><button type="button" class="rt-card-go" onclick="p3Crono()">Ajustar meu tempo</button></div>
         <div id="p3-pn-rot"></div><div id="p3-dia"></div><div id="p3-pn-rev"></div>
       </section>
-      <section class="p3-cx">
+      <div class="p3-pilha"><section class="p3-cx p3-cx-tempo">
         <div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-tempo"/></svg> Tempo de estudo</h3><div id="p3-tempo-abas"></div></div>
         <div class="p3-tres" id="p3-tempo-nums"></div>
         <div id="p3-tempo"></div>
-      </section>
+      </section><section class="p3-cx" id="p3-rumo"></section></div>
     </div>
     <section class="p3-cx" id="p3-semana"></section>
     <div class="p3-duas p3-larga">
       <section class="p3-cx" id="p3-materias"></section>
-      <div class="p3-pilha"><section class="p3-cx" id="p3-rumo"></section><section class="p3-cx" id="p3-conq"></section></div>
+      <div class="p3-pilha"><section class="p3-cx" id="p3-conq"></section></div>
     </div>
     <div class="p3-pie"><span id="p3-totais"></span><a class="dash-verlink" onclick="p3Alternar()">usar o painel antigo</a></div>
   </div>
@@ -12041,7 +12041,17 @@ body.painel3 .dash-fold.dash-v2{display:none;}
 .p3-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px;}
 .p3-tres b{display:block;font-size:22px;font-weight:900;line-height:1.2;color:var(--text);}
 .p3-tres span{font-size:12px;color:var(--muted);font-weight:600;}.p3-tres em{font-style:normal;font-weight:800;white-space:nowrap;}
-#p3-tempo #study-chart-wrap-mini{height:170px;position:relative;overflow:hidden;}
+/* a coluna do tempo acompanha a altura dos passos do dia: o gráfico cresce no lugar de sobrar vazio */
+.p3-cx-tempo{flex:1 1 auto;display:flex;flex-direction:column;}.p3-cx-tempo #p3-tempo{flex:1 1 auto;display:flex;min-height:170px;}
+#p3-tempo #study-chart-wrap-mini{flex:1 1 auto;min-width:0;height:auto;min-height:170px;position:relative;overflow:hidden;}
+/* a data nunca passa por cima do "dias" (Safari escreve "28 de fev. de 2027" por extenso) */
+@media(min-width:769px){.sidebar-info{grid-template-columns:max-content minmax(0,1fr)!important;}
+  .exam-wrap input[type=date]{-webkit-appearance:none;appearance:none;font-size:11.5px!important;letter-spacing:-.01em;padding:3px 2px!important;text-align:center;box-sizing:border-box;}
+  .exam-wrap input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0;}
+  .sidebar-bottom-row{align-items:flex-start;}
+  .sidebar-bottom-row>button::after{font:600 12px/1.2 'Inter','Segoe UI',sans-serif!important;letter-spacing:0!important;text-transform:none;}
+  .sidebar-bottom-row>button.sb-rodape-admin{flex:0 1 38px;width:38px!important;}}
+@media(min-width:769px) and (pointer:coarse){.sidebar-bottom-row>button.sb-rodape-admin{height:44px!important;min-height:44px!important;}}
 #p3-tempo #study-chart-wrap-mini svg{position:absolute;left:0;top:0;width:100%!important;height:100%!important;}
 #p3-tempo-abas .dash-head-tools{display:flex;align-items:center;gap:6px;}
 #p3-tempo-abas .dash-head-tools,#p3-tempo-abas .dash-head-tools>*{margin:0!important;}
@@ -14114,7 +14124,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v385';
+const APP_VERSION='v386';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -16049,11 +16059,11 @@ function p3Render(){
     if(de)de.innerHTML=(hoje.antes?`<p class="p3-p">O plano começa em ${hoje.d.slice(8,10)}/${hoje.d.slice(5,7)}. Este é o primeiro dia.</p>`:'')
       +(hoje.folga?'<p class="p3-p">Hoje é a sua folga. O que ficou para trás já foi redistribuído nos próximos dias.</p>':hoje.fim?'<p class="p3-p">O plano terminou. Abra o Roteiro para rever o desempenho.</p>':!hoje.l.length?'<p class="p3-p">Nada planejado para hoje.</p>':'')
       +v.map((x,i)=>x.html(i+1,i===ix)).join('')
-      +(cid?`<div class="p3-ps"><span class="p3-ps-n">${ico('cubo')}</span><div class="p3-ps-c"><b>Cidade 3D</b><small>${cid.p?`${cid.p.d===T&&cid.p.dq?cid.p.dq+' questões hoje · ':''}${cid.p.e} de ${cid.p.t} assuntos estudados`:'estudar jogando'}</small></div><div class="p3-ps-b"><button type="button" class="btn btn-sm btn-ghost" onclick="e3Abrir('${cid.id}')">Entrar</button></div></div>`:'')
+      +(cid?`<div class="p3-ps"><span class="p3-ps-n">${ico('cubo')}</span><div class="p3-ps-c"><b>Cidade 3D</b><small>${cid.p?`${cid.p.d===T&&cid.p.dq?cid.p.dq+' questões hoje · ':''}${cid.p.e} de ${cid.p.t} assuntos estudados${cid.p.i?`, ${cid.p.i} começados`:''}`:'estudar jogando'}</small></div><div class="p3-ps-b"><button type="button" class="btn btn-sm btn-ghost" onclick="e3Abrir('${cid.id}')">Entrar</button></div></div>`:'')
       +(am.length||hoje.amFolga?`<p class="p3-am"><b>Amanhã:</b> ${hoje.amFolga?'folga':escapeHtml(am.join(' · '))}</p>`:'');
     const rotv=document.getElementById('p3-pn-rot');if(rotv)rotv.style.display='none';   // os temas agora estão nos passos
     const pr=document.getElementById('p3-pn-rev');if(pr)pr.style.display=ab?'':'none';
-    [p3TempoRender,p3RumoRender,p3MateriasRender,p3ConqRender,p3TotaisRender].forEach(f=>{try{f();}catch(e){console.warn('painel3',f.name,e);}});
+    [p3TempoRender,p3RumoRender,p3MateriasRender,p3ConqRender,p3TotaisRender,p3GraficoAjusta].forEach(f=>{try{f();}catch(e){console.warn('painel3',f.name,e);}});
   }catch(e){console.warn('painel3',e);}
 }
 function p3Dur(s){s=Math.round((s||0)/60);return s<60?s+'min':Math.floor(s/60)+'h'+(s%60?String(s%60).padStart(2,'0'):'');}
@@ -16203,6 +16213,11 @@ function redeRodar(){
   requestAnimationFrame(passo);
 }
 function p3Linha(nome,dir,pct,cor,marca){return `<div class="p3-ln"><div class="p3-ln-t"><span>${nome}</span><span>${dir}</span></div><div class="p3-bar"><i style="width:${pct}%;background:${cor}"></i>${marca!=null?`<u style="left:${marca}%" title="onde você deveria estar hoje"></u>`:''}</div></div>`;}
+// a altura da coluna só é conhecida depois que os passos do dia foram desenhados: se mudou, o gráfico é refeito no tamanho certo
+function p3GraficoAjusta(){
+  const w=document.getElementById('study-chart-wrap-mini'),s=w&&w.querySelector('svg');if(!s||!w.clientHeight)return;
+  if(Math.abs((+s.getAttribute('height')||0)-Math.min(420,w.clientHeight))>4||Math.abs((+s.getAttribute('width')||0)-w.clientWidth)>4)renderStudyChartEm('study-chart-wrap-mini','study-chart-total-mini');
+}
 function p3TempoRender(){
   const el=document.getElementById('p3-tempo-nums');if(!el)return;
   const T=todayStr(),s=db.sessions||{},dow=(new Date(T+'T12:00:00').getDay()+6)%7;
@@ -17203,13 +17218,13 @@ function jogoDia(n){return new Date(n*864e5).toISOString().slice(0,10);}   // o 
 // Resumo para as telas: [e] assuntos estudados (a mesma regra do check), questões, acertos, por matéria e o último assunto. Vai no índice do material (db.estudo3d)
 function jogoResumo(a,S,T){
   const x=(db.estudo3d||{})[a.id];if(!x)return;
-  const m={},hj=todayStr(),dias=Object.keys(S.dia||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=hj).sort(),ud=dias.pop(),dia=(ud&&S.dia[ud])||{};let e=0,q=0,c=0;
+  const m={},hj=todayStr(),dias=Object.keys(S.dia||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=hj).sort(),ud=dias.pop(),dia=(ud&&S.dia[ud])||{};let e=0,q=0,c=0,ini=0;
   a.temas.forEach(([i,t,nc,nq])=>{
     const s=S.t[i]||{},v=crLista(s.v||[]).length,qs=Object.values(s.q||{}).concat(jogoExtras(S,i)),ok=(nc>0&&v*2>=nc)||qs.length>=Math.min(5,nq||5)&&qs.length>0;
-    const n=T.tit[granNomeLimpo(t)],k=n&&T.dest[n]?T.dest[n][0]:'Treinos e revisão',r=m[k]=m[k]||[k,0,0];r[2]++;if(ok){r[1]++;e++;}
+    const n=T.tit[granNomeLimpo(t)],k=n&&T.dest[n]?T.dest[n][0]:'Treinos e revisão',r=m[k]=m[k]||[k,0,0];r[2]++;if(ok){r[1]++;e++;}else if(v||qs.length)ini++;
     q+=qs.length;c+=qs.filter(y=>+y===1).length;});
   const u=Object.keys(dia).sort((y,z)=>jogoFeitas(dia[z])[0]-jogoFeitas(dia[y])[0])[0],ut=u!==undefined&&a.temas.find(y=>String(y[0])===u);
-  const p={t:a.temas.length,e,q,a:c,m:Object.values(m),d:ud||'',dq:Object.values(dia).reduce((z,y)=>z+(+(y||[])[0]||0),0)};
+  const p={t:a.temas.length,e,i:ini,q,a:c,m:Object.values(m),d:ud||'',dq:Object.values(dia).reduce((z,y)=>z+(+(y||[])[0]||0),0)};
   if(ut)p.u=String(ut[1]).slice(0,120);
   if(JSON.stringify(p)!==JSON.stringify(x.p)){x.p=p;saveDB();}
 }
@@ -18128,6 +18143,10 @@ function chefaoModal(tid){
 const arred=m=>Math.max(5,Math.round(m/5)*5);
 // temas da cidade que ensinam um tema do Roteiro, na ordem da tabela #jogo-vinculos: [[número, título]]
 function naCidade(id){try{const t=jogoTabela(),g=(t.rot[id]||[])[0];if(!g)return[];const nome={};Object.keys(t.tit).forEach(k=>nome[t.tit[k]]=k);return g.filter(n=>nome[n]).map(n=>[+n,nome[n]])}catch(e){return[]}}
+// "Direito: Improbidade (dolo e tipos de ato; sanções e prescrição)": dois temas da mesma lei aparecem juntos, não repetidos
+function resumoDia(its){const g=[];its.filter(x=>x.s).forEach(x=>{const m=REDE_CURTO[x.s.m]||MAT[x.s.m][0],i=x.s.t.indexOf(':'),a=(i<0?x.s.t:x.s.t.slice(0,i)).replace(/ \(.*$/,'').trim(),b=i<0?'':x.s.t.slice(i+1).replace(/ \(.*$/,'').trim();
+ const y=g.find(z=>z.m===m&&z.a===a);if(y)y.b.push(b);else g.push({m,a,b:[b]})});
+ return g.map(z=>(z.m===z.a?'':z.m+': ')+z.a+(z.b.length>1&&z.b.some(Boolean)?` (${z.b.filter(Boolean).join('; ')})`:''))}
 const temEscrita=()=>(P.key==='fiscal'||P.key==='corendf')&&st.esc!==0;
 function passos(){
  rtSync();if(planoVelho())loadPlan();compute();
@@ -18143,15 +18162,16 @@ function passos(){
  if(temas.length&&temEscrita()&&resto>=10){l.push({tipo:'esc',min:10,ok:st.escd===T});resto-=10}
  // na revisão da semana, 30 minutos são da fila de revisões
  const rsm=!temas.length&&fixos.find(x=>x.s.k==='w'&&x.min>=90);
+ if(rsm&&temEscrita())l.push({tipo:'esc',min:10,ok:st.escd===T});
  const rv=temas.length?Math.min(40,resto):rsm?30:0;
  if(rv>=5)l.push({tipo:'rev',min:rv});
  if(temas.length)resto-=rv;
  temas.forEach(x=>{const kn=isKnown(x.s.id),c=kn?35:nuc,ap=kn?10:arred(c*.57),q=c-ap-5;l.push({tipo:'tema',id:x.s.id,m:x.s.m,mn:MAT[x.s.m][0],mc:MAT[x.s.m][1],t:x.s.t,min:c,ap,q,kn,ok:!!done(x.s.id),cid:naCidade(x.s.id)})});
- fixos.forEach(x=>l.push({tipo:'fixo',id:x.s.id,m:x.s.m,mn:MAT[x.s.m][0],mc:MAT[x.s.m][1],t:x.s.t,k:x.s.k,min:x===rsm?x.min-30:x.min,ok:!!done(x.s.id),
+ fixos.forEach(x=>l.push({tipo:'fixo',id:x.s.id,m:x.s.m,mn:MAT[x.s.m][0],mc:MAT[x.s.m][1],t:x.s.t,k:x.s.k,min:x===rsm?x.min-30-(temEscrita()?10:0):x.min,ok:!!done(x.s.id),
   como:x.s.k==='w'?(x===rsm?'caderno de erros primeiro, depois refazer as questões erradas':''):x.s.k==='r'?'reler o resumo e fazer questões do assunto':x.s.k==='q'?'40 min cronometrados, à mão; no resto do tempo, questões da semana':x.s.k==='s'?'seguidas e sem consulta, como na prova; em branco no chute puro':''}));
  const lv=livre.reduce((a,x)=>a+x.min,0)+(temas.length&&resto>=10?resto:0);
  if(lv>=10&&!prova)l.push({tipo:'fraco',min:lv});
- const am=addD(d,1),pa=am<=END?itensDoDia(am).filter(x=>x.s).map(x=>(REDE_CURTO[x.s.m]||MAT[x.s.m][0])+': '+x.s.t.split(':')[0].replace(/ \(.*$/,'')):[];
+ const am=addD(d,1),pa=am<=END?resumoDia(itensDoDia(am)):[];
  return{l,total,d,antes:T<START,am,wam:wday(am),amanha:pa,amFolga:!!st.h&&am<=END&&!pa.length}}
 // ---------- aba Cronograma: horas por dia, ordem e todas as semanas até a prova
 const HORAS=[0,60,90,120,150,180,210,240,300,360];
@@ -18163,7 +18183,7 @@ function vCrono(){compute();const T=today(),h=st.h||{0:180,1:180,2:180,3:180,4:1
  let o=`<h2>Seu tempo de estudo</h2><p class="rt-mini">Diga quanto tempo você tem em cada dia. O cronograma se monta sozinho e se refaz quando algo atrasa ou adianta. "Folga" não recebe nada.</p>
  <div class="rt-horas">${[1,2,3,4,5,6,0].map(i=>`<label><span>${WD[i]}</span><select data-hora="${i}">${[...new Set([...HORAS,h[i]])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${h[i]===m?'selected':''}>${m?dur(m):'Folga'}</option>`).join('')}</select></label>`).join('')}</div>
  <div class="rt-ops">${temBase()?`<label><input type="checkbox" data-crono="base" ${st.base?'checked':''}> <span><b>Começar pela base</b> em Português, Raciocínio Lógico, Informática e Direito. Desmarcado: começa pelo que mais cai.</span></label>`:''}
- ${P.key==='fiscal'||P.key==='corendf'?`<label><input type="checkbox" data-crono="esc" ${st.esc!==0?'checked':''}> <span><b>10 minutos de escrita</b> nos dias de matéria, para treinar a discursiva.</span></label>`:''}</div>`;
+ ${P.key==='fiscal'||P.key==='corendf'?`<label><input type="checkbox" data-crono="esc" ${st.esc!==0?'checked':''}> <span><b>10 minutos de escrita</b> nos dias de matéria e na revisão da semana, para treinar a discursiva.</span></label>`:''}</div>`;
  o+=`<div class="rt-note ${c.fora?'rt-bad':''}">${T>ult?`A parte de matéria nova terminou em ${fmt(ult)}. Agora é revisão até a prova.`:!c.falta?'Todos os temas do plano já foram estudados. 🎉':c.fora?`<b>Neste tempo não cabe tudo.</b> Faltam ${c.falta} temas e ${c.fora} fica${c.fora>1?'m':''} de fora até ${fmt(ult)}, sempre os últimos da fila de cada matéria. Para caber: aumente as horas de algum dia ou marque no Edital o que é "só revisar".`
   :`<b>Cabe tudo.</b> Faltam ${c.falta} temas, e o último fica para ${wday(c.fim)}, ${fmt(c.fim)}.`}${prova.length?` ${prova.map(x=>`${esc(x.t.split(':')[0].split(' (')[0])}: ${fmt(x.d)}`).join(' · ')}.`:''}</div>`;
  if(st.h)o+=`<p><button type="button" class="rt-kn rt-sm" data-crono-zera="1">Voltar às datas originais do plano</button></p>`;
@@ -36131,9 +36151,9 @@ function renderStudyChartEm(wrapId,totalId){
   // ela que impedia a dobra de caber em janela baixa (notebook de 768px, zoom 100%).
   // O piso e baixo de proposito: se o clamp ficar acima da caixa, o SVG passa da
   // borda e o overflow:hidden come os rotulos das datas.
-  const H=Math.max(56,Math.min(wrapId==='study-chart-wrap-mini'?190:260,Math.round(wrap.clientHeight||130)));
+  const H=Math.max(56,Math.min(wrapId==='study-chart-wrap-mini'&&!p3Montado?190:wrapId==='study-chart-wrap-mini'?420:260,Math.round(wrap.clientHeight||130)));
   const apertado=H<120;
-  const padL=4,padR=4,padT=apertado?16:20,padB=apertado?22:28;
+  const padL=4,padR=12,padT=apertado?16:20,padB=apertado?22:28;
   const bw=Math.floor((W-padL-padR)/bars.length);
   const gap=3;
   const barW=bw-gap;
@@ -36152,8 +36172,10 @@ function renderStudyChartEm(wrapId,totalId){
     // Rodada 2: texto do gráfico com 12px. Em 12px não cabe um valor por barra: o valor
     // aparece só nas duas últimas (ontem e hoje); o das outras fica no passar do mouse.
     const ultimas=i>=bars.length-2;
-    if(b.seconds>0&&(ultimas||bw>=48)){
-      svgValues+=`<text x="${x+bw/2}" y="${y-3}" text-anchor="middle" font-size="12" fill="${b.isToday?'var(--accent)':'var(--muted)'}" font-weight="700">${fmtTime(b.seconds)}</text>`;
+    // sem espaço para o número inteiro, ele só sai se as barras do lado forem mais baixas: senão ficaria por cima delas
+    const txt=p3Dur(b.seconds).replace('min','m'),livre=bw>=txt.length*7.2||[bars[i-1],bars[i+1]].every(v=>!v||Math.round(v.seconds/maxSec*chartH)<=barH);
+    if(b.seconds>0&&(b.isToday||livre&&(ultimas||bw>=48))){
+      svgValues+=`<text x="${b.isToday&&!livre?x+gap/2:x+bw/2}" y="${y-3}" text-anchor="${b.isToday&&!livre?'start':'middle'}" font-size="12" fill="${b.isToday?'var(--accent)':'var(--muted)'}" font-weight="700">${txt}</text>`;
     }
     // Uma data por barra quando cabe; senão uma sim, uma não (ou uma a cada três) — o
     // "hoje" nunca some.
