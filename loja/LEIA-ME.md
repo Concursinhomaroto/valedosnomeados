@@ -10,7 +10,7 @@ Sem login. O id do pedido (128 bits) é a chave do download; os PDFs ficam priva
 2. KV: criar namespace `vdn-loja-pedidos` → Binding `PEDIDOS`.
 3. R2: criar bucket `vdn-loja-arquivos` → Binding `ARQUIVOS`; subir os PDFs (ex.: `cofen/infograficos.pdf`).
 4. Em `PRODUTOS` (topo do Worker), preencher `arquivos: [{nome, key}]` de cada produto.
-5. Secret `MP_ACCESS_TOKEN` (o mesmo do vdn-pix) e `ADMIN_KEY`. Opcional: `RESEND_API_KEY` + `EMAIL_REMETENTE`.
+5. Secret `MP_ACCESS_TOKEN` (o mesmo do vdn-pix) e `ADMIN_KEY`. E-mail com o link depois da compra: secret `RESEND_API_KEY` (o domínio mail.valedosnomeados.com.br já está cadastrado no Resend).
 6. Mercado Pago → Suas integrações → Webhooks: URL `https://<worker>/webhook`, evento Pagamentos.
 7. Se a URL do Worker não for `vdn-loja.nomeadodescomplicado.workers.dev` (já publicado), ajustar `LOJA_URL` em `loja.html`.
 
@@ -24,7 +24,7 @@ Passada a data, cobra o preço cheio sozinho.
 
 ## Cidades 3D (R$ 49,90, 1 ano, 2 aparelhos)
 Página de venda: `cidades.html`. Compra: `loja.html?p=cidade-conselhos` e `loja.html?p=cidade-hu`. Quem compra recebe `cidade.html?pedido=<id>`, o link pessoal.
-- Jogos no R2, na raiz do bucket: `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` (HTML único comprimido com gzip). Trocar o arquivo pelo de mesmo nome, no painel do R2, já é a atualização. Dá para enviar também por `POST /cidade/enviar?arquivo=<nome>`, que só aceita o arquivo com o `sha256` escrito em `PRODUTOS`: versão nova pede atualizar `sha256` e `bytes` lá.
+- Jogos no R2, na raiz do bucket: `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` (HTML único comprimido com gzip). Trocar o arquivo pelo de mesmo nome, no painel do R2, já é a atualização. Dá para enviar também por `POST /cidade/enviar?arquivo=<nome>`, que só aceita o arquivo com o `sha256` escrito em `PRODUTOS`: versão nova pede atualizar `sha256` e `bytes` lá. ZIP de PDF novo entra do mesmo jeito, com o `sha256` em `PDFS_NOVOS`.
 - O Worker guarda no R2 `acesso/<pedido>.json` (aparelhos) e `progresso/<pedido>.json`.
 - Cliente sem trocas: `GET /cidade/liberar?pedido=<id>&adminKey=...` zera os aparelhos (precisa do secret `ADMIN_KEY`, hoje não configurado).
 - Preço, prazo, aparelhos e trocas: constante `CIDADE`, no topo do Worker.
