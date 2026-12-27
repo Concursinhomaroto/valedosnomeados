@@ -6,12 +6,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cidade 3D para estudar enfermagem: Conselhos e HU Brasil | Vale dos Nomeados</title>
-<meta name="description" content="Uma cidade 3D em que cada matéria mora em um lugar. Edição Conselhos (COFEN e COREN) e edição HU Brasil (Ebserh). R$ 49,90, 1 ano de acesso.">
+<meta name="description" content="Uma cidade 3D em que cada matéria mora em um lugar. Edição Conselhos (COFEN e COREN) e edição HU Brasil (Ebserh). 1 ano de acesso.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://valedosnomeados.com.br/cidades.html">
 <meta property="og:title" content="Estude andando por uma cidade 3D">
-<meta property="og:description" content="Uma cidade 3D em que cada matéria mora em um lugar. Edição Conselhos (COFEN e COREN) e edição HU Brasil (Ebserh). R$ 49,90, 1 ano de acesso.">
+<meta property="og:description" content="Uma cidade 3D em que cada matéria mora em um lugar. Edição Conselhos (COFEN e COREN) e edição HU Brasil (Ebserh). 1 ano de acesso.">
 <meta property="og:image" content="https://valedosnomeados.com.br/landing-assets/og-cidades.jpg">
 <link rel="canonical" href="https://valedosnomeados.com.br/cidades.html">
 <meta name="theme-color" content="#ffe6ae">
@@ -112,6 +112,7 @@ p{text-wrap:pretty}
 .ed li b{display:block;font-weight:900;font-stretch:62%;font-size:52px;line-height:1}
 .ed li.linha{grid-column:1/-1;margin-top:10px;font-weight:700}
 .preco{margin-top:auto;padding-top:18px;border-top:3px solid var(--tinta);font-weight:900;font-stretch:62%;font-size:74px;line-height:.95}
+.preco small[hidden]{display:none!important}.preco .lanc{font-weight:800}
 .preco small{display:block;font:600 16.5px/1.4 'Archivo',system-ui,sans-serif;font-stretch:100%;margin-top:8px}
 .ed .btn{width:100%;margin-top:18px}
 
@@ -193,12 +194,12 @@ footer p+p{margin-top:8px}
     <article class="ed"><img src="landing-assets/cidade-conselhos-lugares.webp" width="948" height="842" loading="lazy" alt="Quatro lugares da cidade: Palácio das Leis, UTI, sala de vacina e maternidade">
       <h3>Conselhos</h3><p class="para">Enfermeiro Fiscal: COFEN e COREN-SP, banca Quadrix. Serve de base para o COREN-DF, que ainda não tem edital.</p>
       <ul><li><b>527</b>temas</li><li><b>11.915</b>questões</li><li class="linha">COFEN em 28/02/2027 e COREN-SP em 07/03/2027</li></ul>
-      <p class="preco"><span data-preco="cidade-conselhos">R$ 49,90</span><small>1 ano de acesso, em até 2 aparelhos</small></p>
+      <p class="preco"><span data-preco="cidade-conselhos">R$ 49,90</span><small class="lanc" data-lanc="cidade-conselhos" hidden></small><small>1 ano de acesso, em até 2 aparelhos</small></p>
       <a class="btn" href="loja.html?p=cidade-conselhos">Comprar a cidade Conselhos</a></article>
     <article class="ed"><img src="landing-assets/cidade-hu-lugares.webp" width="948" height="842" loading="lazy" alt="Quatro lugares da cidade: recepção, clínica médica, base do SAMU e hospital da criança">
       <h3>HU Brasil</h3><p class="para">Enfermeiro assistencial da HU Brasil, a antiga Ebserh, banca FGV. Segue o edital de 2024; o novo ainda não foi publicado.</p>
       <ul><li><b>387</b>temas</li><li><b>7.274</b>questões</li><li class="linha">Só o que está no edital de enfermeiro</li></ul>
-      <p class="preco"><span data-preco="cidade-hu">R$ 49,90</span><small>1 ano de acesso, em até 2 aparelhos</small></p>
+      <p class="preco"><span data-preco="cidade-hu">R$ 49,90</span><small class="lanc" data-lanc="cidade-hu" hidden></small><small>1 ano de acesso, em até 2 aparelhos</small></p>
       <a class="btn" href="loja.html?p=cidade-hu">Comprar a cidade HU Brasil</a></article>
   </div>
 </div></section>
@@ -254,6 +255,12 @@ document.getElementById('ano').textContent=new Date().getFullYear();
 fetch('https://vdn-loja.nomeadodescomplicado.workers.dev/produtos').then(r=>r.json()).then(cat=>{
   document.querySelectorAll('[data-preco]').forEach(e=>{
     const p=cat[e.dataset.preco]; if(p&&p.preco) e.textContent=p.preco.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  });
+  document.querySelectorAll('[data-lanc]').forEach(e=>{
+    const p=cat[e.dataset.lanc]; if(!p||!p.emPromocao||!p.promoAte) return;
+    const dia=new Date(p.promoAte).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'});
+    e.textContent='Preço de lançamento até '+dia+'. Depois, '+p.precoDe.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    e.hidden=false;
   });
 }).catch(()=>{});</script>
 </body>

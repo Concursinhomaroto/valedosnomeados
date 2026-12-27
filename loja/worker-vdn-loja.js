@@ -28,6 +28,7 @@
  *   GET  /cidade/jogo       ?pedido&aparelho               -> o jogo (R2, só para aparelho liberado)
  *   GET  /cidade/progresso  ?pedido&aparelho               -> progresso guardado (cabeçalho X-Rev)
  *   POST /cidade/progresso  ?pedido&aparelho&base=REV      -> grava, se ninguém gravou antes (senão 409)
+ *   POST /emails-pendentes  -> manda o link a quem comprou e ainda não recebeu o e-mail
  *   POST /cidade/enviar     ?arquivo=cidade-x.html.gz -> põe o arquivo no R2; só aceita os que têm o sha256 escrito em PRODUTOS ou PDFS_NOVOS
  *   GET  /cidade/liberar    ?pedido&adminKey=...           -> zera os aparelhos de uma compra
  * Aparelhos e progresso ficam no R2, não no KV: o KV grátis só aceita 1.000 gravações por dia no
@@ -62,7 +63,7 @@ const PACOTE = {
 // Cidades 3D. dias = quanto dura o acesso, contado do pagamento. aparelhos = quantos podem usar o mesmo link.
 // trocas = quantas vezes a pessoa mesma pode tirar um aparelho para pôr outro a cada 30 dias. Precisa existir:
 // o Safari apaga o que o site guardou depois de uma semana sem uso, e aí o mesmo iPad volta como se fosse novo.
-const CIDADE = { tipo: 'cidade', preco: 49.90, precoDe: 49.90, promoAte: null, dias: 365, aparelhos: 2, trocas: 4 };
+const CIDADE = { tipo: 'cidade', preco: 29.90, precoDe: 49.90, promoAte: PROMO_ATE, dias: 365, aparelhos: 2, trocas: 4 };
 const PRODUTOS = {
   cofen: PACOTE, corensp: PACOTE,
   'cidade-conselhos': { ...CIDADE, titulo: 'Cidade 3D Conselhos: COFEN e COREN', jogo: 'cidade-conselhos.html.gz', bytes: 13195293,
@@ -129,18 +130,34 @@ async function conferirPagamento(env, pedido) {
   pedido.pagoEm = new Date().toISOString();
   await env.PEDIDOS.put('p:' + pedido.id, JSON.stringify(pedido));
   await env.PEDIDOS.put('v:' + pedido.pagoEm + ':' + pedido.id, '1'); // índice das vendas
+  await env.PEDIDOS.put('m:' + pedido.id, '1'); // fila: sai daqui só quando o e-mail for aceito
   await enviarEmail(env, pedido);
+  await enviarPendentes(env, 5);
   return pedido;
+}
+
+// Manda o que ficou na fila: compra feita antes de a chave existir, ou com o Resend fora do ar.
+// Só escreve para o e-mail da própria compra e só uma vez, então a rota pode ser chamada por qualquer um.
+async function enviarPendentes(env, limite) {
+  if (!env.RESEND_API_KEY) return { ligado: false, enviados: 0 };
+  let enviados = 0;
+  const fila = await env.PEDIDOS.list({ prefix: 'm:', limit: limite });
+  for (const k of fila.keys) {
+    const p = await pegarPedido(env, k.name.slice(2));
+    if (p && p.pago && !p.emailEm && await enviarEmail(env, p)) enviados++;
+    else if (!p || p.emailEm) await env.PEDIDOS.delete(k.name);
+  }
+  return { ligado: true, enviados };
 }
 
 const linkDo = p => `https://valedosnomeados.com.br/${PRODUTOS[p.produto].jogo ? 'cidade' : 'loja'}.html?pedido=${p.id}`;
 
 async function enviarEmail(env, pedido) {
-  if (!env.RESEND_API_KEY) return;
+  if (!env.RESEND_API_KEY) return false;
   const prod = PRODUTOS[pedido.produto];
   const link = linkDo(pedido);
   try {
-    await fetch('https://api.resend.com/emails', {
+    const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       // O aviso do Mercado Pago e a página conferem o pagamento quase juntos: a chave evita dois e-mails iguais.
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': 'entrega-' + pedido.id },
@@ -150,7 +167,12 @@ async function enviarEmail(env, pedido) {
         html: `<p>Olá, ${pedido.nome.replace(/[<>&]/g, '')}! Pagamento confirmado.</p><p><a href="${link}">${prod.jogo ? 'Clique aqui para entrar na sua cidade' : 'Clique aqui para baixar seu material'}</a></p><p>Guarde este e-mail: ${prod.jogo ? 'o link é só seu e vale até ' + new Date(fimDo(pedido)).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'o link continua valendo'}.</p>`,
       }),
     });
-  } catch (e) { /* o download na página continua funcionando sem o e-mail */ }
+    if (!r.ok) return false;
+    pedido.emailEm = new Date().toISOString();
+    await env.PEDIDOS.put('p:' + pedido.id, JSON.stringify(pedido));
+    await env.PEDIDOS.delete('m:' + pedido.id);
+    return true;
+  } catch (e) { return false; /* a página continua entregando; o pedido segue na fila do e-mail */ }
 }
 
 // ---------- Cidades 3D ----------
@@ -296,8 +318,8 @@ export default {
       if (!p) return json(req, { error: 'Pedido não encontrado' }, 404);
       p = await conferirPagamento(env, p);
       const prod = PRODUTOS[p.produto];
-      if (prod.jogo) return json(req, { pago: p.pago, titulo: prod.titulo, tipo: 'cidade', produto: p.produto, aparelhos: prod.aparelhos, ate: p.pago ? fimDo(p) : null, arquivos: [] });
-      return json(req, { pago: p.pago, titulo: prod.titulo, arquivos: p.pago ? prod.arquivos.map((a, i) => ({ i, nome: a.nome })) : [] });
+      if (prod.jogo) return json(req, { pago: p.pago, emailEnviado: !!p.emailEm, titulo: prod.titulo, tipo: 'cidade', produto: p.produto, aparelhos: prod.aparelhos, ate: p.pago ? fimDo(p) : null, arquivos: [] });
+      return json(req, { pago: p.pago, emailEnviado: !!p.emailEm, titulo: prod.titulo, arquivos: p.pago ? prod.arquivos.map((a, i) => ({ i, nome: a.nome })) : [] });
     }
 
     if (url.pathname === '/baixar' && req.method === 'GET') {
@@ -333,6 +355,8 @@ export default {
       }
       return new Response('ok'); // sempre 200, senão o MP reenvia sem parar
     }
+
+    if (url.pathname === '/emails-pendentes' && req.method === 'POST') return json(req, await enviarPendentes(env, 20));
 
     if (url.pathname === '/vendas' && req.method === 'GET') {
       if (!env.ADMIN_KEY || url.searchParams.get('adminKey') !== env.ADMIN_KEY) return new Response('Não autorizado', { status: 401 });

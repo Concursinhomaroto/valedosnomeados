@@ -68,7 +68,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
     <form id="f" class="card">
       <label for="nome">Seu nome</label>
       <input id="nome" autocomplete="name" required maxlength="60">
-      <label for="email">Seu e-mail (para o recibo do Mercado Pago)</label>
+      <label for="email">Seu e-mail (o link do seu acesso vai para ele)</label>
       <input id="email" type="email" autocomplete="email" required maxlength="120">
       <button id="b-gerar" type="submit">Gerar Pix</button>
       <div class="msg erro" id="e-form" hidden></div>
@@ -96,8 +96,8 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
     <div class="card" id="guardar">
       <strong>Guarde seu link de acesso</strong>
       <p class="msg" style="margin:6px 0 10px" id="b-guarde">Ele não expira. Com ele você baixa o material de novo quando quiser, em qualquer aparelho.</p>
+      <p class="msg" style="margin:0 0 10px" id="b-email"></p>
       <button id="b-link" type="button">Copiar meu link</button>
-      <a class="btn sec" id="b-mail" href="#">Enviar o link para meu e-mail</a>
       <a class="btn sec" id="b-zap" href="#" target="_blank" rel="noopener">Enviar para meu WhatsApp</a>
     </div>
     <p class="msg">Qualquer dúvida, é só chamar no Instagram.</p>
@@ -136,11 +136,10 @@ function entregarCidade(d){
   $('b-guarde').textContent = 'Ele é só seu: abre em até ' + d.aparelhos + ' aparelhos e vale até ' + fim + '.';
 }
 
-// Link permanente do pedido: copiar, mandar por e-mail (app de e-mail do cliente) ou WhatsApp.
+// Link permanente do pedido: copiar ou mandar pelo WhatsApp. O e-mail sai sozinho do servidor.
 function prepararLink(cidade){
   const link = location.origin + (cidade ? location.pathname.replace(/[^/]*$/, 'cidade.html') : location.pathname) + '?pedido=' + pedido;
   const txt = (cidade ? 'Minha cidade 3D do Vale dos Nomeados: ' : 'Meu acesso ao material Vale dos Nomeados: ') + link;
-  $('b-mail').href = 'mailto:?subject=' + encodeURIComponent('Meu acesso ao material Vale dos Nomeados') + '&body=' + encodeURIComponent(txt);
   $('b-zap').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
   $('b-link').onclick = () => navigator.clipboard.writeText(link).then(() => { $('b-link').textContent = 'Link copiado ✅'; }).catch(() => prompt('Copie seu link:', link));
 }
@@ -164,6 +163,8 @@ async function checar(){
       });
       if(d.tipo === 'cidade') entregarCidade(d);
       prepararLink(d.tipo === 'cidade');
+      // Só diz "enviamos" quando o servidor confirmou o envio; antes disso, o e-mail está na fila.
+      $('b-email').textContent = d.emailEnviado ? 'Enviamos este link também para o e-mail da compra. Se não achar, olhe no spam.' : 'O link também vai para o e-mail da compra. Se demorar, use os botões abaixo.';
       mostrar('s-baixar');
       if(window.gtag) gtag('event', 'purchase_pix');
     }
