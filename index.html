@@ -208,12 +208,6 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
 .auth-divider{font-size:14px;color:var(--suave)}
 .auth-terms{font-size:13px;color:var(--suave);text-align:center;line-height:1.5}
 
-/* O aviso de cookies é o mesmo das outras páginas (roxo); aqui ele acompanha as cores novas. */
-#cookie-banner{background:#0f2130!important;border-top-color:#2b4a62!important}
-#cookie-banner span,#cookie-banner a{color:#cfe0ec!important}
-#cookie-decline{background:transparent!important;border-color:#35556f!important;color:#eaf4fb!important}
-#cookie-accept{background:#4cc4f7!important;color:#04131e!important}
-
 @media(max-width:900px){
   .topo nav{display:none}.sec{padding:68px 0}
   .escolha,.mapa-g,.passo,.passo:nth-child(even),.duas{grid-template-columns:1fr;gap:34px}.duas{gap:16px}
@@ -393,7 +387,7 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
   <div class="rod">
     <p class="assina"><svg class="ic " aria-hidden="true"><use href="#ic-vale"/></svg>Do edital à nomeação, um dia de cada vez.</p>
     <p>O Vale dos Nomeados é uma plataforma independente. Não tem vínculo com COFEN, COREN‑SP, COREN‑DF, HU Brasil (Ebserh), Gran ou bancas. Confira sempre o edital oficial.</p>
-    <nav aria-label="Outras páginas"><a href="loja.html?p=cofen">Material em PDF</a><a href="app/" onclick="return openAuthModal('login','app/')">Entrar</a></nav>
+    <nav aria-label="Outras páginas"><a href="hu.html">HU Brasil para enfermeiro</a><a href="loja.html?p=cofen">Material em PDF</a><a href="app/" onclick="return openAuthModal('login','app/')">Entrar</a></nav>
   </div>
   <div class="footer-legal">
     <p>© <span id="footer-year"></span> Vale dos Nomeados. CNPJ: 62.501.336/0001-95. Todos os direitos reservados. A propriedade intelectual desta plataforma — incluindo marca, layout, código-fonte e conteúdo — é protegida pela Lei de Propriedade Industrial (Lei nº 9.279/1996) e pela Lei de Direitos Autorais (Lei nº 9.610/1998). Reprodução, cópia ou uso não autorizado é proibido.</p>
@@ -741,7 +735,11 @@ function authForgotPassword(){
 (function autoOpenAuthFromQuery(){
   if(LP_INITIAL_QUERY.get('abrirCadastro')==='1'){
     const origem=LP_INITIAL_QUERY.get('origem')||'';
-    const redirect='app/'+(origem?('?origem='+encodeURIComponent(origem)):'');
+    const q=new URLSearchParams();
+    if(origem)q.set('origem',origem);
+    // prova escolhida no diagnóstico (quiz.html): segue para o app já abrir o plano certo
+    const prova=LP_INITIAL_QUERY.get('prova')||'';if(prova)q.set('prova',prova);
+    const redirect='app/'+(String(q)?'?'+q:'');
     setTimeout(()=>openAuthModal('signup',redirect),80);
   }
 })();

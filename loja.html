@@ -7,42 +7,47 @@
 <meta name="description" content="Infográficos, cadernos de questões, gabarito comentado e macetes para concursos de Enfermagem. Pague no Pix e baixe na hora.">
 <meta property="og:title" content="Material completo de estudo — Vale dos Nomeados">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#08121c">
+<link rel="icon" href="icons/favicon32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--fundo:#0e1630;--card:#1a2547;--borda:#2f3d6b;--texto:#f2f5ff;--suave:#aab6dc;--verde:#2ec4a6;--ouro:#f5b94a;--erro:#ff8a8a}
+@font-face{font-family:'Oxanium';src:url(landing-assets/oxanium.woff2) format('woff2');font-weight:200 800;font-display:swap}
+/* Mesmas cores da página inicial. Aqui muda só a aparência: a compra é o script lá embaixo. */
+:root{--fundo:#08121c;--card:#0f2130;--borda:#21394d;--texto:#eaf4fb;--suave:#a9c3d4;--verde:#5fd7a0;--ouro:#ffb84d;--erro:#ff9b9b}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Sora',sans-serif;background:var(--fundo);color:var(--texto);line-height:1.55;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.55;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
 main{width:100%;max-width:480px}
-.marca{font-size:13px;font-weight:700;color:var(--verde);letter-spacing:.04em;margin-bottom:14px}
-h1{font-size:26px;line-height:1.2;margin-bottom:8px}
-.sub{color:var(--suave);font-size:14px;margin-bottom:18px}
+.marca{display:flex;align-items:center;gap:9px;font:700 17px 'Oxanium','Inter',sans-serif;color:var(--texto);text-decoration:none;margin-bottom:26px}
+.marca svg{width:26px;height:26px}
+h1{font-family:'Oxanium','Inter',sans-serif;font-size:27px;line-height:1.2;margin-bottom:8px}
+.sub{color:var(--suave);font-size:15px;margin-bottom:18px}
 .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:18px;margin-bottom:14px}
-.preco{font-size:34px;font-weight:800;color:var(--ouro)}
-.promo{font-size:12px;font-weight:700;color:var(--verde);margin-bottom:2px}.promo span{color:var(--suave)}
+.preco{font-family:'Oxanium','Inter',sans-serif;font-size:38px;font-weight:700;color:var(--ouro)}
+.promo{font-size:13px;font-weight:700;color:var(--verde);margin-bottom:2px}.promo span{color:var(--suave)}
 .preco small{font-size:13px;color:var(--suave);font-weight:600}
 ul{list-style:none;margin:10px 0 0}
-li{padding:4px 0 4px 24px;position:relative;font-size:14px}
+li{padding:4px 0 4px 24px;position:relative;font-size:15px}
 li::before{content:'✓';position:absolute;left:0;color:var(--verde);font-weight:800}
-label{display:block;font-size:12px;font-weight:700;color:var(--suave);margin:12px 0 4px}
-input{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--borda);background:#0e1630;color:var(--texto);font:inherit;font-size:16px}
-button,.btn{display:block;width:100%;text-align:center;text-decoration:none;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--ouro);color:#1b1500;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+label{display:block;font-size:14px;font-weight:700;color:var(--suave);margin:12px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--borda);background:#08121c;color:var(--texto);font:inherit;font-size:16px}
+button,.btn{display:block;width:100%;text-align:center;text-decoration:none;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--ouro);color:#1d1203;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
 .btn.sec{background:transparent;border:1.5px solid var(--borda);color:var(--texto)}
-textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px solid var(--borda);background:#0e1630;color:var(--suave);font-family:monospace;font-size:12px;word-break:break-all}
+textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px solid var(--borda);background:#08121c;color:var(--suave);font-family:monospace;font-size:12px;word-break:break-all}
 .qr{display:block;margin:0 auto 12px;width:210px;height:210px;background:#fff;border-radius:12px;padding:8px}
-.msg{font-size:13px;color:var(--suave);margin-top:10px;text-align:center}
+.msg{font-size:14px;color:var(--suave);margin-top:10px;text-align:center}
 .erro{color:var(--erro)}
 .ok{color:var(--verde);font-weight:700}
-.rodape{font-size:11px;color:var(--suave);text-align:center;margin-top:20px}
+.rodape{font-size:14px;color:var(--suave);text-align:center;margin-top:20px}
 .rodape a{color:var(--suave)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <div class="marca">VALE DOS NOMEADOS</div>
+  <a class="marca" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
 
   <!-- Passo 1: produto + dados -->
   <section id="s-produto" hidden>
@@ -100,7 +105,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
 
   <section id="s-erro" hidden><h1>Ops</h1><p class="sub" id="m-erro"></p></section>
 
-  <p class="rodape"><a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></p>
+  <p class="rodape"><a href="index.html">Conhecer a plataforma</a> · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></p>
 </main>
 <script>
 // Endereço do Worker da loja (ver loja/worker-vdn-loja.js). Trocar após publicar o Worker.

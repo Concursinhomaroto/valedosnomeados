@@ -43,12 +43,12 @@
     if (document.getElementById('cookie-banner')) return;
     var el = document.createElement('div');
     el.id = 'cookie-banner';
-    el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#1a1830;border-top:1px solid #332f54;padding:16px 20px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;font-family:Inter,system-ui,-apple-system,sans-serif;box-shadow:0 -8px 24px rgba(0,0,0,.4);';
+    el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#0f2130;border-top:1px solid #2b4a62;padding:16px 20px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;font-family:Inter,system-ui,-apple-system,sans-serif;box-shadow:0 -8px 24px rgba(0,0,0,.4);';
     el.innerHTML =
-      '<span style="font-size:13px;color:#c4b5fd;max-width:640px;line-height:1.5">🍪 Usamos cookies pra entender como você usa o site e melhorar sua experiência. <a href="privacidade.html" style="color:#a78bfa;text-decoration:underline">Saiba mais</a>.</span>' +
+      '<span style="font-size:13px;color:#cfe0ec;max-width:640px;line-height:1.5">🍪 Usamos cookies pra entender como você usa o site e melhorar sua experiência. <a href="privacidade.html" style="color:#4cc4f7;text-decoration:underline">Saiba mais</a>.</span>' +
       '<span style="display:flex;gap:8px;flex-shrink:0">' +
-      '<button id="cookie-decline" style="padding:9px 16px;border-radius:10px;border:1.5px solid #332f54;background:#201d38;color:#ede9fe;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">Recusar</button>' +
-      '<button id="cookie-accept" style="padding:9px 18px;border-radius:10px;border:none;background:linear-gradient(135deg,#a78bfa,#8b5cf6);color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">Aceitar</button>' +
+      '<button id="cookie-decline" style="padding:9px 16px;border-radius:10px;border:1.5px solid #2b4a62;background:transparent;color:#eaf4fb;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">Recusar</button>' +
+      '<button id="cookie-accept" style="padding:9px 18px;border-radius:10px;border:none;background:#4cc4f7;color:#04131e;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">Aceitar</button>' +
       '</span>';
     document.body.appendChild(el);
     document.getElementById('cookie-accept').onclick = function () {

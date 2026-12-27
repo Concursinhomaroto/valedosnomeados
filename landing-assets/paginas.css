@@ -1,0 +1,82 @@
+/* Visual das páginas públicas menores (HU Brasil, diagnóstico, loja de PDF, termos, privacidade
+   e avisos). A página inicial tem o CSS dela dentro do próprio arquivo, com as mesmas cores. */
+@font-face{font-family:'Oxanium';src:url(oxanium.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--bg:#08121c;--bg2:#0c1a27;--panel:#0f2130;--linha:#21394d;--texto:#eaf4fb;--suave:#a9c3d4;--gelo:#4cc4f7;--ambar:#ffb84d;--escuro:#1d1203;--verde:#5fd7a0;--erro:#ff9b9b;
+  --tec:'Oxanium','Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--texto);font:400 17px/1.6 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--gelo)}
+h1,h2,h3{font-family:var(--tec);font-weight:700;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.015em}
+h1 em{font-style:normal;color:var(--ambar)}
+h2{font-size:clamp(25px,3.4vw,36px)}
+h3{font-size:20px}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+.fino{width:min(760px,100% - 40px);margin-inline:auto}
+.sec{padding:72px 0}
+.faixa{background:var(--bg2);border-block:1px solid var(--linha)}
+.intro{color:var(--suave);font-size:18px;max-width:60ch;margin-top:14px}
+.nota{color:var(--suave);font-size:14.5px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:12px 24px;border-radius:12px;border:1px solid transparent;font:700 16px/1.2 'Inter',system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.btn-primary{background:var(--ambar);color:var(--escuro)}
+.btn-primary:hover{background:#ffc873}
+.btn-ghost{background:transparent;border-color:#35556f;color:var(--texto)}
+.btn-ghost:hover{border-color:var(--gelo)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 14px}
+
+.topo{position:sticky;top:0;z-index:40;background:rgba(8,18,28,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--linha)}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.marca{display:flex;align-items:center;gap:10px;font:700 18px var(--tec);color:var(--texto);text-decoration:none;white-space:nowrap}
+.marca svg{width:28px;height:28px;flex:none}
+.topo .volta{color:var(--suave);text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap;padding:10px 0}
+.topo .volta:hover{color:var(--texto)}
+footer{border-top:1px solid var(--linha);padding:32px 0 44px;color:var(--suave);font-size:14px}
+footer p+p{margin-top:8px}
+footer a{color:var(--texto)}
+
+/* HU Brasil */
+.abre{padding:80px 0 72px;background:radial-gradient(760px 420px at 82% 0,rgba(76,196,247,.13),transparent 70%)}
+.nums{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:34px}
+.nums b{display:block;font:700 38px/1 var(--tec);color:var(--gelo);font-variant-numeric:tabular-nums}
+.nums span{font-size:14.5px;color:var(--suave)}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:36px}
+.cx{background:var(--panel);border:1px solid var(--linha);border-radius:18px;padding:26px}
+.cx h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cx h3 span{font:500 14px 'Inter',sans-serif;color:var(--suave);white-space:nowrap}
+.cx ul{list-style:none;margin-top:12px}
+.cx li{padding:9px 0;border-top:1px solid var(--linha);font-size:15.5px;color:#cfe0ec;line-height:1.45}
+.cx li:first-child{border-top:0}
+.faq details{border-bottom:1px solid var(--linha)}
+.faq summary{list-style:none;cursor:pointer;padding:19px 34px 19px 0;font-weight:600;font-size:17px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:26px;width:9px;height:9px;border-right:2px solid var(--gelo);border-bottom:2px solid var(--gelo);transform:rotate(45deg)}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq details p{color:var(--suave);padding:0 34px 20px 0}
+
+/* Termos e privacidade */
+.doc{padding:52px 0 72px}
+.doc h1{font-size:clamp(28px,4vw,38px)}
+.doc .updated{font-size:14.5px;color:var(--suave);margin:8px 0 30px}
+.doc h2{font-size:21px;margin:36px 0 12px}
+.doc p,.doc li{font-size:16px;color:#c3d7e5}
+.doc p+p{margin-top:10px}
+.doc ul{padding-left:20px}
+.doc li{margin-bottom:8px}
+.doc strong{color:var(--texto)}
+.doc .card{background:var(--panel);border:1px solid var(--linha);border-radius:16px;padding:22px 24px}
+
+/* Aviso das provas que não são da saúde */
+.aviso{padding:clamp(60px,14vh,130px) 0}
+
+@media(max-width:760px){
+  .sec{padding:56px 0}.abre{padding:52px 0 56px}
+  .mats{grid-template-columns:1fr}
+  .marca{font-size:16px;gap:8px}.marca svg{width:24px;height:24px}
+  .acoes .btn{flex:1 1 100%}
+}
