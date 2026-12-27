@@ -14,72 +14,170 @@
 <meta property="og:description" content="Uma cidade 3D em que cada matéria mora em um lugar. Edição Conselhos (COFEN e COREN) e edição HU Brasil (Ebserh). R$ 49,90, 1 ano de acesso.">
 <meta property="og:image" content="https://valedosnomeados.com.br/landing-assets/og-cidades.jpg">
 <link rel="canonical" href="https://valedosnomeados.com.br/cidades.html">
-<meta name="theme-color" content="#08121c">
+<meta name="theme-color" content="#ffe6ae">
 <link rel="icon" href="icons/favicon32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/appletouchicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="landing-assets/paginas.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing-assets/faixa-2026.css">
 <style>
-/* A foto da cidade é a abertura: o texto fica embaixo dela, para não tampar o que a pessoa vai comprar. */
-.vista{position:relative;background:#0c1a27}
-.vista img{width:100%;height:min(58vh,560px);object-fit:cover;object-position:50% 42%}
-.vista::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,var(--bg))}
-.abre2{position:relative;margin-top:-56px;padding-bottom:64px}
-.edicoes{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
-.ed{background:var(--panel);border:1px solid var(--linha);border-radius:18px;padding:22px;display:flex;flex-direction:column}
-.ed>img{border-radius:12px;width:100%}
-.ed h3{font-size:26px;margin-top:20px}
-.ed .para{color:var(--suave);margin-top:6px}
-.ed ul{list-style:none;margin:16px 0 20px}
-.ed li{padding:9px 0;border-top:1px solid var(--linha);font-size:15.5px;color:#cfe0ec}
-.ed li b{color:var(--gelo);font-family:var(--tec);font-size:18px}
-.preco{margin-top:auto;font:700 40px/1 var(--tec);color:var(--ambar);font-variant-numeric:tabular-nums}
-.preco small{display:block;font:400 14.5px/1.5 'Inter',sans-serif;color:var(--suave);margin-top:8px}
-.ed .btn{width:100%;margin-top:16px}
-.passos{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-.passos ol{list-style:none;margin-top:22px}
-.passos li{padding:16px 0;border-top:1px solid var(--linha)}
-.passos li b{display:block;font:700 19px var(--tec)}
-.passos li span{color:var(--suave)}
-.passos img{width:min(400px,100%);margin-inline:auto}
-@media(max-width:800px){.edicoes,.passos{grid-template-columns:1fr}.passos{gap:32px}.vista img{height:44vh}}
+/* Cartaz de rua (lambe-lambe): cor chapada, letra alta e pesada, sombra dura. Só esta página usa este visual;
+   a inicial continua no azul-noite. Texto sempre escuro sobre amarelo, rosa e verde, e branco só no azul e no preto. */
+:root{--tinta:#15172b;--sol:#ffe6ae;--rosa:#ff8fae;--verde:#7fd9b4;--azul:#3a4bd6;--papel:#fff;
+  --fx-fundo:var(--rosa);--fx-tinta:var(--tinta);--fx-selo:var(--tinta);--fx-selo-tinta:var(--sol);--fx-letra:'Archivo',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--papel);color:var(--tinta);font:500 17px/1.55 'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-weight:900;font-stretch:62%;line-height:.92;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}
+h1{font-size:clamp(66px,10.6vw,152px)}
+h2{font-size:clamp(46px,6.6vw,92px)}
+h3{font-size:clamp(34px,3.6vw,48px)}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.sec{padding:clamp(64px,8vw,112px) 0}
+.intro{font-size:19px;max-width:54ch;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 26px;border:3px solid var(--tinta);background:var(--tinta);color:#fff;font:800 18px/1.15 'Archivo',system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--rosa)}
+.btn.claro{background:#fff;color:var(--tinta)}
+.selo{display:inline-block;padding:9px 15px;background:var(--verde);border:3px solid var(--tinta);font-weight:800;transform:rotate(-2deg)}
+
+.topo{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--tinta)}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}
+.marca{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}
+.marca svg{width:28px;height:28px}
+.topo .volta{padding:11px 16px;background:var(--sol);border:3px solid var(--tinta);font-weight:800;font-size:15.5px;line-height:1.1;text-decoration:none;white-space:nowrap}
+
+.abre{background:var(--sol);overflow:hidden;--pe:clamp(84px,8vw,112px);padding:clamp(34px,5vw,66px) 0 var(--pe)}
+.abre .wrap{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,4vw,60px);align-items:center}
+.abre h1{margin-top:20px}
+.acoes{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+.nota{margin-top:16px;font-size:16px}
+.cartaz{position:relative;align-self:end;margin:0 14px 0 0}
+.cartaz .foto{border:4px solid var(--tinta);box-shadow:14px 14px 0 var(--rosa);transform:rotate(1.6deg);aspect-ratio:1/1.08;width:100%;object-fit:cover;object-position:52% 40%}
+.cartaz .gente{position:absolute;right:-5%;bottom:calc(16px - var(--pe));width:58%} /* o pé da figura fica escondido atrás da faixa */
+.cartaz .bola{position:absolute;left:-5%;top:-6%;width:min(158px,37%);aspect-ratio:1;border-radius:50%;background:var(--azul);color:#fff;border:4px solid var(--tinta);display:grid;place-content:center;text-align:center;transform:rotate(-9deg);font-weight:800;font-size:clamp(13.5px,1.5vw,16px);line-height:1.1}
+.cartaz .bola b{display:block;font-size:2.5em;font-weight:900;font-stretch:62%;line-height:.95}
+.faixa-lugar{margin-top:-34px;overflow-x:clip;position:relative;z-index:3}
+
+.mapa{background:#fff;padding-top:clamp(56px,7vw,96px)}
+.mapa-g{display:grid;grid-template-columns:1.5fr 1fr;margin-top:34px;border:4px solid var(--tinta);box-shadow:12px 12px 0 var(--azul)}
+.planta{position:relative;border-right:4px solid var(--tinta)}
+.planta img{width:100%;height:100%;aspect-ratio:5/4;object-fit:fill}
+.pino{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid var(--tinta);border-radius:50%;background:var(--sol);cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.pino svg{width:22px;height:22px;fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pino:hover{transform:scale(1.12)}
+.pino[aria-pressed=true]{background:var(--rosa);transform:scale(1.22);z-index:2}
+.lugar{display:flex;flex-direction:column;background:var(--sol)}
+.lugar img{width:100%;aspect-ratio:10/7;object-fit:cover;border-bottom:4px solid var(--tinta)}
+.lugar div{padding:22px 24px 26px}
+.lugar p{margin-top:10px;font-size:18px}
+.lugar small{display:block;margin-top:10px;font-size:15px}
+
+.jogo{background:var(--verde);border-block:4px solid var(--tinta)}
+.jogo-g{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(28px,4vw,56px);align-items:center}
+.jogo .sala{margin-top:28px;border:4px solid var(--tinta);width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 72%}
+.caso{background:#fff;border:4px solid var(--tinta);box-shadow:12px 12px 0 var(--tinta);padding:clamp(20px,2.6vw,32px)}
+.caso .hora{display:flex;justify-content:space-between;font-weight:800;font-size:16px}
+.caso .cena{margin-top:12px;font-size:19px}
+.caso .perg{margin-top:12px;font-weight:800;font-size:22px;line-height:1.25}
+.caso ul{list-style:none;margin-top:16px;display:grid;gap:10px}
+.caso li button{width:100%;min-height:54px;padding:12px 16px;text-align:left;background:#fff;border:3px solid var(--tinta);color:inherit;font:700 17px/1.3 'Archivo',system-ui,sans-serif;cursor:pointer}
+.caso li button:hover:not(:disabled){background:var(--sol)}
+.caso li button.certa{background:var(--verde)}
+.caso li button.errada{background:#ffd0d8;text-decoration:line-through}
+.caso .volta-r{margin-top:16px;padding-top:16px;border-top:3px solid var(--tinta)}
+.caso .btn{margin-top:14px;width:100%}
+
+.como{background:var(--azul);color:#fff}
+.como .g{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,68px);align-items:center}
+.como ol{list-style:none;margin-top:28px}
+.como li{padding:18px 0;border-top:3px solid #fff}
+.como li b{display:block;font-weight:800;font-size:22px;line-height:1.2}
+.como li span{display:block;margin-top:5px}
+.como img{width:min(420px,100%);margin-inline:auto;border:4px solid var(--tinta);box-shadow:12px 12px 0 var(--sol);transform:rotate(1.4deg)}
+.como :focus-visible{outline-color:#fff}
+
+.edicoes{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:40px}
+.ed{border:4px solid var(--tinta);box-shadow:12px 12px 0 var(--tinta);padding:clamp(20px,2.6vw,32px);display:flex;flex-direction:column;background:var(--rosa)}
+.ed+.ed{background:var(--sol)}
+.ed>img{border:4px solid var(--tinta);width:100%}
+.ed h3{font-size:clamp(50px,6vw,80px);margin-top:24px}
+.ed .para{margin-top:10px}
+.ed ul{list-style:none;display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 34px;margin:20px 0}
+.ed li b{display:block;font-weight:900;font-stretch:62%;font-size:52px;line-height:1}
+.ed li.linha{grid-column:1/-1;margin-top:10px;font-weight:700}
+.preco{margin-top:auto;padding-top:18px;border-top:3px solid var(--tinta);font-weight:900;font-stretch:62%;font-size:74px;line-height:.95}
+.preco small{display:block;font:600 16.5px/1.4 'Archivo',system-ui,sans-serif;font-stretch:100%;margin-top:8px}
+.ed .btn{width:100%;margin-top:18px}
+
+.faq{background:#fff;border-top:4px solid var(--tinta)}
+.faq .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,70px);align-items:start}
+details{border-top:3px solid var(--tinta)}details:last-of-type{border-bottom:3px solid var(--tinta)}
+summary{padding:18px 34px 18px 0;font-weight:800;font-size:19px;line-height:1.3;cursor:pointer;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:10px;font-size:30px;font-weight:800}
+details[open] summary::after{content:"\2212"}
+details p{padding:0 0 20px;max-width:62ch}
+footer{background:var(--tinta);color:#fff;padding:36px 0 46px;font-size:15px}
+footer p+p{margin-top:8px}
+
+@media(max-width:860px){
+  .abre .wrap,.mapa-g,.jogo-g,.como .g,.edicoes,.faq .wrap{grid-template-columns:minmax(0,1fr)}
+  .cartaz{margin:22px 16px 0 8px}.cartaz .foto{aspect-ratio:1/1}
+  .planta{border-right:0;border-bottom:4px solid var(--tinta)}
+  .edicoes{gap:44px;margin-right:10px}.mapa-g,.caso{margin-right:10px}
+  .acoes .btn{width:100%}
+}
+@media(max-width:560px){h1{font-size:21.5vw}.pino{width:38px;height:38px;margin:-19px 0 0 -19px}.pino svg{width:19px;height:19px}.marca{font-size:16.5px}.marca svg{width:24px;height:24px}.topo .volta{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="topo"><div class="wrap">
   <a class="marca" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
-  <a class="volta" href="#edicoes">Escolher a cidade</a>
+  <a class="volta" href="#edicoes">Ver preço</a>
 </div></header>
 
 <main>
-<div class="vista"><img src="landing-assets/cidade-vista.webp" width="1500" height="900" alt="Vista da cidade 3D: praça com chafariz, Hospital Tropicália ao fundo e Palácio das Leis na frente"></div>
-<section class="abre2"><div class="wrap">
-  <h1>Estude andando<br><em>por uma cidade.</em></h1>
-  <p class="intro">Na Tropicália, cada matéria mora em um lugar. Você entra no prédio, fala com o professor, lê a aula em pontos curtos e responde questões ali mesmo.</p>
-  <div class="acoes"><a class="btn btn-primary" href="#edicoes">Escolher a minha cidade</a></div>
-  <p class="nota">Um pagamento só, por Pix. Abre no navegador do celular, do tablet ou do computador.</p>
-</div></section>
-
-<section class="sec faixa" id="edicoes"><div class="wrap">
-  <h2>Qual é a sua prova?</h2>
-  <p class="intro">São duas edições. Cada uma com os assuntos da prova dela.</p>
-  <div class="edicoes">
-    <article class="ed"><img src="landing-assets/cidade-conselhos-lugares.webp" width="948" height="842" loading="lazy" alt="Quatro lugares da cidade: Palácio das Leis, UTI, sala de vacina e maternidade">
-      <h3>Conselhos</h3><p class="para">Enfermeiro Fiscal: COFEN e COREN-SP, banca Quadrix. Serve de base para o COREN-DF, que ainda não tem edital.</p>
-      <ul><li><b>527</b> temas</li><li><b>11.915</b> questões</li><li>COFEN em 28/02/2027 e COREN-SP em 07/03/2027</li></ul>
-      <p class="preco"><span data-preco="cidade-conselhos">R$ 49,90</span><small>1 ano de acesso, em até 2 aparelhos</small></p>
-      <a class="btn btn-primary" href="loja.html?p=cidade-conselhos">Comprar a cidade Conselhos</a></article>
-    <article class="ed"><img src="landing-assets/cidade-hu-lugares.webp" width="948" height="842" loading="lazy" alt="Quatro lugares da cidade: recepção, clínica médica, base do SAMU e hospital da criança">
-      <h3>HU Brasil</h3><p class="para">Enfermeiro assistencial da HU Brasil, a antiga Ebserh, banca FGV. Segue o edital de 2024; o novo ainda não foi publicado.</p>
-      <ul><li><b>387</b> temas</li><li><b>7.274</b> questões</li><li>Só o que está no edital de enfermeiro</li></ul>
-      <p class="preco"><span data-preco="cidade-hu">R$ 49,90</span><small>1 ano de acesso, em até 2 aparelhos</small></p>
-      <a class="btn btn-primary" href="loja.html?p=cidade-hu">Comprar a cidade HU Brasil</a></article>
+<section class="abre"><div class="wrap">
+  <div>
+    <span class="selo">Para concurso de enfermagem</span>
+    <h1>Estude andando por uma cidade</h1>
+    <p class="intro">Na Tropicália, cada matéria mora em um lugar. Você entra no prédio, fala com o professor, lê a aula em pontos curtos e responde questões ali mesmo.</p>
+    <div class="acoes"><a class="btn" href="#edicoes">Escolher a minha cidade</a><a class="btn claro" href="#jogar">Resolver um caso agora</a></div>
+    <p class="nota">Um pagamento só, por Pix. Abre no navegador do celular, do tablet ou do computador.</p>
+  </div>
+  <div class="cartaz">
+    <img class="foto" src="landing-assets/cidade-cartaz.webp" width="1200" height="750" alt="Vista da cidade 3D, com a praça, o chafariz e o Hospital Tropicália">
+    <img class="gente" src="landing-assets/cidade-enfermeira.webp" width="620" height="993" alt="Íris, enfermeira do Hospital da Criança, personagem da cidade, com a prancheta na mão">
+    <p class="bola">até<b>17</b>prédios</p>
   </div>
 </div></section>
 
-<section class="sec"><div class="wrap passos">
+<div class="faixa-lugar"><div class="fx" data-faixa2026 role="region" aria-label="Atualizações 2026"></div></div>
+
+<section class="sec mapa"><div class="wrap">
+  <h2>Toque em um prédio</h2>
+  <p class="intro">É assim que você acha o assunto: pelo lugar onde ele acontece. As imagens são da própria cidade.</p>
+  <div class="mapa-g">
+    <div class="planta"><img src="landing-assets/cidade-mapa.webp" width="1300" height="1040" loading="lazy" alt="Mapa da cidade vista de cima"><div id="pinos"></div></div>
+    <div class="lugar" aria-live="polite"><img id="lg-foto" src="landing-assets/cidade-sala-h2.webp" width="760" height="532" loading="lazy" alt="Por dentro: Hospital Tropicália"><div><h3 id="lg-nome">Hospital Tropicália</h3><p id="lg-sub">UTI, clínica, cirurgia, central de material, medicamentos e controle de infecção.</p><small id="lg-obs" hidden></small></div></div>
+  </div>
+</div></section>
+
+<section class="sec jogo" id="jogar"><div class="wrap jogo-g">
+  <div><h2>Agora o plantão é seu</h2>
+  <p class="intro">Este caso é da Delegacia Tropicália, onde o Direito Constitucional vira atendimento. São três decisões. Quer tentar?</p>
+  <img class="sala" src="landing-assets/cidade-sala-del.webp" width="760" height="532" loading="lazy" alt="Por dentro da Delegacia Tropicália"></div>
+  <div class="caso" id="caso" aria-live="polite"></div>
+</div></section>
+
+<section class="sec como"><div class="wrap g">
   <div><h2>Como é estudar lá dentro</h2>
   <ol><li><b>Você anda até o assunto</b><span>Vacina fica na sala de vacina, droga vasoativa fica na UTI. Com pressa? A lista de assuntos leva direto.</span></li>
   <li><b>Lê a aula por partes</b><span>Pontos numerados e curtos, com um mapa que mostra o assunto inteiro.</span></li>
@@ -88,23 +186,70 @@
   <img src="landing-assets/cidade-conselhos-questao.webp" width="670" height="695" loading="lazy" alt="Tela de uma questão respondida, com a explicação e o cartão da aula embaixo">
 </div></section>
 
-<section class="sec faixa"><div class="fino faq">
-  <h2 style="margin-bottom:18px">Dúvidas comuns</h2>
+<section class="sec" id="edicoes"><div class="wrap">
+  <h2>Qual é a sua prova?</h2>
+  <p class="intro">São duas edições. Cada uma com os assuntos da prova dela.</p>
+  <div class="edicoes">
+    <article class="ed"><img src="landing-assets/cidade-conselhos-lugares.webp" width="948" height="842" loading="lazy" alt="Quatro lugares da cidade: Palácio das Leis, UTI, sala de vacina e maternidade">
+      <h3>Conselhos</h3><p class="para">Enfermeiro Fiscal: COFEN e COREN-SP, banca Quadrix. Serve de base para o COREN-DF, que ainda não tem edital.</p>
+      <ul><li><b>527</b>temas</li><li><b>11.915</b>questões</li><li class="linha">COFEN em 28/02/2027 e COREN-SP em 07/03/2027</li></ul>
+      <p class="preco"><span data-preco="cidade-conselhos">R$ 49,90</span><small>1 ano de acesso, em até 2 aparelhos</small></p>
+      <a class="btn" href="loja.html?p=cidade-conselhos">Comprar a cidade Conselhos</a></article>
+    <article class="ed"><img src="landing-assets/cidade-hu-lugares.webp" width="948" height="842" loading="lazy" alt="Quatro lugares da cidade: recepção, clínica médica, base do SAMU e hospital da criança">
+      <h3>HU Brasil</h3><p class="para">Enfermeiro assistencial da HU Brasil, a antiga Ebserh, banca FGV. Segue o edital de 2024; o novo ainda não foi publicado.</p>
+      <ul><li><b>387</b>temas</li><li><b>7.274</b>questões</li><li class="linha">Só o que está no edital de enfermeiro</li></ul>
+      <p class="preco"><span data-preco="cidade-hu">R$ 49,90</span><small>1 ano de acesso, em até 2 aparelhos</small></p>
+      <a class="btn" href="loja.html?p=cidade-hu">Comprar a cidade HU Brasil</a></article>
+  </div>
+</div></section>
+
+<section class="sec faq"><div class="wrap">
+  <h2>Dúvidas comuns</h2><div>
   <details><summary>Como recebo depois de pagar?</summary><p>Assim que o Pix é confirmado, a tela mostra o botão para entrar e o seu link de acesso. Guarde esse link: é com ele que você entra. Não precisa criar conta nem senha.</p></details>
   <details><summary>Em quantos aparelhos funciona?</summary><p>Em até 2, por exemplo o celular e o computador. Se trocar de aparelho, você mesmo libera a vaga do antigo, até 4 vezes por mês.</p></details>
   <details><summary>Precisa de internet?</summary><p>Na primeira vez, sim: a cidade é baixada para o aparelho (cerca de 7 MB). Depois ela abre mais rápido, e o progresso é enviado quando houver internet.</p></details>
   <details><summary>O meu aparelho aguenta?</summary><p>É um ambiente 3D, então aparelhos muito antigos podem ficar lentos. Celulares, tablets e computadores dos últimos anos, com o navegador atualizado, são o ideal.</p></details>
   <details><summary>A cidade faz parte da assinatura da plataforma?</summary><p>Não. São dois produtos separados: a cidade é para aprender o conteúdo, e a <a href="index.html">plataforma</a> organiza o seu dia de estudo e as revisões.</p></details>
   <details><summary>E se o edital mudar?</summary><p>O conteúdo segue os editais citados aqui. Confira sempre o edital oficial da sua prova.</p></details>
-  <div class="acoes"><a class="btn btn-primary" href="#edicoes">Escolher a minha cidade</a></div>
-</div></section>
+  <div class="acoes"><a class="btn" href="#edicoes">Escolher a minha cidade</a></div>
+</div></div></section>
 </main>
 
 <footer><div class="wrap">
   <p>Conteúdo independente, sem vínculo com o COFEN, os COREN, a HU Brasil (Ebserh) ou as bancas.</p>
   <p>© <span id="ano"></span> Vale dos Nomeados. CNPJ: 62.501.336/0001-95. <a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a></p>
 </div></footer>
-<script>document.getElementById('ano').textContent=new Date().getFullYear();
+<script src="landing-assets/faixa-2026.js"></script>
+<script>
+// Mapa: cada pino mostra o prédio por dentro. Posição em % da foto cidade-mapa.webp (mudou a foto, medir de novo).
+{const P=[
+ ['h2',50,35.7,'Hospital Tropicália','UTI, clínica, cirurgia, central de material, medicamentos e controle de infecção.','','M12 6v12M6 12h12'],
+ ['n1',21.6,36.6,'Universidade Ana Néri','Português desde a base, com professor na sala.','Na edição Conselhos, também Raciocínio Lógico e Informática.','M2 9l10-5 10 5-10 5zM6 11.5V17c3 2.5 9 2.5 12 0v-5.5'],
+ ['mat',71,38.3,'Maternidade Mandacaru','Saúde da mulher, gestação, parto e recém-nascido.','','M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 11.5 19 15 12 20z'],
+ ['del',93.5,38.3,'Delegacia Tropicália','Direito Constitucional e Administrativo em casos de plantão.','Só na edição Conselhos.','M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'],
+ ['ubs',7,50.1,'UBS Flor de Caju','Atenção básica, vacina e pré-natal.','','M4 11l8-7 8 7v9H4zM12 12v5M9.5 14.5h5'],
+ ['cap',21,50.1,'CAPS Nise da Silveira','Saúde mental em liberdade.','','M8 14s1.5 2.5 4 2.5S16 14 16 14M9 9.5h.01M15 9.5h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
+ ['sam',79.1,50.5,'Base do SAMU 192','Regulação e atendimento na rua, passo a passo.','','M13 3L5 14h6l-1 7 9-12h-6z'],
+ ['cri',93.5,58,'Hospital da Criança Arara-Azul','Pediatria, puericultura e urgência infantil.','','M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 11h14M12 11v5M12 16l-4 6M12 16l4 6'],
+ ['con',50,80.9,'Palácio das Leis','Cofen e Coren: leis, ética e fiscalização.','','M12 4v16M6 20h12M4 8h16M4 8l-2 6h5zM20 8l-3 6h5z'],
+ ['sec',90.5,79.4,'Secretaria de Saúde','Tudo do SUS: história, leis, redes e políticas.','','M5 21V4h14v17M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4h4v4']];
+const $=i=>document.getElementById(i),pinos=$('pinos');
+const abre=i=>{const p=P[i];$('lg-foto').src='landing-assets/cidade-sala-'+p[0]+'.webp';$('lg-foto').alt='Por dentro: '+p[3];$('lg-nome').textContent=p[3];$('lg-sub').textContent=p[4];$('lg-obs').textContent=p[5];$('lg-obs').hidden=!p[5];[...pinos.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+pinos.innerHTML=P.map(p=>`<button type="button" class="pino" style="left:${p[1]}%;top:${p[2]}%" aria-label="${p[3]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p[6]}"/></svg></button>`).join('');
+[...pinos.children].forEach((b,i)=>b.onclick=()=>abre(i));abre(0);
+
+// Caso de verdade da cidade (O balcão da delegacia, em plantao.js do jogo). [hora, cena, pergunta, opções, certa, explicação]
+const C=[
+ ['13h00','Dona Neuza precisa de uma certidão para se defender em um processo. O atendente cobra 50 reais.','Pode cobrar?',['Sim: todo documento tem taxa','Sim, com desconto para idoso','Não: essa certidão não paga taxa'],2,'Petição e certidão para defender direitos e esclarecer situação pessoal independem do pagamento de taxas (art. 5º, XXXIV).'],
+ ['13h20','Ela também quer reclamar por escrito do atendimento, mas não tem advogado.','O pedido é recebido?',['Sim: petição não exige advogado','Não: só com advogado','Só com duas testemunhas'],0,'O direito de petição é de todos: contra ilegalidade ou abuso de poder, sem taxa e sem advogado.'],
+ ['13h40','Por fim, ela pede quantas viaturas a cidade tem. A informação precisa ser procurada.','Qual é o prazo da Lei de Acesso?',['5 dias, sem prorrogação','20 dias, mais 10 com justificativa','60 dias, mais 60'],1,'Se não der para responder na hora, a Lei 12.527/2011 dá até 20 dias, prorrogáveis por mais 10. A Constituição só diz "no prazo da lei".']];
+let n=0,ok=0;const cx=$('caso');
+const mostra=()=>{const q=C[n];cx.innerHTML=`<p class="hora"><span>${q[0]}</span><span>Decisão ${n+1} de 3</span></p><p class="cena">${q[1]}</p><p class="perg">${q[2]}</p><ul>${q[3].map(o=>`<li><button type="button">${o}</button></li>`).join('')}</ul>`;
+ const bs=[...cx.querySelectorAll('li button')];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs[q[4]].classList.add('certa');if(i===q[4])ok++;else b.classList.add('errada');
+  const r=document.createElement('div');r.className='volta-r';r.innerHTML=`<p><b>${i===q[4]?'Isso mesmo.':'Quase.'}</b> ${q[5]}</p><button type="button" class="btn">${n<2?'Próxima decisão':'Ver como fui'}</button>`;cx.append(r);const v=r.querySelector('button');v.onclick=()=>{n++;n<3?mostra():fim()};v.focus({preventScroll:true})})};
+const fim=()=>{cx.innerHTML=`<h3>${ok} de 3</h3><p class="cena">${ok===3?'Plantão perfeito. Dona Neuza saiu com tudo resolvido.':'Na cidade, o que você erra volta para a revisão até ficar firme.'}</p><a class="btn" href="#edicoes">Escolher a minha cidade</a><button type="button" class="btn claro">Refazer o caso</button>`;cx.querySelector('button').onclick=()=>{n=ok=0;mostra()}};
+mostra();}
+document.getElementById('ano').textContent=new Date().getFullYear();
 // Quem manda no preço é o servidor da loja. O valor escrito na página só aparece se ele não responder.
 fetch('https://vdn-loja.nomeadodescomplicado.workers.dev/produtos').then(r=>r.json()).then(cat=>{
   document.querySelectorAll('[data-preco]').forEach(e=>{
