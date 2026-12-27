@@ -73,8 +73,8 @@ const PRODUTOS = {
 };
 // PDFs em versão nova que podem entrar por /cidade/enviar, cada um com a sua impressão digital.
 const PDFS_NOVOS = {
-  'Legislação Enfermagem.zip': '59ec5d64118cadebdf4856b7f0c92d22b2fb4d08e059e2de0decdd619c6d994f',
-  'Língua Portuguesa.zip': '273b89e42233ddbc7ba8c7b6b46a4da0533577a659e1dd39def07427f10e2002',
+  'Legislação Enfermagem.zip': '99d256575d6e01234433882685edc3f3cd21753b267389da9e7003e4747ea488',
+  'Língua Portuguesa.zip': 'd30832a7c427e1c9178e03640e9ad520e8a115d3e3ef57476e697aaadd9e0e22',
 };
 const vende = p => !!p && (!!p.jogo || (p.arquivos || []).length > 0);
 
