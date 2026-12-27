@@ -8,7 +8,7 @@
  * Variáveis / segredos (Worker → Settings → Variables and Secrets):
  *   MP_ACCESS_TOKEN   (Segredo) mesmo access token de produção do Mercado Pago já usado no vdn-pix
  *   RESEND_API_KEY    (Segredo, OPCIONAL) para mandar o link por e-mail após o pagamento
- *   EMAIL_REMETENTE   (Texto, OPCIONAL) ex.: "Vale dos Nomeados <loja@valedosnomeados.com.br>"
+ *   EMAIL_REMETENTE   (Texto, OPCIONAL) se faltar, sai de entrega@mail.valedosnomeados.com.br
  *   ADMIN_KEY         (Segredo) senha para listar as vendas (GET /vendas?adminKey=...)
  * Bindings:
  *   PEDIDOS  (KV Namespace)  guarda os pedidos
@@ -28,7 +28,7 @@
  *   GET  /cidade/jogo       ?pedido&aparelho               -> o jogo (R2, só para aparelho liberado)
  *   GET  /cidade/progresso  ?pedido&aparelho               -> progresso guardado (cabeçalho X-Rev)
  *   POST /cidade/progresso  ?pedido&aparelho&base=REV      -> grava, se ninguém gravou antes (senão 409)
- *   POST /cidade/enviar     ?arquivo=cidade-x.html.gz -> põe o jogo no R2; só aceita o arquivo com o sha256 escrito em PRODUTOS
+ *   POST /cidade/enviar     ?arquivo=cidade-x.html.gz -> põe o arquivo no R2; só aceita os que têm o sha256 escrito em PRODUTOS ou PDFS_NOVOS
  *   GET  /cidade/liberar    ?pedido&adminKey=...           -> zera os aparelhos de uma compra
  * Aparelhos e progresso ficam no R2, não no KV: o KV grátis só aceita 1.000 gravações por dia no
  * total e pode demorar um minuto para mostrar a gravação em outro lugar.
@@ -69,6 +69,11 @@ const PRODUTOS = {
     sha256: '85c17991ca39310b35b0a6edf05d4ca9519d38e686715afb695a4c7458341d7f' },
   'cidade-hu': { ...CIDADE, titulo: 'Cidade 3D HU Brasil (Ebserh)', jogo: 'cidade-hu-brasil.html.gz', bytes: 13058514,
     sha256: 'e1df41a3d4bd93f09fab0aea79cc678784e3fa9bad6a694048f6b8b4870d2830' },
+};
+// PDFs em versão nova que podem entrar por /cidade/enviar, cada um com a sua impressão digital.
+const PDFS_NOVOS = {
+  'Legislação Enfermagem.zip': '59ec5d64118cadebdf4856b7f0c92d22b2fb4d08e059e2de0decdd619c6d994f',
+  'Língua Portuguesa.zip': '273b89e42233ddbc7ba8c7b6b46a4da0533577a659e1dd39def07427f10e2002',
 };
 const vende = p => !!p && (!!p.jogo || (p.arquivos || []).length > 0);
 
@@ -131,16 +136,17 @@ async function conferirPagamento(env, pedido) {
 const linkDo = p => `https://valedosnomeados.com.br/${PRODUTOS[p.produto].jogo ? 'cidade' : 'loja'}.html?pedido=${p.id}`;
 
 async function enviarEmail(env, pedido) {
-  if (!env.RESEND_API_KEY || !env.EMAIL_REMETENTE) return;
+  if (!env.RESEND_API_KEY) return;
   const prod = PRODUTOS[pedido.produto];
   const link = linkDo(pedido);
   try {
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      // O aviso do Mercado Pago e a página conferem o pagamento quase juntos: a chave evita dois e-mails iguais.
+      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': 'entrega-' + pedido.id },
       body: JSON.stringify({
-        from: env.EMAIL_REMETENTE, to: pedido.email,
-        subject: 'Seu material chegou: ' + prod.titulo,
+        from: env.EMAIL_REMETENTE || 'Vale dos Nomeados <entrega@mail.valedosnomeados.com.br>', to: pedido.email,
+        subject: (prod.jogo ? 'Sua cidade está liberada: ' : 'Seu material chegou: ') + prod.titulo,
         html: `<p>Olá, ${pedido.nome.replace(/[<>&]/g, '')}! Pagamento confirmado.</p><p><a href="${link}">${prod.jogo ? 'Clique aqui para entrar na sua cidade' : 'Clique aqui para baixar seu material'}</a></p><p>Guarde este e-mail: ${prod.jogo ? 'o link é só seu e vale até ' + new Date(fimDo(pedido)).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'o link continua valendo'}.</p>`,
       }),
     });
@@ -174,10 +180,12 @@ async function rotaCidade(req, env, url) {
   const rota = req.method + ' ' + url.pathname;
 
   if (rota === 'POST /cidade/enviar') {
-    const prod = Object.values(PRODUTOS).find(p => p.jogo && p.jogo === q('arquivo'));
-    if (!prod) return new Response('Arquivo desconhecido', { status: 400 });
+    const nome = q('arquivo');
+    const prod = Object.values(PRODUTOS).find(p => p.jogo && p.jogo === nome);
+    const sha256 = prod ? prod.sha256 : Object.hasOwn(PDFS_NOVOS, nome) && PDFS_NOVOS[nome];
+    if (!sha256) return new Response('Arquivo desconhecido', { status: 400 });
     // Não precisa de senha: o R2 confere a impressão digital e recusa qualquer arquivo que não seja exatamente este.
-    const o = await env.ARQUIVOS.put(prod.jogo, req.body, { sha256: prod.sha256, customMetadata: { bytes: String(prod.bytes) } }).catch(() => null);
+    const o = await env.ARQUIVOS.put(nome, req.body, { sha256, ...(prod && { customMetadata: { bytes: String(prod.bytes) } }) }).catch(() => null);
     if (!o) return new Response('O arquivo não é o esperado', { status: 400 });
     return json(req, { ok: true, tamanho: o.size, versao: o.etag });
   }
