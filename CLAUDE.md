@@ -164,7 +164,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   Em conta com `ini`, `temasSemNota` tira do título dos temas o ponto fraco da dona do plano.
 - **Outras páginas públicas (27/12/2026):** `landing-assets/paginas.css` é o visual de `hu.html`, `quiz.html`, `termos.html`, `privacidade.html` e dos avisos (`inss`, `pf`, `pm`, `professor`, `trt`: só dizem que o foco agora é
   enfermagem, `noindex`). `loja.html` tem o CSS dentro dela. Os números dos planos também estão em `quiz.html` (`PLANOS`) e `hu.html`. O diagnóstico manda `?prova=` pela página inicial.
-- **Cidades à venda (27/12/2026):** `cidades.html` (venda) → `loja.html?p=cidade-conselhos|cidade-hu` (Pix) → `cidade.html?pedido=` (o link pessoal, onde se joga). Tudo no Worker `vdn-loja`: R$ 49,90, 1 ano,
+- **Cidades à venda (27/12/2026):** `cidades.html` (venda) → `loja.html?p=cidade-conselhos|cidade-hu` (Pix) → `cidade.html?pedido=` (o link pessoal, onde se joga). Tudo no Worker `vdn-loja`: R$ 29,90 até 01/01/2027 e depois R$ 49,90, 1 ano,
   2 aparelhos. Os jogos são `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` na raiz do R2 da loja, **nunca no repositório**; trocar o arquivo lá atualiza todo mundo. Aparelhos em `acesso/`, progresso em `progresso/`.
   Mexeu no Worker aqui: colar também no editor da Cloudflare (não publica sozinho). A página inicial não cita a cidade.
 - **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita, contorno grosso e sombra dura. Vale também para `index.html`

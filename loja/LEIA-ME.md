@@ -17,12 +17,14 @@ Sem login. O id do pedido (128 bits) é a chave do download; os PDFs ficam priva
 ## Preço
 Só no topo do Worker: `PRECO_LANCAMENTO` (19,99), `PRECO_CHEIO` (29,99, vale depois do lançamento), `PROMO_ATE` (data de fim ou `null`).
 Promoção hoje vai até 01/01/2027 23:59 (Brasília); depois cobra o preço cheio sozinho.
-Passada a data, cobra o preço cheio sozinho.
+
+## E-mail com o link
+O link vai sempre, sem a pessoa escolher. Sem `RESEND_API_KEY`, ou se o envio falhar, o pedido fica na fila (`m:<pedido>` no KV). A fila anda a cada venda; para mandar na hora: `POST /emails-pendentes`.
 
 ## Links para o Instagram
 `https://valedosnomeados.com.br/loja.html?p=cofen` e `...?p=corensp`.
 
-## Cidades 3D (R$ 49,90, 1 ano, 2 aparelhos)
+## Cidades 3D (R$ 29,90 até 01/01/2027, depois R$ 49,90; 1 ano, 2 aparelhos)
 Página de venda: `cidades.html`. Compra: `loja.html?p=cidade-conselhos` e `loja.html?p=cidade-hu`. Quem compra recebe `cidade.html?pedido=<id>`, o link pessoal.
 - Jogos no R2, na raiz do bucket: `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` (HTML único comprimido com gzip). Trocar o arquivo pelo de mesmo nome, no painel do R2, já é a atualização. Dá para enviar também por `POST /cidade/enviar?arquivo=<nome>`, que só aceita o arquivo com o `sha256` escrito em `PRODUTOS`: versão nova pede atualizar `sha256` e `bytes` lá. ZIP de PDF novo entra do mesmo jeito, com o `sha256` em `PDFS_NOVOS`.
 - O Worker guarda no R2 `acesso/<pedido>.json` (aparelhos) e `progresso/<pedido>.json`.
