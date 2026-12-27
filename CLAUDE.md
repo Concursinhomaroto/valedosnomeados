@@ -162,6 +162,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Quatro editais (v383, pedido da dona da conta):** COFEN, COREN-SP, COREN-DF e HU Brasil são os divulgados primeiro. O `corendf` é **pré-edital** (só a banca é conhecida, Instituto ACCESS): plano montado
   em tempo de execução a partir do `fiscal`, logo depois de `DATA`, com os mesmos ids de tema, sem data de prova e com 12 semanas. Saiu o edital: criar a lista própria no JSON e tirar "pré-edital" do site e do app.
   Em conta com `ini`, `temasSemNota` tira do título dos temas o ponto fraco da dona do plano.
+- **Outras páginas públicas (27/12/2026):** `landing-assets/paginas.css` é o visual de `hu.html`, `quiz.html`, `termos.html`, `privacidade.html` e dos avisos (`inss`, `pf`, `pm`, `professor`, `trt`: só dizem que o foco agora é
+  enfermagem, `noindex`). `loja.html` tem o CSS dentro dela. Os números dos planos também estão em `quiz.html` (`PLANOS`) e `hu.html`. O diagnóstico manda `?prova=` pela página inicial.
 - O mapa da página (`mapa()`) liga as partes do app; ligação nova só entra se existir de verdade.
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
 - Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.
