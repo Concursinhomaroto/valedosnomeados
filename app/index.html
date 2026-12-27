@@ -4288,7 +4288,7 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
 </div>
 <div class="screen" id="screen-roteiro">
   <div class="sec-title"><svg class="ic" aria-hidden="true"><use href="#ic-roteiro"/></svg> Roteiro de estudos</div>
-  <div class="cron-sub" style="margin-bottom:10px">Cronograma de 16 semanas (Ebserh/FGV), plano geral de enfermeiro ou plano do Fiscal COREN-SP e COFEN (até março): o que estudar a cada dia, revisões de 1, 7 e 30 dias e acerto por assunto. Fica salvo na sua conta e acompanha você entre aparelhos.</div>
+  <div class="cron-sub" style="margin-bottom:10px">Cronograma de 16 semanas (Ebserh/FGV), plano geral de enfermeiro, plano do Fiscal COREN-SP e COFEN (até março) ou pré-edital do COREN-DF: o que estudar a cada dia, revisões de 1, 7 e 30 dias e acerto por assunto. Fica salvo na sua conta e acompanha você entre aparelhos.</div>
   <div id="roteiro-conteudo"></div>
 </div>
 <!-- Ligação tópico → assunto do Gran (código no fim do endereço), conferida à mão. "*" = começa com; "assunto>tópico" = só naquele assunto;
@@ -14093,7 +14093,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v382';
+const APP_VERSION='v383';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -14325,7 +14325,7 @@ function renderOnboardStep(){
   if(onboardStep===1){
     // Uma tela só: quem chega precisa da prova, e o plano pronto faz o resto. Cadastrar matéria à mão ficou como opção.
     const at=(db.roteiro||{}).plan||'ebserh',fim=todayStr()>'2027-03-07';
-    const op=[['fiscal','COFEN e COREN-SP','Enfermeiro Fiscal, banca Quadrix'],['ebserh','Ebserh (HU Brasil)','Enfermeiro assistencial, banca FGV'],['geral','Outra prova de enfermagem','Prefeituras, estados e outras bancas']].filter(x=>!(fim&&x[0]==='fiscal'));
+    const op=[['fiscal','COFEN e COREN-SP','Enfermeiro Fiscal, banca Quadrix'],['corendf','COREN-DF (pré-edital)','Edital ainda não publicado, banca Instituto ACCESS'],['ebserh','HU Brasil (Ebserh)','Enfermeiro assistencial, banca FGV'],['geral','Outra prova de enfermagem','Prefeituras, estados e outras bancas']].filter(x=>!(fim&&x[0]==='fiscal'));
     openModal('Boas-vindas ao Vale dos Nomeados',`
       <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:14px">
         Qual é a sua prova? O plano já vem pronto: todo dia o Painel mostra o que estudar e o que revisar.
@@ -17393,6 +17393,17 @@ function roteiroBadgeRender(){
 function roteiroMontar(){
 const ROOT=document.getElementById('roteiro-conteudo');
 const DATA=JSON.parse(document.getElementById('roteiro-dados').textContent);
+// COREN-DF ainda não tem edital, só a banca (Instituto ACCESS). O pré-edital usa os mesmos temas e a mesma ordem do plano dos Conselhos
+// (o que for feito em um vale no outro), sem as datas de prova e sem o que é do formato da Quadrix. Quando o edital sair, ele ganha lista própria no JSON.
+// Sem prova marcada, ele tem duas semanas a mais: quem chega no meio da semana não perde tema por falta de dia.
+{const F=DATA.plans.fiscal,mais=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},sab=['Questões da semana + treino de escrita (só o edital vai dizer se cai discursiva)','Questões da semana + um estudo de caso de fiscalização'];
+ const slots={};for(const m in F.slots)slots[m]=[...F.slots[m],...F.slots[m].filter(x=>x.d>='2027-02-08').map(x=>({...x,d:mais(x.d,14)}))];
+ slots.frl.push({d:'2027-03-08',min:90},{d:'2027-03-10',min:90});slots.fpor.push({d:'2027-03-09',min:90},{d:'2027-03-11',min:90});
+ const pega=id=>F.fixed.find(x=>x.id===id),fixed=[...F.fixed.filter(x=>x.d<'2027-02-28'&&x.k!=='p').map(x=>x.d<'2027-02-20'?x:{...x,d:mais(x.d,14)}),
+  ...[['fdis07','fdis11',14],['fdis08','fdis12',14],['frsm07','frsm20',14],['frsm08','frsm21',14]].map(([a,b,n])=>({...pega(a),id:b,d:mais(pega(a).d,n)}))].map(x=>({...x,id:'df'+x.id,
+  ...(x.m==='dis'?{m:'qst',t:sab[(+x.id.slice(-2)+1)%2]}:x.m==='sim2'?{m:'sim',t:'Simulado completo com os temas do plano'}:/COFEN/.test(x.t)?{t:'Revisão rápida: normas do Cofen e leis que você mais errou'}:{})}));
+ DATA.plans.corendf={...F,key:'corendf',name:'COREN-DF · pré-edital',end:'2027-03-14',weeks:12,fixed,slots,
+  note:'O edital do COREN-DF ainda não foi publicado: por enquanto só se conhece a banca, o Instituto ACCESS. Este plano é uma base com os temas que os Conselhos de Enfermagem costumam cobrar. Quando o edital sair, os assuntos, a ordem e as datas serão ajustados.'};}
 const TOP=DATA.topics;
 const MAT={fenf:['Legislação de Enfermagem','rt-t-fenf'],ftec:['Biossegurança e SUS','rt-t-ftec'],fadm:['Direito Adm. e Constitucional','rt-t-fadm'],finf:['Informática, Office e IA','rt-t-finf'],frl:['Raciocínio Lógico','rt-t-frl'],fpor:['Português','rt-t-fpor'],dis:['Discursiva','rt-t-sim'],sim2:['Simulado completo','rt-t-sim'],prv:['Prova','rt-t-sim'],ext:['Enfermagem extra','rt-t-ext'],esp:['Enfermagem','rt-t-esp'],sus:['SUS','rt-t-sus'],por:['Português','rt-t-por'],leg:['Legislação Ebserh','rt-t-leg'],qst:['Questões','rt-t-oth'],rsm:['Revisão da semana','rt-t-oth'],sim:['Simulado','rt-t-sim']};
 const REC={c:{esp:'10 revisar · 35 estudar · 15 resumo · 25 questões (10) · 5 erros',sus:'5 revisar · 30 lei seca · 10 quadro-resumo · 15 questões (6)',leg:'40 leitura da norma · 20 questões (8)',por:'15 teoria · 40 questões (15) · 5 erros'},
@@ -17415,8 +17426,11 @@ let ui={tab:'hoje',date:null,week:null,filter:'todos'};
 let P,START,END,MORDER,ITEMS,SLOTS,FIXED,EXT,ALL,GRP,INI='';
 // st.ini = dia do cadastro (só em conta nova). As datas do plano são fixas no arquivo; quem chega depois começa na própria semana,
 // senão entraria atrasado e, passada a última data, receberia um plano terminado. O Fiscal não anda: tem prova marcada.
+// Alguns temas traziam o ponto fraco da dona do plano no título; quem chega depois vê só o tema.
+const temasSemNota=()=>{for(const i in TOP)if(TOP[i]&&/ \((ponto fraco|confirmar)/.test(TOP[i].t))TOP[i].t=TOP[i].t.replace(/ \((?:ponto fraco[^)]*|confirmar)\)/,'')};
 const planoVelho=()=>P.key!==st.plan||INI!==(st.ini||'');
 function loadPlan(){P=DATA.plans[st.plan]||DATA.plans.ebserh;MAT.ext[0]=P.extName||'Enfermagem extra';INI=st.ini||'';
+ if(INI||P.key==='corendf')temasSemNota();
  const anda=INI&&P.key!=='fiscal'?Math.max(0,Math.floor(Math.round((new Date(INI+'T12:00:00')-new Date(P.start+'T12:00:00'))/864e5)/7)*7):0,dt=d=>anda?addD(d,anda):d;
  START=dt(P.start);END=dt(P.end);MORDER=P.mats;GRP=P.grp;
  const mk=id=>({id,...TOP[id],g:(GRP[id]||[])[0],gn:(GRP[id]||[])[1],gq:(GRP[id]||[])[2]});
@@ -17543,7 +17557,7 @@ function card(s,opts={}){const d=done(s.id);const [mn,mc]=MAT[s.m];const kn=s.k=
  const when=opts.showDate&&!d?(PLAN.at[s.id]?`previsto ${wday(PLAN.at[s.id])} ${fmt(PLAN.at[s.id])} · `:(s.m==='ext'?'quando sobrar tempo · ':'depois do fim do plano · ')):(opts.showDate&&s.d&&!MORDER.includes(s.m)?`${wday(s.d)} ${fmt(s.d)} · `:'');
  const via=opts.via?` · no horário de ${MAT[opts.via][0]}`:'';
  return `<div class="rt-card ${d?'rt-done':''}"><button class="rt-chk" aria-pressed="${!!d}" aria-label="Marcar como feito: ${esc(s.t)}" data-tog="${esc(s.id)}">${CHK}</button>
- <div><div><span class="rt-tag ${mc}">${esc(mn)} · ${dur(min)}</span>${s.x?`<span class="rt-tag rt-t-oth">${{A:'COFEN + COREN-SP',S:'só COREN-SP',C:'só COFEN'}[s.x]||''}</span>`:''}${s.k==='c'?(kn?'<span class="rt-tag rt-t-kn">Só revisar</span>':'<span class="rt-tag rt-t-oth">Assunto novo</span>'):s.k==='r'?'<span class="rt-tag rt-t-oth">Revisão</span>':''}${puxado(s.id)?'<span class="rt-tag rt-t-kn">Adiantado</span>':''}</div>
+ <div><div><span class="rt-tag ${mc}">${esc(mn)} · ${dur(min)}</span>${s.x&&P.key!=='corendf'?`<span class="rt-tag rt-t-oth">${{A:'COFEN + COREN-SP',S:'só COREN-SP',C:'só COFEN'}[s.x]||''}</span>`:''}${s.k==='c'?(kn?'<span class="rt-tag rt-t-kn">Só revisar</span>':'<span class="rt-tag rt-t-oth">Assunto novo</span>'):s.k==='r'?'<span class="rt-tag rt-t-oth">Revisão</span>':''}${puxado(s.id)?'<span class="rt-tag rt-t-kn">Adiantado</span>':''}</div>
  <div class="rt-title">${esc(s.t)}</div>
  <div class="rt-meta">${when}${s.k==='c'&&s.gn?esc(s.gn):''}${via}${d?` · feito em ${fmt(d.d)}`:''}</div>
  ${revs}${rec&&!d?`<div class="rt-recipe">Tempo: ${esc(rec)}</div>`:''}
@@ -17605,11 +17619,11 @@ function vEdital(){compute();let h=`<div class="rt-ctrl" role="group" aria-label
  CM().forEach(m=>{const items=m==='ext'?EXT:ITEMS[m].filter(s=>s.k==='c');if(!items.length)return;
   const dn=items.filter(s=>done(s.id)).length,kn=items.filter(s=>isKnown(s.id)).length;
   const e=m==='ext'?(items.some(s=>!done(s.id)&&PLAN.at[s.id]===null)?'fila':items.filter(s=>!done(s.id)).length?items.filter(s=>!done(s.id)).map(s=>PLAN.at[s.id]).sort().pop():'ok'):PLAN.end[m];
-  if(m==='ext'&&P.key==='fiscal')h+=`<h2 style="margin-top:34px">Fora do cronograma</h2><p class="rt-mini">Prioridade 3 do edital e sobras que não cabem nas 3 horas por dia. Entram só no tempo ganho adiantando (ou marcando "Só revisar") e no que sobrar do plano.</p>`;
+  if(m==='ext'&&(P.key==='fiscal'||P.key==='corendf'))h+=`<h2 style="margin-top:34px">Fora do cronograma</h2><p class="rt-mini">Prioridade 3 do edital e sobras que não cabem nas 3 horas por dia. Entram só no tempo ganho adiantando (ou marcando "Só revisar") e no que sobrar do plano.</p>`;
   else if(m==='ext')h+=`<h2 style="margin-top:34px">Além do edital da Ebserh</h2><p class="rt-mini">Assuntos de enfermagem que outros concursos cobram. Nunca tiram horário da Ebserh: entram só no tempo ganho adiantando e no que sobrar do plano. No cronograma Enfermeiro geral eles já estão misturados na fila, na ordem da contagem.</p>`;
   h+=`<h2>${MAT[m][0]}</h2><div class="rt-row" style="margin-bottom:8px"><div class="rt-bar"><i style="width:${Math.round(dn/items.length*100)}%"></i></div><span class="rt-mini">${dn} de ${items.length} feitos · ${kn} só revisar · ${e==='ok'?'conteúdo concluído':e==='fila'?'parte fica para depois do plano':e?`termina em ${fmt(e)}`:'passa do fim do plano'}</span></div>`;
   h+=table(items,m)});
- h+=P.key==='fiscal'?`<div class="rt-note">Ordem de cobrança da Quadrix nas provas de Conselhos de Enfermagem (2018 a 2026), do que mais cai para o que menos cai. COFEN: domingo 28/02/2027. COREN-SP: domingo 07/03/2027. Cada erro anula um acerto: deixe em branco o chute puro, mas respeite a nota mínima de cada bloco (básicos 10, complementares 8, específicos 12 de 34 no total).</div>`:P.key==='geral'?`<div class="rt-note">Ordem pela contagem de ${DATA.multi.questoes} questões de enfermagem e saúde em ${DATA.multi.provas} provas de enfermeiro de ${DATA.multi.bancas} bancas (Cebraspe, FGV, Vunesp, AOCP, Fuvest, FURB, Objetiva, UFV, UFG, Access), de 2023 a 2026. SUS e Português seguem a mesma ordem do plano Ebserh.</div>`:`<div class="rt-note">Ordem de cobrança da FGV. Todos os itens do Anexo VII do edital Ebserh 2024 estão aqui.</div>`;
+ h+=P.key==='fiscal'?`<div class="rt-note">Ordem de cobrança da Quadrix nas provas de Conselhos de Enfermagem (2018 a 2026), do que mais cai para o que menos cai. COFEN: domingo 28/02/2027. COREN-SP: domingo 07/03/2027. Cada erro anula um acerto: deixe em branco o chute puro, mas respeite a nota mínima de cada bloco (básicos 10, complementares 8, específicos 12 de 34 no total).</div>`:P.key==='corendf'?`<div class="rt-note">Pré-edital: a ordem é a das provas de Conselhos de Enfermagem de 2018 a 2026, quase todas da Quadrix. A banca do COREN-DF é outra, o Instituto ACCESS, então a cobrança pode mudar.</div>`:P.key==='geral'?`<div class="rt-note">Ordem pela contagem de ${DATA.multi.questoes} questões de enfermagem e saúde em ${DATA.multi.provas} provas de enfermeiro de ${DATA.multi.bancas} bancas (Cebraspe, FGV, Vunesp, AOCP, Fuvest, FURB, Objetiva, UFV, UFG, Access), de 2023 a 2026. SUS e Português seguem a mesma ordem do plano Ebserh.</div>`:`<div class="rt-note">Ordem de cobrança da FGV. Todos os itens do Anexo VII do edital Ebserh 2024 estão aqui.</div>`;
  return h}
 // Matérias do plano ↔ matérias do Gran. "Legislação de Enfermagem" fica dentro de Enfermagem lá, então usa as questões dos temas.
 const DESEMP_GRAN={fpor:['403587'],por:['403587'],frl:['404257'],finf:['405030'],fadm:['404335','405199'],ftec:['1083'],sus:['1083'],esp:['405752'],leg:['2924']};
@@ -17660,7 +17674,7 @@ function rtSync(){
   if(!o.m||typeof o.m!=='object'||Array.isArray(o.m))o.m={};   // vínculo tema do Roteiro -> minibosses: m[idTema]=[idMiniboss]   // placar do Gran: g[idTema][data]={q,a}
   if(o.ini!==undefined&&!/^\d{4}-\d\d-\d\d$/.test(o.ini))delete o.ini;
   if(o.adi&&(typeof o.adi!=='object'||Array.isArray(o.adi)))delete o.adi;   // temas adiantados: adi[idTema]=data em que você puxou
-  if(o.plan!=='geral'&&o.plan!=='fiscal')o.plan='ebserh';
+  if(!DATA.plans[o.plan])o.plan='ebserh';
   st=o;
 }
 let AGORA=null;
@@ -18117,7 +18131,7 @@ function render(){rtSync();if(!P||planoVelho())loadPlan();
   ROOT.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plan===P.key));
   if(key){const [i,f,n]=key.split('|');const el=m.querySelector(`[data-qa="${CSS.escape(i)}"][data-f="${f}"]${n?`[data-n="${n}"]`:':not([data-n])'}`);if(el)el.focus()}
   window.scrollTo(0,y)}
-ROOT.innerHTML=`<div class="rt-top"><div class="rt-plansel" role="group" aria-label="Cronograma ativo"><button type="button" data-plan="ebserh">Ebserh (FGV)</button><button type="button" data-plan="geral">Enfermeiro geral</button><button type="button" data-plan="fiscal">Fiscal COREN-SP e COFEN</button></div><button type="button" class="rt-kn rt-sm" onclick="roteiroAuditoria()" title="Confere quais temas do Roteiro ainda não têm tópico nas suas matérias">🔎 Auditoria × tópicos</button></div>
+ROOT.innerHTML=`<div class="rt-top"><div class="rt-plansel" role="group" aria-label="Cronograma ativo"><button type="button" data-plan="ebserh">Ebserh (FGV)</button><button type="button" data-plan="geral">Enfermeiro geral</button><button type="button" data-plan="fiscal">Fiscal COREN-SP e COFEN</button><button type="button" data-plan="corendf">COREN-DF (pré-edital)</button></div><button type="button" class="rt-kn rt-sm" onclick="roteiroAuditoria()" title="Confere quais temas do Roteiro ainda não têm tópico nas suas matérias">🔎 Auditoria × tópicos</button></div>
 <div class="rt-nav" role="tablist" aria-label="Seções do roteiro"><button type="button" data-tab="hoje">Hoje</button><button type="button" data-tab="semana">Semana</button><button type="button" data-tab="edital">Edital</button><button type="button" data-tab="desemp">Desempenho</button></div><div id="rt-main"></div>`;
 rtSync();loadPlan();
 ROOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rtSync();
@@ -18626,11 +18640,11 @@ function isInTrialWindow(){
 // Plano que a pessoa clicou na landing (?plano=anual, por ex.) — capturado uma vez em
 // applyDefaults() pra db.intendedPlan (ver mais abaixo) e usado como padrão na tela de
 // pagamento, em vez de sempre cair no Mensal sem relação com o que ela escolheu no site.
-// Prova escolhida no site (?prova=fiscal|ebserh|geral). Depois da prova do COREN-SP o plano fiscal acabou: cai no geral.
+// Prova escolhida no site (?prova=fiscal|corendf|ebserh|geral). Depois da prova do COREN-SP o plano fiscal acabou: cai no geral.
 const URL_PROVA=(()=>{
   const p=new URLSearchParams(location.search).get('prova');
   if(p==='fiscal'&&todayStr()>'2027-03-07')return 'geral';
-  return ['fiscal','ebserh','geral'].includes(p)?p:null;
+  return ['fiscal','corendf','ebserh','geral'].includes(p)?p:null;
 })();
 const URL_PLANO_INTENT=(()=>{
   const p=new URLSearchParams(location.search).get('plano');
@@ -36961,6 +36975,7 @@ function revEscadaSugerida(sub){
 // da pessoa (db.revFoco[plano][idChefão]=1|0) manda na sugestão abaixo.
 const REV_FOCO={fiscal:{nome:'COFEN/COREN',reinos:/fiscal|coren|cofen|portugu|racioc|informat|dir\.? ?admin|direito/,
   chefoes:/legislacao (de|em) enferm|administracao em enferm|\betica\b|dimensionam|biosseguranca|\biras\b|servico de contr|seguranca do pac|residuos|vacina|imuniza|8\.?080|8\.?142|constituicao|politicas de saude|niveis de atencao|vigilancia/}};
+REV_FOCO.corendf={...REV_FOCO.fiscal,nome:'COREN-DF'};
 let revFocoMemo={};
 function revFocoPlano(){return (db.roteiro&&db.roteiro.plan)||'ebserh';}
 function revFocoSugere(t,k){
