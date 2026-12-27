@@ -12274,7 +12274,7 @@ body.painel3 #dash-mais{display:none;}
     <div class="pix-box">
       <div class="pix-box-title">💠 Pague com Pix</div>
       <div class="pix-tier-tabs" id="pix-tier-tabs">
-        <button class="pix-tier-tab" data-tier="mensal" onclick="selectPixTier('mensal')">Mensal<br><b>R$19,90</b></button>
+        <button class="pix-tier-tab" data-tier="mensal" onclick="selectPixTier('mensal')">Mensal<br><b>R$24,90</b></button>
         <button class="pix-tier-tab" data-tier="anual" onclick="selectPixTier('anual')">Anual<br><b>R$149,90</b></button>
         <button class="pix-tier-tab" data-tier="vitalicio" onclick="selectPixTier('vitalicio')">Vitalício<br><b>R$397</b></button>
       </div>
@@ -14093,7 +14093,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v383';
+const APP_VERSION='v384';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -18401,13 +18401,13 @@ const WHATSAPP_NUMBER_APP='558195820859';
 // benefits: lista crescente de propósito — mensal com o básico, anual reforça a
 // economia, vitalício junta tudo + os diferenciais exclusivos dele.
 const PIX_PLANS={
-  mensal:{label:'Mensal',price:19.90,accessDays:30,periodLabel:'/mês',benefits:[
+  mensal:{label:'Mensal',price:24.90,accessDays:30,periodLabel:'/mês',benefits:[
     'Acesso completo à plataforma',
     'Cancele quando quiser, sem multa',
   ]},
   anual:{label:'Anual',price:149.90,accessDays:365,periodLabel:'/ano',benefits:[
     'Tudo do plano mensal incluído',
-    'Equivale a R$12,49/mês — 37% mais barato',
+    'Equivale a R$12,49/mês — metade do preço',
     'Um pagamento só, sem se preocupar todo mês',
     'Preço travado por 12 meses',
   ]},
