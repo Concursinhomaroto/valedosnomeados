@@ -21,7 +21,17 @@
  *   GET  /status?pedido=ID         -> {pago, arquivos:[{i,nome}]}  (confere no MP se ainda pendente)
  *   GET  /baixar?pedido=ID&i=0     -> o PDF (só se pago)
  *   POST /webhook                  -> aviso do Mercado Pago
- *   GET  /vendas?adminKey=...      -> lista de pedidos pagos
+ *   GET  /vendas?adminKey=...      -> lista de pedidos pagos (com o link de cada comprador)
+ *
+ * Cidades 3D (tipo 'cidade'): não têm download. O link pessoal é cidade.html?pedido=ID, que usa:
+ *   POST /cidade/entrar     {pedido,aparelho,tipo,trocar?} -> libera o aparelho (até N por compra)
+ *   GET  /cidade/jogo       ?pedido&aparelho               -> o jogo (R2, só para aparelho liberado)
+ *   GET  /cidade/progresso  ?pedido&aparelho               -> progresso guardado (cabeçalho X-Rev)
+ *   POST /cidade/progresso  ?pedido&aparelho&base=REV      -> grava, se ninguém gravou antes (senão 409)
+ *   POST /cidade/enviar     ?arquivo=cidade-x.html.gz -> põe o jogo no R2; só aceita o arquivo com o sha256 escrito em PRODUTOS
+ *   GET  /cidade/liberar    ?pedido&adminKey=...           -> zera os aparelhos de uma compra
+ * Aparelhos e progresso ficam no R2, não no KV: o KV grátis só aceita 1.000 gravações por dia no
+ * total e pode demorar um minuto para mostrar a gravação em outro lugar.
  */
 
 // Preços e arquivos moram AQUI (o servidor é quem manda; o navegador nunca decide o valor).
@@ -49,7 +59,18 @@ const PACOTE = {
     { nome: 'Office e IA', key: 'Office e IA.zip' },
   ],
 };
-const PRODUTOS = { cofen: PACOTE, corensp: PACOTE };
+// Cidades 3D. dias = quanto dura o acesso, contado do pagamento. aparelhos = quantos podem usar o mesmo link.
+// trocas = quantas vezes a pessoa mesma pode tirar um aparelho para pôr outro a cada 30 dias. Precisa existir:
+// o Safari apaga o que o site guardou depois de uma semana sem uso, e aí o mesmo iPad volta como se fosse novo.
+const CIDADE = { tipo: 'cidade', preco: 49.90, precoDe: 49.90, promoAte: null, dias: 365, aparelhos: 2, trocas: 4 };
+const PRODUTOS = {
+  cofen: PACOTE, corensp: PACOTE,
+  'cidade-conselhos': { ...CIDADE, titulo: 'Cidade 3D Conselhos: COFEN e COREN', jogo: 'cidade-conselhos.html.gz', bytes: 13195293,
+    sha256: '85c17991ca39310b35b0a6edf05d4ca9519d38e686715afb695a4c7458341d7f' },
+  'cidade-hu': { ...CIDADE, titulo: 'Cidade 3D HU Brasil (Ebserh)', jogo: 'cidade-hu-brasil.html.gz', bytes: 13058514,
+    sha256: 'e1df41a3d4bd93f09fab0aea79cc678784e3fa9bad6a694048f6b8b4870d2830' },
+};
+const vende = p => !!p && (!!p.jogo || (p.arquivos || []).length > 0);
 
 const ORIGENS = ['https://valedosnomeados.com.br', 'https://www.valedosnomeados.com.br', 'https://concursinhomaroto.github.io'];
 
@@ -59,6 +80,7 @@ function cors(req) {
     'Access-Control-Allow-Origin': ORIGENS.includes(o) ? o : ORIGENS[0],
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Expose-Headers': 'X-Rev',
     'Vary': 'Origin',
   };
 }
@@ -106,10 +128,12 @@ async function conferirPagamento(env, pedido) {
   return pedido;
 }
 
+const linkDo = p => `https://valedosnomeados.com.br/${PRODUTOS[p.produto].jogo ? 'cidade' : 'loja'}.html?pedido=${p.id}`;
+
 async function enviarEmail(env, pedido) {
   if (!env.RESEND_API_KEY || !env.EMAIL_REMETENTE) return;
   const prod = PRODUTOS[pedido.produto];
-  const link = `https://valedosnomeados.com.br/loja.html?pedido=${pedido.id}`;
+  const link = linkDo(pedido);
   try {
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -117,10 +141,107 @@ async function enviarEmail(env, pedido) {
       body: JSON.stringify({
         from: env.EMAIL_REMETENTE, to: pedido.email,
         subject: 'Seu material chegou: ' + prod.titulo,
-        html: `<p>Olá, ${pedido.nome.replace(/[<>&]/g, '')}! Pagamento confirmado.</p><p><a href="${link}">Clique aqui para baixar seu material</a></p><p>Guarde este e-mail: o link continua valendo.</p>`,
+        html: `<p>Olá, ${pedido.nome.replace(/[<>&]/g, '')}! Pagamento confirmado.</p><p><a href="${link}">${prod.jogo ? 'Clique aqui para entrar na sua cidade' : 'Clique aqui para baixar seu material'}</a></p><p>Guarde este e-mail: ${prod.jogo ? 'o link é só seu e vale até ' + new Date(fimDo(pedido)).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'o link continua valendo'}.</p>`,
       }),
     });
   } catch (e) { /* o download na página continua funcionando sem o e-mail */ }
+}
+
+// ---------- Cidades 3D ----------
+const fimDo = p => Date.parse(p.pagoEm) + (p.dias || CIDADE.dias) * 864e5;
+
+// Confere pedido, pagamento e prazo. Devolve {p, prod} ou {erro: Response}.
+async function cidadeDe(req, env, id) {
+  let p = await pegarPedido(env, id);
+  const prod = p && PRODUTOS[p.produto];
+  if (!p || !prod || !prod.jogo) return { erro: json(req, { error: 'link' }, 404) };
+  p = await conferirPagamento(env, p);
+  if (!p.pago) return { erro: json(req, { error: 'pagamento' }, 402) };
+  if (Date.now() > fimDo(p)) return { erro: json(req, { error: 'prazo', ate: fimDo(p), produto: p.produto }, 410) };
+  return { p, prod };
+}
+async function lerAcesso(env, id) {
+  const o = await env.ARQUIVOS.get('acesso/' + id + '.json');
+  return o ? { etag: o.etag, d: await o.json() } : { etag: '', d: { ap: [], trocas: [] } };
+}
+// Grava só se ninguém mexeu desde a leitura: dois aparelhos entrando juntos não viram três.
+const soSe = etag => etag ? { etagMatches: etag } : new Headers({ 'If-None-Match': '*' });
+const gravarAcesso = (env, id, a) => env.ARQUIVOS.put('acesso/' + id + '.json', JSON.stringify(a.d), { onlyIf: soSe(a.etag) });
+const liberado = async (env, id, ap) => idValido(ap) && (await lerAcesso(env, id)).d.ap.some(x => x.id === ap);
+
+async function rotaCidade(req, env, url) {
+  const q = k => url.searchParams.get(k);
+  const rota = req.method + ' ' + url.pathname;
+
+  if (rota === 'POST /cidade/enviar') {
+    const prod = Object.values(PRODUTOS).find(p => p.jogo && p.jogo === q('arquivo'));
+    if (!prod) return new Response('Arquivo desconhecido', { status: 400 });
+    // Não precisa de senha: o R2 confere a impressão digital e recusa qualquer arquivo que não seja exatamente este.
+    const o = await env.ARQUIVOS.put(prod.jogo, req.body, { sha256: prod.sha256, customMetadata: { bytes: String(prod.bytes) } }).catch(() => null);
+    if (!o) return new Response('O arquivo não é o esperado', { status: 400 });
+    return json(req, { ok: true, tamanho: o.size, versao: o.etag });
+  }
+
+  if (rota === 'GET /cidade/liberar') {
+    if (!env.ADMIN_KEY || q('adminKey') !== env.ADMIN_KEY) return new Response('Não autorizado', { status: 401 });
+    if (!idValido(q('pedido'))) return new Response('Pedido inválido', { status: 400 });
+    await env.ARQUIVOS.delete('acesso/' + q('pedido') + '.json');
+    return new Response('Aparelhos zerados. O progresso continua guardado.');
+  }
+
+  if (rota === 'POST /cidade/entrar') {
+    const b = await req.json().catch(() => ({}));
+    const { erro, p, prod } = await cidadeDe(req, env, b.pedido);
+    if (erro) return erro;
+    if (!idValido(b.aparelho)) return json(req, { error: 'aparelho' }, 400);
+    const tipo = String(b.tipo || 'Aparelho').replace(/[^\p{L}\p{N} ]/gu, '').slice(0, 24), agora = Date.now();
+    let a, meu;
+    for (let i = 0; ; i++) {
+      a = await lerAcesso(env, p.id);
+      a.d.trocas = a.d.trocas.filter(t => agora - t < 30 * 864e5);
+      meu = a.d.ap.find(x => x.id === b.aparelho);
+      const resta = Math.max(0, prod.trocas - a.d.trocas.length);
+      if (!meu && a.d.ap.length >= prod.aparelhos) {
+        // o id dos aparelhos não sai daqui: quem está de fora só vê o tipo e as datas
+        const sai = a.d.ap.findIndex(x => x.em === b.trocar);
+        if (sai < 0 || !resta) return json(req, { error: 'aparelhos', limite: prod.aparelhos, resta, aparelhos: a.d.ap.map(x => ({ tipo: x.tipo, em: x.em, uso: x.uso })) }, 409);
+        a.d.ap.splice(sai, 1); a.d.trocas.push(agora);
+      }
+      if (meu && agora - meu.uso < 36e5) break;            // já anotado nesta hora: não grava à toa
+      if (!meu) { meu = { id: b.aparelho, tipo, em: agora }; a.d.ap.push(meu); }
+      meu.uso = agora;
+      if (await gravarAcesso(env, p.id, a)) break;
+      if (i > 3) return json(req, { error: 'ocupado' }, 503);
+    }
+    const jogo = await env.ARQUIVOS.head(prod.jogo);
+    if (!jogo) return json(req, { error: 'jogo' }, 503);
+    return json(req, { titulo: prod.titulo, produto: p.produto, ate: fimDo(p), limite: prod.aparelhos, versao: jogo.etag, bytes: Number((jogo.customMetadata || {}).bytes) || 0,
+      aparelhos: a.d.ap.map(x => ({ tipo: x.tipo, em: x.em, uso: x.uso, este: x.id === b.aparelho })) });
+  }
+
+  // Daqui para baixo, só aparelho já liberado.
+  const { erro, p, prod } = await cidadeDe(req, env, q('pedido'));
+  if (erro) return erro;
+  if (!await liberado(env, p.id, q('aparelho'))) return json(req, { error: 'aparelhos' }, 403);
+
+  if (rota === 'GET /cidade/jogo') {
+    const o = await env.ARQUIVOS.get(prod.jogo);
+    if (!o) return json(req, { error: 'jogo' }, 503);
+    // Vai comprimido do jeito que está guardado; quem abre é o navegador.
+    return new Response(o.body, { encodeBody: 'manual', headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'private, no-store, no-transform', ...cors(req) } });
+  }
+  const chave = 'progresso/' + p.id + '.json';
+  if (rota === 'GET /cidade/progresso') {
+    const o = await env.ARQUIVOS.get(chave);
+    return new Response(o ? o.body : '', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Rev': o ? o.etag : '', ...cors(req) } });
+  }
+  if (rota === 'POST /cidade/progresso') {
+    const d = await req.text();
+    if (d.length > 6e6 || d[0] !== '{') return json(req, { error: 'tamanho' }, 413);
+    const o = await env.ARQUIVOS.put(chave, d, { onlyIf: soSe(q('base')) });
+    return o ? json(req, { rev: o.etag }) : json(req, { error: 'mudou' }, 409);
+  }
+  return new Response('Não encontrado', { status: 404 });
 }
 
 export default {
@@ -130,7 +251,7 @@ export default {
 
     if (url.pathname === '/produtos' && req.method === 'GET') {
       const pub = {};
-      for (const [k, p] of Object.entries(PRODUTOS)) pub[k] = { titulo: p.titulo, preco: precoAtual(p), precoDe: p.precoDe, emPromocao: precoAtual(p) < p.precoDe, promoAte: p.promoAte, disponivel: p.arquivos.length > 0 };
+      for (const [k, p] of Object.entries(PRODUTOS)) pub[k] = { titulo: p.titulo, preco: precoAtual(p), precoDe: p.precoDe, emPromocao: precoAtual(p) < p.precoDe, promoAte: p.promoAte, disponivel: vende(p), ...(p.jogo && { tipo: p.tipo, dias: p.dias, aparelhos: p.aparelhos }) };
       return json(req, pub);
     }
 
@@ -138,7 +259,7 @@ export default {
       const b = await req.json().catch(() => ({}));
       const prod = PRODUTOS[b.produto];
       const nome = String(b.nome || '').trim().slice(0, 60);
-      if (!prod || !prod.arquivos.length) return json(req, { error: 'Produto indisponível' }, 400);
+      if (!vende(prod)) return json(req, { error: 'Produto indisponível' }, 400);
       if (!nome || !emailValido(b.email)) return json(req, { error: 'Informe nome e e-mail válidos' }, 400);
       const id = novoId();
       const valor = precoAtual(prod);
@@ -157,7 +278,7 @@ export default {
       });
       const td = corpo && corpo.point_of_interaction && corpo.point_of_interaction.transaction_data;
       if (!ok || !td) return json(req, { error: 'Não foi possível gerar o Pix' }, 502);
-      const pedido = { id, produto: b.produto, nome, email: b.email, valor, paymentId: corpo.id, pago: false, criadoEm: new Date().toISOString() };
+      const pedido = { id, produto: b.produto, nome, email: b.email, valor, paymentId: corpo.id, pago: false, ...(prod.jogo && { dias: prod.dias }), criadoEm: new Date().toISOString() };
       await env.PEDIDOS.put('p:' + id, JSON.stringify(pedido));
       return json(req, { pedido: id, copiaCola: td.qr_code, qrBase64: td.qr_code_base64, valor });
     }
@@ -167,6 +288,7 @@ export default {
       if (!p) return json(req, { error: 'Pedido não encontrado' }, 404);
       p = await conferirPagamento(env, p);
       const prod = PRODUTOS[p.produto];
+      if (prod.jogo) return json(req, { pago: p.pago, titulo: prod.titulo, tipo: 'cidade', produto: p.produto, aparelhos: prod.aparelhos, ate: p.pago ? fimDo(p) : null, arquivos: [] });
       return json(req, { pago: p.pago, titulo: prod.titulo, arquivos: p.pago ? prod.arquivos.map((a, i) => ({ i, nome: a.nome })) : [] });
     }
 
@@ -175,7 +297,7 @@ export default {
       if (!p) return new Response('Pedido não encontrado', { status: 404 });
       p = await conferirPagamento(env, p);
       if (!p.pago) return new Response('Pagamento ainda não confirmado', { status: 402 });
-      const arq = PRODUTOS[p.produto].arquivos[parseInt(url.searchParams.get('i') || '0', 10)];
+      const arq = (PRODUTOS[p.produto].arquivos || [])[parseInt(url.searchParams.get('i') || '0', 10)];
       if (!arq) return new Response('Arquivo não encontrado', { status: 404 });
       const obj = (await env.ARQUIVOS.get(arq.key.normalize('NFC'))) || (await env.ARQUIVOS.get(arq.key.normalize('NFD')));
       if (!obj) return new Response('Arquivo indisponível', { status: 404 });
@@ -187,6 +309,8 @@ export default {
         },
       });
     }
+
+    if (url.pathname.startsWith('/cidade/')) return rotaCidade(req, env, url);
 
     if (url.pathname === '/webhook' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
@@ -208,7 +332,7 @@ export default {
       const vendas = [];
       for (const k of lista.keys) {
         const p = await pegarPedido(env, k.name.split(':').pop());
-        if (p) vendas.push({ data: p.pagoEm, produto: p.produto, valor: p.valor, nome: p.nome, email: p.email });
+        if (p) vendas.push({ data: p.pagoEm, produto: p.produto, valor: p.valor, nome: p.nome, email: p.email, link: linkDo(p) });
       }
       return json(req, vendas);
     }
