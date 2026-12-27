@@ -159,6 +159,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   Os números de "Qual é a sua prova?" (`PLANOS`) são copiados do `#roteiro-dados`: mudou lá, mudar aqui.
 - **Conta nova (v381):** o site manda `?prova=` (plano do Roteiro) e `?plano=` (preço escolhido). `db.roteiro.ini` = dia do cadastro: `loadPlan` anda as datas dos planos `ebserh` e `geral`
   em semanas inteiras para a pessoa começar na semana dela; o `fiscal` não anda (prova marcada) e sai do site depois de 07/03/2027. Conta sem `ini` fica como sempre foi.
+- **Quatro editais (v383, pedido da dona da conta):** COFEN, COREN-SP, COREN-DF e HU Brasil são os divulgados primeiro. O `corendf` é **pré-edital** (só a banca é conhecida, Instituto ACCESS): plano montado
+  em tempo de execução a partir do `fiscal`, logo depois de `DATA`, com os mesmos ids de tema, sem data de prova e com 12 semanas. Saiu o edital: criar a lista própria no JSON e tirar "pré-edital" do site e do app.
+  Em conta com `ini`, `temasSemNota` tira do título dos temas o ponto fraco da dona do plano.
 - O mapa da página (`mapa()`) liga as partes do app; ligação nova só entra se existir de verdade.
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
 - Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.

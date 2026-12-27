@@ -18,7 +18,7 @@ document.addEventListener('click', function(e){
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vale dos Nomeados: plano de estudo pronto para concursos de enfermagem</title>
-<meta name="description" content="Você abre e já sabe o que estudar hoje. Planos dia a dia para COFEN, COREN-SP, Ebserh e concursos de enfermagem, com as revisões marcadas sozinhas. Teste 3 dias grátis.">
+<meta name="description" content="Você abre e já sabe o que estudar hoje. Planos dia a dia para COFEN, COREN-SP, COREN-DF, HU Brasil e concursos de enfermagem, com as revisões marcadas sozinhas. Teste 3 dias grátis.">
 <link rel="canonical" href="https://valedosnomeados.com.br/">
 <meta name="theme-color" content="#08121c">
 
@@ -28,13 +28,13 @@ document.addEventListener('click', function(e){
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://valedosnomeados.com.br/">
 <meta property="og:title" content="Vale dos Nomeados: plano de estudo pronto para concursos de enfermagem">
-<meta property="og:description" content="Você abre e já sabe o que estudar hoje. Planos dia a dia para COFEN, COREN-SP, Ebserh e concursos de enfermagem, com as revisões marcadas sozinhas. Teste 3 dias grátis.">
+<meta property="og:description" content="Você abre e já sabe o que estudar hoje. Planos dia a dia para COFEN, COREN-SP, COREN-DF, HU Brasil e concursos de enfermagem, com as revisões marcadas sozinhas. Teste 3 dias grátis.">
 <meta property="og:image" content="https://valedosnomeados.com.br/landing-assets/og-enfermagem.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vale dos Nomeados: plano de estudo pronto para concursos de enfermagem">
-<meta name="twitter:description" content="Você abre e já sabe o que estudar hoje. Planos dia a dia para COFEN, COREN-SP, Ebserh e concursos de enfermagem, com as revisões marcadas sozinhas. Teste 3 dias grátis.">
+<meta name="twitter:description" content="Você abre e já sabe o que estudar hoje. Planos dia a dia para COFEN, COREN-SP, COREN-DF, HU Brasil e concursos de enfermagem, com as revisões marcadas sozinhas. Teste 3 dias grátis.">
 <meta name="twitter:image" content="https://valedosnomeados.com.br/landing-assets/og-enfermagem.png">
 
 <link rel="icon" href="icons/favicon32.png" sizes="32x32">
@@ -97,7 +97,9 @@ p{text-wrap:pretty}
 .mostra{position:relative;padding-bottom:96px}
 .escolha{display:grid;grid-template-columns:1fr 1fr;gap:20px 44px;margin-top:-70px;position:relative;background:var(--panel);border:1px solid var(--linha);border-radius:20px;padding:32px;box-shadow:var(--shadow)}
 .escolha h2{font-size:26px;margin-bottom:14px}
-.provas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.provas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.provas small{display:block;font-size:12px;font-weight:500}
+.provas button:last-child:nth-child(odd){grid-column:1/-1}
 .provas button{background:var(--bg2);border:1px solid var(--linha);border-radius:12px;color:var(--suave);font:600 14.5px/1.25 'Inter',system-ui,sans-serif;padding:11px 8px;min-height:54px;cursor:pointer}
 .provas button:hover{border-color:var(--gelo);color:var(--texto)}
 .provas button[aria-pressed=true]{background:rgba(76,196,247,.14);border-color:var(--gelo);color:var(--texto)}
@@ -269,15 +271,17 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
   <div class="escolha" id="escolha">
     <div><h2>Qual é a sua prova?</h2>
       <div class="provas" role="group" aria-label="Escolha a prova">
-        <button type="button" data-p="fiscal" aria-pressed="true">COFEN e COREN‑SP</button>
-        <button type="button" data-p="ebserh" aria-pressed="false">Ebserh (HU Brasil)</button>
-        <button type="button" data-p="geral" aria-pressed="false">Outras de enfermagem</button>
+        <button type="button" data-p="cofen" aria-pressed="true">COFEN</button>
+        <button type="button" data-p="corensp" aria-pressed="false">COREN‑SP</button>
+        <button type="button" data-p="corendf" aria-pressed="false">COREN‑DF <small>pré-edital</small></button>
+        <button type="button" data-p="ebserh" aria-pressed="false">HU Brasil <small>Ebserh</small></button>
+        <button type="button" data-p="geral" aria-pressed="false">Outra prova de enfermagem</button>
       </div>
       <div class="plano-num">
         <div><b id="pl-temas">102</b><span>temas em ordem</span></div>
         <div><b id="pl-sem">11</b><span>semanas de plano</span></div>
       </div>
-      <p class="plano-d" id="pl-desc">Enfermeiro Fiscal, banca Quadrix, questões de certo ou errado.</p>
+      <p class="plano-d" id="pl-desc">Enfermeiro Fiscal, banca Quadrix, certo ou errado. Prova em 28/02/2027. O mesmo plano cobre o COREN‑SP.</p>
       </div>
     <div><p class="temas-t">O plano começa por aqui</p>
       <ul class="temas" id="pl-lista">
@@ -331,7 +335,7 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
   <p class="intro">Melhor saber antes de assinar.</p>
   <div class="duas">
     <div class="cx"><h3>Vem pronto</h3><ul class="lista">
-      <li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>Três planos de enfermagem: COFEN e COREN‑SP, Ebserh e um geral para outras provas</li>
+      <li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>Planos para COFEN, COREN‑SP, COREN‑DF (pré-edital), HU Brasil e um geral para outras provas</li>
       <li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>Os temas do dia, com o tempo de cada um</li>
       <li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>As revisões nas datas certas</li>
       <li><svg class="ic " aria-hidden="true"><use href="#ic-ok"/></svg>Seu desempenho por matéria e por assunto</li>
@@ -367,7 +371,8 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
     <details><summary>Preciso de cartão para testar?</summary><p>Não. Você cria a conta com e-mail ou Google e usa tudo por 3 dias. Quando o teste acaba, nada é cobrado: você decide se quer pagar.</p></details>
     <details><summary>Vem com videoaulas ou apostila?</summary><p>Não. A plataforma organiza o seu estudo: o que ver hoje, quando revisar e onde melhorar. A leitura você faz no material que preferir. O PDF de COFEN e COREN‑SP é vendido à parte.</p></details>
     <details><summary>E as questões?</summary><p>Você faz onde quiser e lança o resultado. Cada tema dos planos tem atalho para o mesmo assunto no Gran Questões. O Gran é outra empresa, sem vínculo com a gente, e a assinatura de lá é separada.</p></details>
-    <details><summary>Minha prova não é COFEN, COREN‑SP nem Ebserh. Serve?</summary><p>Se for de enfermagem, comece pelo plano geral: a ordem dele foi montada com base em 15 provas de 10 bancas. Compare sempre com o edital da sua prova. Você também pode cadastrar as suas matérias e assuntos.</p></details>
+    <details><summary>O edital do COREN‑DF já saiu?</summary><p>Ainda não. Só a banca foi definida: o Instituto ACCESS. O plano de agora é um pré-edital, montado com o que os Conselhos de Enfermagem costumam cobrar. Quando o edital for publicado, ajustamos os assuntos, a ordem e as datas.</p></details>
+    <details><summary>Minha prova não é nenhuma dessas quatro. Serve?</summary><p>Se for de enfermagem, comece pelo plano geral: a ordem dele foi montada com base em 15 provas de 10 bancas. Compare sempre com o edital da sua prova. Você também pode cadastrar as suas matérias e assuntos.</p></details>
     <details><summary>Atrasei o plano. E agora?</summary><p>Os temas que ficaram para trás são distribuídos pelos dias que faltam até a prova. Você não precisa refazer nada na mão.</p></details>
     <details><summary>Funciona no celular?</summary><p>Funciona no celular, no tablet e no computador, pelo navegador. Tudo fica salvo na sua conta.</p></details>
     <details><summary>O que acontece com meus dados se eu não renovar?</summary><p>Seu progresso continua guardado na conta. Se você voltar, continua de onde parou.</p></details>
@@ -387,7 +392,7 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
 <footer><div class="wrap">
   <div class="rod">
     <p class="assina"><svg class="ic " aria-hidden="true"><use href="#ic-vale"/></svg>Do edital à nomeação, um dia de cada vez.</p>
-    <p>O Vale dos Nomeados é uma plataforma independente. Não tem vínculo com COFEN, COREN‑SP, Ebserh, Gran ou bancas. Confira sempre o edital oficial.</p>
+    <p>O Vale dos Nomeados é uma plataforma independente. Não tem vínculo com COFEN, COREN‑SP, COREN‑DF, HU Brasil (Ebserh), Gran ou bancas. Confira sempre o edital oficial.</p>
     <nav aria-label="Outras páginas"><a href="loja.html?p=cofen">Material em PDF</a><a href="app/" onclick="return openAuthModal('login','app/')">Entrar</a></nav>
   </div>
   <div class="footer-legal">
@@ -469,17 +474,21 @@ function initVitalicio(){
 initVitalicio();
 
 // ===== "QUAL É A SUA PROVA?" =====
-// Resumo dos três planos do Roteiro (#roteiro-dados no app). Mudou o plano lá, conferir aqui.
-const PLANOS={
-  fiscal:{temas:102,sem:11,desc:'Enfermeiro Fiscal, banca Quadrix, questões de certo ou errado.',lista:[
+// Resumo dos planos do Roteiro (#roteiro-dados no app). Mudou o plano lá, conferir aqui.
+const FISCAL=[
     ['Improbidade administrativa: dolo e tipos de ato',90],
     ['Processo administrativo: prazos, delegação e impedimento',90],
-    ['Lei 5.905/1973: competências do Cofen e dos Corens',90]]},
-  ebserh:{temas:200,sem:16,desc:'Enfermeiro assistencial, banca FGV, com SUS, português e legislação.',lista:[
+    ['Lei 5.905/1973: competências do Cofen e dos Corens',90]];
+// chave = botão; prova = plano do app; ate = dia da prova (depois dele o botão some)
+const PLANOS={
+  cofen:{prova:'fiscal',ate:'2027-02-28',temas:102,sem:11,desc:'Enfermeiro Fiscal, banca Quadrix, certo ou errado. Prova em 28/02/2027. O mesmo plano cobre o COREN‑SP.',lista:FISCAL},
+  corensp:{prova:'fiscal',ate:'2027-03-07',temas:102,sem:11,desc:'Enfermeiro Fiscal, banca Quadrix, certo ou errado. Prova em 07/03/2027. O mesmo plano cobre o COFEN.',lista:FISCAL},
+  corendf:{prova:'corendf',temas:102,sem:12,desc:'O edital ainda não saiu; só a banca é conhecida, o Instituto ACCESS. O plano é uma base com o que os Conselhos costumam cobrar e será ajustado quando o edital for publicado.',lista:FISCAL},
+  ebserh:{prova:'ebserh',temas:200,sem:16,desc:'Enfermeiro assistencial, banca FGV, com SUS, português e legislação. Segue o edital de 2024, o último para enfermeiro.',lista:[
     ['Semiologia: exame físico, sinais vitais e ausculta',90],
     ['Constituição Federal, artigos 194 a 200',60],
     ['Medicamentos: vias, cálculo de dose e gotejamento',90]]},
-  geral:{temas:199,sem:20,desc:'Para prefeituras, estados e outras provas. Ordem baseada em 15 provas de 10 bancas.',lista:[
+  geral:{prova:'geral',temas:199,sem:20,desc:'Para prefeituras, estados e outras provas. Ordem baseada em 15 provas de 10 bancas.',lista:[
     ['SUS na enfermagem',0],
     ['Constituição Federal, artigos 194 a 200',0],
     ['Vigilância epidemiológica',0]]}
@@ -495,16 +504,13 @@ document.querySelectorAll('.provas button').forEach(b=>b.addEventListener('click
     if(min){const s=document.createElement('span');s.textContent=min+' min';li.append(s);}
     return li;
   }));
-  document.getElementById('pl-cta').setAttribute('href','app/?prova='+b.dataset.p);
+  document.getElementById('pl-cta').setAttribute('href','app/?prova='+p.prova);
   if(window.gtag)gtag('event','escolheu_prova',{plano:b.dataset.p});
 }));
 
-// Passada a prova do COREN-SP, o plano fiscal sai da escolha (a data mora no plano do app).
-if(new Date()>new Date('2027-03-08T00:00:00-03:00')){
-  document.querySelector('[data-p=ebserh]').click();
-  document.querySelector('[data-p=fiscal]').remove();
-  document.querySelector('.provas').style.gridTemplateColumns='1fr 1fr';
-}
+// Passada a prova, o botão dela sai da escolha.
+for(const k in PLANOS)if(PLANOS[k].ate&&new Date()>new Date(PLANOS[k].ate+'T23:59:59-03:00'))document.querySelector('[data-p='+k+']').remove();
+if(!document.querySelector('.provas [aria-pressed=true]'))document.querySelector('.provas button').click();
 
 // ===== MAPA DA PLATAFORMA =====
 // Cada ponto: ícone, posição no computador, posição no celular (% da caixa) e o que ele faz pelos outros.
