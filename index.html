@@ -43,6 +43,7 @@ document.addEventListener('click', function(e){
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing-assets/faixa-2026.css">
 <style>
 @font-face{font-family:'Oxanium';src:url(landing-assets/oxanium.woff2) format('woff2');font-weight:200 800;font-display:swap}
 :root{--bg:#08121c;--bg2:#0c1a27;--panel:#0f2130;--linha:#21394d;--texto:#eaf4fb;--suave:#a9c3d4;--gelo:#4cc4f7;--ambar:#ffb84d;--escuro:#1d1203;--verde:#5fd7a0;
@@ -93,6 +94,8 @@ p{text-wrap:pretty}
 .hero .acoes{justify-content:center}
 .hero .btn-ghost{background:rgba(8,18,28,.72)}
 .hero .nota{color:#c3d7e5}
+/* Faixa das Atualizações 2026: entra por cima do fim da abertura, sem mudar o resto do visual */
+.faixa-2026{position:relative;z-index:3;margin:-64px 0 0;padding-bottom:110px;overflow-x:clip;--fx-letra:var(--tec);--fx-fundo:var(--ambar);--fx-tinta:var(--escuro);--fx-selo:#ff4f93;--fx-selo-tinta:#1d1203}
 
 .mostra{position:relative;padding-bottom:96px}
 .escolha{display:grid;grid-template-columns:1fr 1fr;gap:20px 44px;margin-top:-70px;position:relative;background:var(--panel);border:1px solid var(--linha);border-radius:20px;padding:32px;box-shadow:var(--shadow)}
@@ -217,7 +220,7 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
   body{font-size:16.5px}
   .topo .wrap{gap:12px;height:60px;width:calc(100% - 28px)}.marca{font-size:15px;gap:6px}.marca .ic{width:22px;height:22px}.topo .btn{padding:8px 11px;font-size:13.5px}.entrar{padding:10px 2px}
   .hero{min-height:660px;height:calc(100svh - 60px);max-height:760px}.hero .sub{font-size:17.5px}.hero .acoes .btn{flex:1 1 100%}.mostra{padding-bottom:64px}
-  .escolha{padding:22px 16px;margin-top:-34px}.provas button{font-size:13.5px;padding:10px 5px}
+  .escolha{padding:22px 16px;margin-top:-34px}.faixa-2026{padding-bottom:60px}.provas button{font-size:13.5px;padding:10px 5px}
   .cx{padding:22px 20px}
   .mapa{height:600px}.mapa button{width:92px;font-size:13.5px}.mapa button i{width:54px;height:54px}.mapa-txt{min-height:138px}
   .so-pc{display:none!important}
@@ -260,6 +263,8 @@ footer{border-top:1px solid var(--linha);padding:44px 0 96px;color:var(--suave);
     <p class="nota">Sem cartão. Sem cobrança automática.</p>
   </div>
 </section>
+
+<div class="faixa-2026"><div class="fx" data-faixa2026 role="region" aria-label="Atualizações 2026"></div></div>
 
 <section class="mostra"><div class="wrap">
   <div class="escolha" id="escolha">
@@ -745,5 +750,6 @@ function authForgotPassword(){
 })();
 </script>
 
+<script src="landing-assets/faixa-2026.js"></script>
 </body>
 </html>
