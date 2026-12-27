@@ -52,11 +52,11 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
   <!-- Passo 1: produto + dados -->
   <section id="s-produto" hidden>
     <h1 id="p-titulo"></h1>
-    <p class="sub">Pague no Pix e baixe na hora. Sem cadastro, sem senha.</p>
+    <p class="sub" id="p-sub">Pague no Pix e baixe na hora. Sem cadastro, sem senha.</p>
     <div class="card">
       <div id="p-promo" class="promo" hidden>PREÇO DE LANÇAMENTO<span id="p-ate"></span> · depois <span id="p-de"></span></div>
-      <div class="preco" id="p-preco"></div><small style="color:var(--suave)">pagamento único · Pix</small>
-      <ul>
+      <div class="preco" id="p-preco"></div><small style="color:var(--suave)" id="p-forma">pagamento único · Pix</small>
+      <ul id="p-lista">
         <li>Vale para COFEN e COREN-SP: um pacote só</li>
         <li>Infográficos por matéria</li>
         <li>Cadernos de questões no estilo da banca</li>
@@ -95,7 +95,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
     <div class="card" id="lista"></div>
     <div class="card" id="guardar">
       <strong>Guarde seu link de acesso</strong>
-      <p class="msg" style="margin:6px 0 10px">Ele não expira. Com ele você baixa o material de novo quando quiser, em qualquer aparelho.</p>
+      <p class="msg" style="margin:6px 0 10px" id="b-guarde">Ele não expira. Com ele você baixa o material de novo quando quiser, em qualquer aparelho.</p>
       <button id="b-link" type="button">Copiar meu link</button>
       <a class="btn sec" id="b-mail" href="#">Enviar o link para meu e-mail</a>
       <a class="btn sec" id="b-zap" href="#" target="_blank" rel="noopener">Enviar para meu WhatsApp</a>
@@ -116,10 +116,30 @@ const mostrar = id => ['s-produto','s-pagar','s-baixar','s-erro'].forEach(s => $
 const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
 let pedido = null, timer = null;
 
+// Cidade 3D: não tem download. O link pessoal abre cidade.html, e o texto da página muda.
+const CIDADES = {
+  'cidade-conselhos': ['Conteúdo de COFEN e COREN-SP, base para o COREN-DF', '527 temas de estudo', '11.915 questões com explicação'],
+  'cidade-hu': ['Só o que está no edital de enfermeiro da HU Brasil', '387 temas de estudo', '7.274 questões com explicação'],
+};
+const prazo = p => p.dias === 365 ? '1 ano' : p.dias + ' dias';
+function vestirCidade(k, p){
+  $('p-sub').textContent = 'Pague no Pix e entre na hora. Sem cadastro, sem senha.';
+  $('p-forma').textContent = 'pagamento único · Pix · acesso por ' + prazo(p);
+  $('p-lista').replaceChildren(...[...CIDADES[k], 'Abre no navegador, no iPad, no celular ou no computador', 'Progresso guardado: você continua de onde parou', 'Seu link vale para ' + p.aparelhos + ' aparelhos, por ' + prazo(p)]
+    .map(t => Object.assign(document.createElement('li'), {textContent: t})));
+  $('aviso-link').textContent = 'Dica: já deixe esta página nos favoritos. É por ela que você chega à sua cidade depois do pagamento.';
+}
+function entregarCidade(d){
+  const fim = new Date(d.ate).toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'});
+  $('lista').innerHTML = '';
+  $('lista').appendChild(Object.assign(document.createElement('a'), {className: 'btn', href: 'cidade.html?pedido=' + pedido, textContent: 'Entrar na minha cidade'}));
+  $('b-guarde').textContent = 'Ele é só seu: abre em até ' + d.aparelhos + ' aparelhos e vale até ' + fim + '.';
+}
+
 // Link permanente do pedido: copiar, mandar por e-mail (app de e-mail do cliente) ou WhatsApp.
-function prepararLink(){
-  const link = location.origin + location.pathname + '?pedido=' + pedido;
-  const txt = 'Meu acesso ao material Vale dos Nomeados: ' + link;
+function prepararLink(cidade){
+  const link = location.origin + (cidade ? location.pathname.replace(/[^/]*$/, 'cidade.html') : location.pathname) + '?pedido=' + pedido;
+  const txt = (cidade ? 'Minha cidade 3D do Vale dos Nomeados: ' : 'Meu acesso ao material Vale dos Nomeados: ') + link;
   $('b-mail').href = 'mailto:?subject=' + encodeURIComponent('Meu acesso ao material Vale dos Nomeados') + '&body=' + encodeURIComponent(txt);
   $('b-zap').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
   $('b-link').onclick = () => navigator.clipboard.writeText(link).then(() => { $('b-link').textContent = 'Link copiado ✅'; }).catch(() => prompt('Copie seu link:', link));
@@ -142,7 +162,8 @@ async function checar(){
         l.textContent = '⬇ ' + a.nome;
         $('lista').appendChild(l);
       });
-      prepararLink();
+      if(d.tipo === 'cidade') entregarCidade(d);
+      prepararLink(d.tipo === 'cidade');
       mostrar('s-baixar');
       if(window.gtag) gtag('event', 'purchase_pix');
     }
@@ -164,6 +185,7 @@ async function iniciar(){
   if(!p || !p.disponivel) return erro('Material indisponível no momento.');
   $('p-titulo').textContent = p.titulo;
   $('p-preco').textContent = brl(p.preco);
+  if(p.tipo === 'cidade') vestirCidade(q.get('p'), p);
   if(p.emPromocao){
     $('p-de').textContent = brl(p.precoDe); $('p-promo').hidden = false;
     // Fim da promoção (horário de Brasília), quando o servidor informar uma data.

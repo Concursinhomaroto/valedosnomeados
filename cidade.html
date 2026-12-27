@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<!-- Abre a cidade 3D de quem comprou: cidade.html?pedido=ID. O pedido no endereço é a chave da pessoa,
+     por isso esta página não tem Analytics e não manda o endereço para nenhum outro site. -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Minha cidade | Vale dos Nomeados</title>
+<meta name="theme-color" content="#08121c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tropicália">
+<link rel="icon" href="icons/favicon32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/appletouchicon.png">
+<link rel="stylesheet" href="landing-assets/paginas.css">
+<style>
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.barra{display:flex;align-items:center;gap:10px;height:42px;flex:none;padding:0 max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--linha);font-size:14px}
+.barra svg{width:20px;height:20px;flex:none}
+.barra b{font:600 15px var(--tec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#salvo{margin-left:auto;color:var(--suave);white-space:nowrap}
+#salvo.alerta{color:var(--ambar)}
+.barra button{min-height:42px;padding:0 10px;background:none;border:0;color:var(--texto);font:600 14px 'Inter',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#palco{flex:1;min-height:0;position:relative}
+#palco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a1620}
+.tela{position:absolute;inset:0;z-index:2;overflow:auto;background:var(--bg);display:grid;place-items:center;padding:24px 20px}
+.tela>div{width:min(460px,100%)}
+.tela h1{font-size:28px}
+.tela p{color:var(--suave);margin-top:12px}
+.tela .btn{width:100%;margin-top:14px}
+.anda{height:6px;border-radius:4px;background:var(--linha);margin-top:22px;overflow:hidden}
+.anda i{display:block;height:100%;width:3%;background:var(--gelo);transition:width .2s}
+.ap{list-style:none;margin-top:18px}
+.ap li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--linha)}
+.ap small{display:block;color:var(--suave);font-size:14px}
+.ap button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #35556f;background:none;color:var(--texto);font:600 15px 'Inter',system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="barra">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>
+  <b id="nome">Vale dos Nomeados</b>
+  <span id="salvo" role="status"></span>
+  <button type="button" id="b-conta" hidden>Meu acesso</button>
+  <button type="button" id="b-cheia" hidden aria-label="Tela cheia">Tela cheia</button>
+</div>
+<div id="palco"><div class="tela" id="tela" aria-live="polite"><div id="miolo"><h1>Abrindo a sua cidade</h1></div></div></div>
+
+<script>
+const LOJA_URL='https://vdn-loja.nomeadodescomplicado.workers.dev';
+const WHATS='https://wa.me/558195820859?text='+encodeURIComponent('Olá! Preciso de ajuda com o acesso à cidade 3D.');
+const $=id=>document.getElementById(id);
+const dia=t=>new Date(t).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
+
+// ---------- o que fica guardado neste aparelho (IndexedDB; o jogo tem uns 13 MB) ----------
+let banco=null;
+function idb(){return banco=banco||new Promise((ok,nao)=>{const r=indexedDB.open('vdn_cidade',1);r.onupgradeneeded=()=>r.result.createObjectStore('g');r.onsuccess=()=>ok(r.result);r.onerror=()=>nao(r.error);});}
+const pede=(modo,f)=>idb().then(b=>new Promise((ok,nao)=>{const t=b.transaction('g',modo),r=f(t.objectStore('g'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>nao(t.error);}));
+const ler=k=>pede('readonly',s=>s.get(k)).catch(()=>undefined);
+const guardar=(k,v)=>pede('readwrite',s=>s.put(v,k)).catch(e=>console.warn('cidade: não guardou',k,e));
+
+function tipoAparelho(){
+  const u=navigator.userAgent;
+  // o iPad se apresenta como Mac: a diferença é a tela de toque
+  if(/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1)return'iPad';
+  return/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Celular Android':'Tablet Android'):/Windows/.test(u)?'Computador Windows':/Mac/.test(u)?'Mac':'Computador';
+}
+async function meuAparelho(){
+  let id='';try{id=localStorage.getItem('vdn_cid_ap')||'';}catch(e){}
+  id=id||await ler('aparelho')||'';
+  if(!/^[a-f0-9]{32}$/.test(id))id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  // nos dois lugares, para sobreviver se o navegador limpar um deles
+  try{localStorage.setItem('vdn_cid_ap',id);}catch(e){}
+  await guardar('aparelho',id);
+  return id;
+}
+
+// ---------- telas de aviso ----------
+function aviso(titulo,texto,...botoes){
+  const m=$('miolo');m.replaceChildren(Object.assign(document.createElement('h1'),{textContent:titulo}));
+  if(texto)m.append(Object.assign(document.createElement('p'),{textContent:texto}));
+  botoes.forEach(([t,f,cls])=>{
+    const b=document.createElement(typeof f==='string'?'a':'button');b.className='btn '+(cls||'btn-primary');b.textContent=t;
+    if(typeof f==='string'){b.href=f;if(/^https/.test(f)){b.target='_blank';b.rel='noopener noreferrer';}}else{b.type='button';b.onclick=f;}
+    m.append(b);
+  });
+  $('tela').hidden=false;return m;
+}
+const AJUDA=['Falar no WhatsApp',WHATS,'btn-ghost'];
+function listaAparelhos(L,botao){
+  const u=document.createElement('ul');u.className='ap';
+  L.forEach(a=>{const li=document.createElement('li'),d=document.createElement('div');d.textContent=a.tipo+(a.este?' (este)':'');
+    d.append(Object.assign(document.createElement('small'),{textContent:'Usado em '+dia(a.uso)}));li.append(d);
+    if(botao){const b=document.createElement('button');b.type='button';b.textContent='Trocar por este';b.onclick=()=>{b.disabled=true;entrar(a.em);};li.append(b);}
+    u.append(li);});
+  return u;
+}
+
+// ---------- entrada ----------
+let pedido=new URLSearchParams(location.search).get('pedido')||'',ap='',acesso=null;
+const via=(rota,extra='')=>LOJA_URL+'/cidade/'+rota+'?pedido='+pedido+'&aparelho='+ap+extra;
+
+async function entrar(trocar){
+  aviso('Abrindo a sua cidade','');
+  let r=null,d=null;
+  try{r=await fetch(LOJA_URL+'/cidade/entrar',{method:'POST',body:JSON.stringify({pedido,aparelho:ap,tipo:tipoAparelho(),trocar})});d=await r.json();}catch(e){r=null;}
+  if(!r||r.status>=500){
+    // sem internet: quem já entrou antes neste aparelho continua estudando com a cópia daqui
+    const a=await ler('acesso_'+pedido);
+    if(a&&Date.now()<a.ate&&await ler('jogo_'+a.produto)){acesso=a;return abrir(true);}
+    return aviso('Não consegui conectar','Confira a internet e tente de novo.',['Tentar de novo',()=>entrar()],AJUDA);
+  }
+  if(r.ok){acesso=d;await guardar('acesso_'+pedido,d);try{localStorage.setItem('vdn_cid_pedido',pedido);}catch(e){}return abrir(false);}
+  if(r.status===402)return aviso('Pagamento ainda não confirmado','Se você acabou de pagar, espere um minuto e toque em conferir.',['Conferir de novo',()=>entrar()],AJUDA);
+  if(r.status===410)return aviso('Seu acesso terminou em '+dia(d.ate),'O seu progresso continua guardado. Para voltar a estudar, renove por mais um ano e avise no WhatsApp, que juntamos os dois.',['Renovar','loja.html?p='+d.produto],AJUDA);
+  if(r.status===409&&d.error==='aparelhos'){
+    const m=aviso('Este link já está em '+d.limite+' aparelhos',d.resta?'Você pode trocar um deles por este. O progresso não se perde.':'As trocas deste mês acabaram. Chame no WhatsApp que a gente resolve.',AJUDA);
+    m.insertBefore(listaAparelhos(d.aparelhos,d.resta>0),m.lastChild);return;
+  }
+  aviso('Não encontrei esta compra','Abra o link exatamente como você recebeu. Se perdeu o link, chame no WhatsApp com o e-mail da compra.',AJUDA);
+}
+
+// ---------- o jogo: baixa uma vez e fica guardado; só baixa de novo quando sai versão nova ----------
+async function pegarJogo(semNet){
+  const k='jogo_'+acesso.produto,g=await ler(k);
+  if(g&&(semNet||g.versao===acesso.versao))return g.blob;
+  const m=aviso(g?'Atualizando a cidade':'Preparando a sua cidade',g?'Saiu uma versão nova. O seu progresso continua igual.':'É só na primeira vez. Depois ela abre bem mais rápido.');
+  const b=document.createElement('div');b.className='anda';b.append(document.createElement('i'));m.append(b);
+  try{
+    const r=await fetch(via('jogo'));if(!r.ok)throw new Error('http '+r.status);
+    const L=r.body.getReader(),partes=[];let n=0;
+    for(;;){const{done,value}=await L.read();if(done)break;partes.push(value);n+=value.length;b.firstChild.style.width=Math.min(100,3+97*n/(acesso.bytes||14e6))+'%';}
+    // conexão que cai no meio entrega um arquivo cortado: não guarda nem abre
+    if(acesso.bytes&&n!==acesso.bytes)throw new Error('veio cortado: '+n);
+    const blob=new Blob(partes,{type:'text/html;charset=utf-8'});
+    await guardar(k,{versao:acesso.versao,blob});return blob;
+  }catch(e){console.warn('cidade: jogo',e);if(g)return g.blob;throw e;}
+}
+
+// ---------- progresso ----------
+// Aqui: P={d:{chave:texto}, rev:versão do servidor em que ele se baseia, sujo:tem coisa para mandar}.
+let P=null,envio=0,mandando=false;
+const kP=()=>'prog_'+pedido;
+// Dois aparelhos estudaram ao mesmo tempo: junta sem perder. Número fica o maior, lista e temas somam.
+function juntar(a,b){
+  if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;
+  if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
+  if(typeof a==='boolean'&&typeof b==='boolean')return a||b;
+  if(Array.isArray(a)&&Array.isArray(b))return[...a,...b].every(x=>typeof x!=='object')?[...new Set([...a,...b])]:(b.length>a.length?b:a);
+  if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o={...a};for(const k in b)o[k]=juntar(a[k],b[k]);return o;}
+  return a;   // texto (nome, roupa): vale o deste aparelho, que foi mexido agora
+}
+function juntarProg(meu,outro){
+  const o={...outro};
+  for(const k in meu){try{o[k]=k in outro?JSON.stringify(juntar(JSON.parse(meu[k]),JSON.parse(outro[k]))):meu[k];}catch(e){o[k]=meu[k];}}
+  return o;
+}
+async function doServidor(){const r=await fetch(via('progresso'));if(!r.ok)throw new Error('http '+r.status);const t=await r.text();return{d:t?JSON.parse(t):{},rev:r.headers.get('X-Rev')||''};}
+async function carregarProg(semNet){
+  P=await ler(kP())||{d:{},rev:'',sujo:false};
+  if(semNet)return;
+  try{
+    const s=await doServidor();
+    if(s.rev!==P.rev){P=P.sujo?{d:juntarProg(P.d,s.d),rev:s.rev,sujo:true}:{...s,sujo:false};await guardar(kP(),P);}
+    if(P.sujo)mandar();
+  }catch(e){console.warn('cidade: progresso',e);}
+}
+function estado(t,alerta){$('salvo').textContent=t;$('salvo').classList.toggle('alerta',!!alerta);}
+function mudou(d){
+  P.d=d;P.sujo=true;guardar(kP(),P);           // neste aparelho, na hora
+  if(!envio)envio=setTimeout(mandar,30000);     // na conta, no máximo a cada 30 segundos
+}
+async function mandar(saindo){
+  clearTimeout(envio);envio=0;
+  if(!P||!P.sujo||mandando)return;
+  mandando=true;const corpo=JSON.stringify(P.d),d=P.d;
+  try{
+    // keepalive deixa terminar com a página fechando, mas só aceita até 64 KB
+    const r=await fetch(via('progresso','&base='+encodeURIComponent(P.rev)),{method:'POST',body:corpo,keepalive:!!saindo&&corpo.length<60000});
+    if(r.ok){P.rev=(await r.json()).rev;if(P.d===d)P.sujo=false;await guardar(kP(),P);estado('Progresso salvo');}
+    else if(r.status===409){
+      const s=await doServidor();P={d:juntarProg(P.d,s.d),rev:s.rev,sujo:true};await guardar(kP(),P);
+      // o jogo aberto ainda não conhece o que veio do outro aparelho: a junção vai para a conta e entra na próxima abertura
+      junto=true;envio=setTimeout(mandar,1500);
+    }
+    else if(r.status===403){estado('Este aparelho saiu do seu acesso',true);}
+    else throw new Error('http '+r.status);
+  }catch(e){estado('Sem internet: salvo neste aparelho',true);if(!envio)envio=setTimeout(mandar,60000);}
+  mandando=false;if(P.sujo&&!envio)envio=setTimeout(mandar,30000);
+}
+let junto=false;
+
+// ---------- o jogo roda num quadro isolado, com um localStorage de mentira que manda tudo para cá ----------
+function calco(dados){
+  const d=JSON.stringify(dados).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'');
+  return`<script>(function(){var d=${d},m=function(o){try{parent.postMessage(o,'*')}catch(e){}};
+function L(d,av){var g=function(){av&&m({cid:'set',d:d})};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v);g()},removeItem:function(k){delete d[String(k)];if(av)m({cid:'apagou',d:d})},clear:function(){for(var k in d)delete d[k];g()},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
+try{Object.defineProperty(window,'localStorage',{value:L(d,1),configurable:true})}catch(e){}
+try{Object.defineProperty(window,'sessionStorage',{value:L({},0),configurable:true})}catch(e){}
+['replaceState','pushState'].forEach(function(n){var f=history[n];history[n]=function(){try{return f.apply(history,arguments)}catch(e){}}});
+addEventListener('pagehide',function(){m({cid:'saiu'})});m({cid:'pronto'})})()<\/script>`;
+}
+let quadro=null,url='',pronto=false,jogo=null;
+async function montar(){
+  pronto=false;if(url)URL.revokeObjectURL(url);if(quadro)quadro.remove();
+  // acha o <head> sem carregar os 13 MB como texto
+  const ini=await jogo.slice(0,4096).text(),h=ini.match(/<head[^>]*>/i);
+  const corte=new Blob([ini.slice(0,h.index+h[0].length)]).size;
+  url=URL.createObjectURL(new Blob([jogo.slice(0,corte),calco(P.d),jogo.slice(corte)],{type:'text/html;charset=utf-8'}));
+  quadro=document.createElement('iframe');quadro.title=acesso.titulo;
+  quadro.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock');
+  quadro.allow='fullscreen; autoplay; clipboard-write';
+  // carregou: solta a cópia de 13 MB, que no iPad faz falta
+  quadro.onload=()=>{if(url){URL.revokeObjectURL(url);url='';}$('tela').hidden=true;quadro.focus();};
+  quadro.src=url;$('palco').prepend(quadro);
+}
+addEventListener('message',e=>{
+  if(!quadro||e.source!==quadro.contentWindow||!e.data||!e.data.cid)return;
+  const t=e.data.cid;
+  if(t==='pronto')pronto=true;
+  else if((t==='set'||t==='apagou')&&e.data.d&&typeof e.data.d==='object'){
+    const novo=junto&&t==='set'?juntarProg(e.data.d,P.d):e.data.d;   // depois de uma junção, não deixa o jogo apagar o que veio do outro aparelho
+    mudou(novo);
+  }
+  // "zerar tudo" e "trazer cópia" recarregam o jogo por dentro: monta de novo com o progresso atual
+  else if(t==='saiu'&&pronto){pronto=false;setTimeout(montar,250);}
+});
+
+async function abrir(semNet){
+  $('nome').textContent=acesso.titulo;document.title=acesso.titulo;
+  try{const[j]=await Promise.all([pegarJogo(semNet),carregarProg(semNet)]);jogo=j;await montar();}
+  catch(e){console.warn('cidade',e);return aviso('A cidade não terminou de carregar','Confira a internet e tente de novo.',['Tentar de novo',()=>entrar()],AJUDA);}
+  $('b-conta').hidden=false;$('b-cheia').hidden=!document.documentElement.requestFullscreen;
+  const falta=Math.ceil((acesso.ate-Date.now())/864e5);
+  estado(semNet?'Sem internet: salvo neste aparelho':falta<=30?'Seu acesso termina em '+dia(acesso.ate):'',semNet||falta<=30);
+}
+$('b-conta').onclick=()=>{
+  const m=aviso('Meu acesso',acesso.titulo+'. Vale até '+dia(acesso.ate)+', em até '+acesso.limite+' aparelhos.',
+    ['Voltar para a cidade',()=>{$('tela').hidden=true;}],
+    ['Copiar meu link',ev=>{const l=location.origin+location.pathname+'?pedido='+pedido;navigator.clipboard.writeText(l).then(()=>{ev.target.textContent='Link copiado';}).catch(()=>prompt('Copie o seu link:',l));},'btn-ghost'],AJUDA);
+  m.insertBefore(listaAparelhos(acesso.aparelhos||[]),m.querySelector('.btn'));
+};
+$('b-cheia').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mandar(true);});
+addEventListener('pagehide',()=>mandar(true));
+addEventListener('online',()=>mandar());
+
+(async()=>{
+  if(!pedido)try{pedido=localStorage.getItem('vdn_cid_pedido')||'';}catch(e){}
+  if(!/^[a-f0-9]{32}$/.test(pedido))return aviso('Esta página abre a cidade de quem comprou','Use o link que você recebeu depois do pagamento.',['Conhecer as cidades','cidades.html'],AJUDA);
+  ap=await meuAparelho();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  entrar();
+})();
+</script>
+</body>
+</html>

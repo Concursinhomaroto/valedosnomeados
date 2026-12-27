@@ -21,3 +21,10 @@ Passada a data, cobra o preço cheio sozinho.
 
 ## Links para o Instagram
 `https://valedosnomeados.com.br/loja.html?p=cofen` e `...?p=corensp`.
+
+## Cidades 3D (R$ 49,90, 1 ano, 2 aparelhos)
+Página de venda: `cidades.html`. Compra: `loja.html?p=cidade-conselhos` e `loja.html?p=cidade-hu`. Quem compra recebe `cidade.html?pedido=<id>`, o link pessoal.
+- Jogos no R2, na raiz do bucket: `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` (HTML único comprimido com gzip). Trocar o arquivo pelo de mesmo nome, no painel do R2, já é a atualização. Dá para enviar também por `POST /cidade/enviar?arquivo=<nome>`, que só aceita o arquivo com o `sha256` escrito em `PRODUTOS`: versão nova pede atualizar `sha256` e `bytes` lá.
+- O Worker guarda no R2 `acesso/<pedido>.json` (aparelhos) e `progresso/<pedido>.json`.
+- Cliente sem trocas: `GET /cidade/liberar?pedido=<id>&adminKey=...` zera os aparelhos (precisa do secret `ADMIN_KEY`, hoje não configurado).
+- Preço, prazo, aparelhos e trocas: constante `CIDADE`, no topo do Worker.
