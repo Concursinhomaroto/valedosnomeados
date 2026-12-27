@@ -152,6 +152,31 @@ async function enviarPendentes(env, limite) {
 
 const linkDo = p => `https://valedosnomeados.com.br/${PRODUTOS[p.produto].jogo ? 'cidade' : 'loja'}.html?pedido=${p.id}`;
 
+// O primeiro e-mail caiu no lixo eletrônico do Hotmail (26/12/2026) com o domínio todo autenticado. O texto era só uma
+// frase e um link, com assunto de propaganda, que é o jeito de golpe. Agora diz o que foi comprado, quando e por que
+// chegou, mostra o endereço por extenso e vai também em texto puro.
+function textoDoEmail(pedido, prod, link) {
+  const dia = ms => new Date(ms).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const seguro = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const compra = dia(Date.parse(pedido.pagoEm)), valor = 'R$ ' + pedido.valor.toFixed(2).replace('.', ',');
+  const prazo = prod.jogo
+    ? `O link é só seu: abre em até ${prod.aparelhos} aparelhos e vale até ${dia(fimDo(pedido))}.`
+    : 'O link não expira: você pode baixar de novo quando quiser.';
+  const abrir = prod.jogo ? 'Abrir minha cidade' : 'Baixar meu material';
+  const porque = `Você recebeu este e-mail porque comprou no site valedosnomeados.com.br em ${compra}.`;
+  const dica = 'Se esta mensagem veio para o lixo eletrônico, marque como "não é lixo" para achar o link depois.';
+  const oi = `Olá, ${pedido.nome}!`, pago = `Recebemos o seu pagamento de ${valor} em ${compra}. Este é o acesso da sua compra: ${prod.titulo}.`;
+  return {
+    subject: `Seu pedido no Vale dos Nomeados: ${prod.titulo}`,
+    text: [oi, pago, `${abrir}: ${link}`, prazo, dica, 'Bons estudos!\nVale dos Nomeados', porque].join('\n\n'),
+    html: `<!DOCTYPE html><html lang="pt-BR"><body style="margin:0;padding:24px;background:#fff;color:#15172b;font:16px/1.55 Arial,sans-serif"><div style="max-width:520px">`
+      + `<p>${seguro(oi)}</p><p>${seguro(pago)}</p>`
+      + `<p><a href="${link}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#3a4bd6;color:#fff;font-weight:bold;text-decoration:none">${abrir}</a></p>`
+      + `<p style="font-size:14px;color:#4b5068">Se o botão não abrir, copie este endereço no navegador:<br><a href="${link}" style="color:#3a4bd6">${link}</a></p>`
+      + `<p>${prazo}</p><p>${dica}</p><p>Bons estudos!<br>Vale dos Nomeados</p><p style="font-size:13px;color:#4b5068">${porque}</p></div></body></html>`,
+  };
+}
+
 async function enviarEmail(env, pedido) {
   if (!env.RESEND_API_KEY) return false;
   const prod = PRODUTOS[pedido.produto];
@@ -163,8 +188,7 @@ async function enviarEmail(env, pedido) {
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': 'entrega-' + pedido.id },
       body: JSON.stringify({
         from: env.EMAIL_REMETENTE || 'Vale dos Nomeados <entrega@mail.valedosnomeados.com.br>', to: pedido.email,
-        subject: (prod.jogo ? 'Sua cidade está liberada: ' : 'Seu material chegou: ') + prod.titulo,
-        html: `<p>Olá, ${pedido.nome.replace(/[<>&]/g, '')}! Pagamento confirmado.</p><p><a href="${link}">${prod.jogo ? 'Clique aqui para entrar na sua cidade' : 'Clique aqui para baixar seu material'}</a></p><p>Guarde este e-mail: ${prod.jogo ? 'o link é só seu e vale até ' + new Date(fimDo(pedido)).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'o link continua valendo'}.</p>`,
+        ...textoDoEmail(pedido, prod, link),
       }),
     });
     if (!r.ok) return false;

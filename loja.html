@@ -34,6 +34,7 @@ label{display:block;font-size:14px;font-weight:700;color:var(--suave);margin:12p
 input{width:100%;padding:12px;border-radius:10px;border:1.5px solid #8a8fa8;background:#fff;color:var(--texto);font:inherit;font-size:16px}
 button,.btn{display:block;width:100%;text-align:center;text-decoration:none;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--ouro);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
+.correio{background:#ffe9a8;border:1.5px solid #15172b;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .btn.sec{background:transparent;border:1.5px solid var(--borda);color:var(--texto)}
 textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px solid var(--borda);background:#fff;color:var(--suave);font-family:monospace;font-size:12px;word-break:break-all}
 .qr{display:block;margin:0 auto 12px;width:210px;height:210px;background:#fff;border-radius:12px;padding:8px}
@@ -93,10 +94,11 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
     <h1>Pagamento confirmado ✅</h1>
     <p class="sub" id="b-titulo"></p>
     <div class="card" id="lista"></div>
+    <!-- Destaque de propósito: no Hotmail o e-mail da primeira compra caiu no lixo eletrônico. -->
+    <p class="correio" id="b-email"></p>
     <div class="card" id="guardar">
       <strong>Guarde seu link de acesso</strong>
       <p class="msg" style="margin:6px 0 10px" id="b-guarde">Ele não expira. Com ele você baixa o material de novo quando quiser, em qualquer aparelho.</p>
-      <p class="msg" style="margin:0 0 10px" id="b-email"></p>
       <button id="b-link" type="button">Copiar meu link</button>
       <a class="btn sec" id="b-zap" href="#" target="_blank" rel="noopener">Enviar para meu WhatsApp</a>
     </div>
@@ -164,7 +166,8 @@ async function checar(){
       if(d.tipo === 'cidade') entregarCidade(d);
       prepararLink(d.tipo === 'cidade');
       // Só diz "enviamos" quando o servidor confirmou o envio; antes disso, o e-mail está na fila.
-      $('b-email').textContent = d.emailEnviado ? 'Enviamos este link também para o e-mail da compra. Se não achar, olhe no spam.' : 'O link também vai para o e-mail da compra. Se demorar, use os botões abaixo.';
+      $('b-email').innerHTML = (d.emailEnviado ? '<strong>Mandamos o link para o seu e-mail.</strong>' : '<strong>O link também vai para o seu e-mail.</strong> Pode levar alguns minutos.')
+        + ' Não achou? Olhe no <strong>lixo eletrônico (spam)</strong> e marque “não é lixo”. O assunto começa com “Seu pedido no Vale dos Nomeados”.';
       mostrar('s-baixar');
       if(window.gtag) gtag('event', 'purchase_pix');
     }
