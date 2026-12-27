@@ -112,6 +112,14 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - `IGUAIS` liga temas do Fiscal aos equivalentes dos outros planos (aviso no Edital para marcar "só revisar").
 - v353: minibosses só são montados ao abrir o chefão (`topicoMontarSubs`); `renderSimGeralScreen` só desenha a aba da frente.
 
+## Cronograma pessoal (v385)
+- Aba **Cronograma** do Roteiro (`vCrono`): horas por dia da semana (`db.roteiro.h`, dom=0, 0 = folga), dia da montagem (`hd`), "começar pela base" (`base`, ordem em `BASE`, a mesma dos
+  professores da cidade) e treino de escrita (`esc:0` desliga). **Sem `h`, nada muda:** valem as datas do plano. Com `h`, `computeMeu` distribui os mesmos temas por fila única (`p` fixo desde `hd`,
+  para marcar um tema não embaralhar o dia), `fixosNoTempo` tira discursiva e revisão da folga, e `ritmo` conta a partir de `hd`. O Firebase devolve `h` como lista: `rtSync` conserta.
+- **Para fazer hoje** = passos numerados (`passos()` no Roteiro → `p3Passo`): escrita, revisões (umas 3 em 30 min), temas (aula, questões, erros), discursiva/simulado, reforço, flashcards. O AGORA é o primeiro
+  passo não feito. O card antigo (`#p3-pn-rot`) fica escondido no Painel novo.
+- "Aula na cidade": `e3Abrir(id,null,[temas])` → o calço clica em `#ent` e chama `__vdnAbre` no primeiro tema não concluído. Depende desses dois nomes no jogo. Temas em `naCidade` (`> roteiro` da `#jogo-vinculos`).
+
 ## Painel (dashboard) — layout
 - **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
   (pedido do Leonardo: "se eu precisar clicar para ver, não tem lógica"). `p3Montar` MOVE contêineres existentes para a nova estrutura.

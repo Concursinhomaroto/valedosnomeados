@@ -3956,7 +3956,7 @@ body.vista-agenda .dash-v2>*:not(.dash-agenda){display:none;}
     </section>
     <div class="p3-duas">
       <section class="p3-cx">
-        <div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-lista"/></svg> Para fazer hoje</h3></div>
+        <div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-lista"/></svg> Para fazer hoje</h3><span class="p3-mini" id="p3-dia-sub"></span><button type="button" class="rt-card-go" onclick="p3Crono()">Ajustar meu tempo</button></div>
         <div id="p3-pn-rot"></div><div id="p3-dia"></div><div id="p3-pn-rev"></div>
       </section>
       <section class="p3-cx">
@@ -12067,6 +12067,27 @@ body.painel3 .dash-fold.dash-v2{display:none;}
 .p3-dl{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border);}
 .p3-dl-i{font-size:19px;text-align:center;}.p3-dl b{display:block;font-size:14px;color:var(--text);}.p3-dl small{font-size:12.5px;color:var(--muted);}
 .p3-dl-b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.p3-ps{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--border);}
+.p3-ps:first-child{border-top:0;padding-top:0;}
+.p3-ps-n{width:34px;height:34px;box-sizing:border-box;padding:0;border-radius:50%;border:2px solid var(--border);background:none;display:inline-flex;align-items:center;justify-content:center;font:700 15px var(--tec);color:var(--accent);}
+button.p3-ps-n{cursor:pointer;border-color:var(--accent);}
+.p3-ps.agora .p3-ps-n{background:var(--agora);border-color:var(--agora);color:#1b1300;}
+.p3-ps.feito .p3-ps-n{background:var(--green);border-color:var(--green);color:#fff;}
+.p3-ps-c b{color:var(--text);}.p3-ps-c>b{display:block;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere;}
+.p3-ps-h{display:block;font-size:12px;font-weight:700;color:var(--muted);}
+.p3-ps-c small{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--muted);}
+.p3-ps.feito .p3-ps-c>b{color:var(--muted);text-decoration:line-through;}
+.p3-ps-b{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.p3-am{margin:0;padding:12px 0 0;border-top:1px solid var(--border);font-size:13px;line-height:1.45;color:var(--muted);}.p3-am b{color:var(--text);}
+.esc-t{font-size:15px;line-height:1.55;color:var(--text);}.esc-p{font-size:18px;font-weight:700;margin-top:0;}.esc-t summary{cursor:pointer;color:var(--accent);font-weight:700;padding:8px 0;}
+.rt-horas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;}
+.rt-horas label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted);}
+.rt-horas select{width:100%;min-height:44px;padding:0 8px;font:inherit;font-size:16px;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:8px;}
+.rt-ops{margin:14px 0;display:grid;gap:10px;}.rt-ops label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--text);cursor:pointer;}.rt-ops input{width:20px;height:20px;margin:0;flex:none;}
+.rt-cr{border-top:1px solid var(--border);padding:4px 0;}.rt-cr summary{cursor:pointer;padding:10px 0;font-size:14.5px;}
+.rt-cr ul{list-style:none;margin:0 0 10px;padding:0;}.rt-cr li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:7px 8px;font-size:13.5px;line-height:1.45;border-radius:8px;}
+.rt-cr li span{display:block;}.rt-cr li i{font-style:normal;text-transform:none;letter-spacing:0;}.rt-cr-hj{background:color-mix(in srgb,var(--accent) 10%,transparent);}.rt-cr-ok{text-decoration:line-through;color:var(--muted);}
+@media (max-width:700px){.rt-horas{grid-template-columns:repeat(2,minmax(0,1fr));}.rt-cr li{grid-template-columns:minmax(0,1fr);gap:2px;}}
 .p3-sub{margin:16px 0 10px;font-size:12px;font-weight:800;color:var(--muted);}
 .p3-cq{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 11px;}.p3-cq:last-child{margin:0;}.p3-cq-i{font-size:21px;text-align:center;}
 .p3-abas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;}
@@ -14093,7 +14114,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v384';
+const APP_VERSION='v385';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15929,7 +15950,76 @@ function p3SemanaRender(){const el=document.getElementById('p3-semana');if(!el)r
 function p3SemanaIr(o){p3SemOff=o;p3SemanaRender();}
 function p3RevRoteiro(teto){try{return roteiroGet().revsHoje(teto);}catch(e){return{total:0,feitas:0,lista:[]};}}
 function roteiroRevFeita(id,n){try{roteiroGet().alternarRev(id,n);closeModal();toast('✅ Revisão feita.','var(--green)');if(document.querySelector('.screen.active')?.id==='screen-dashboard')renderDashboard();}catch(e){console.warn(e);}}
-function p3Hoje(){try{return roteiroGet().hojeResumo();}catch(e){return{itens:[]};}}
+function p3Hoje(){try{return roteiroGet().passos();}catch(e){console.warn('passos',e);return{l:[],total:0};}}
+const p3Min=m=>m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+' min';
+function p3Crono(){showScreen('roteiro');roteiroGet().aba('crono');}
+function p3Marcar(id){roteiroGet().alternar(id);renderDashboard();}
+// Um passo do dia: título, onde fazer, para onde o botão leva e a linha do cartão. A mesma informação alimenta o AGORA.
+function p3Passo(x,c){
+  let t,onde,ir,bt='COMEÇAR',det='',bts='',marca='';
+  const b=(r,f,p)=>`<button type="button" class="btn btn-sm ${p?'btn-primary':'btn-ghost'}" onclick="${f}">${r}</button>`;
+  if(x.tipo==='esc'){t='Treino de escrita';onde='uma frase, à mão';ir='escritaAbrir()';det='Uma frase por dia, para a discursiva.';bts=b(x.ok?'Ver de novo':'Escrever',ir,1);marca='escritaMarcar()';}
+  else if(x.tipo==='rev'){
+    const p=c.rr.lista[0],f=c.n.fila[0],espera=c.feitasRev+c.filaRev-x.q;t=x.q>1?`${x.q} revisões`:'1 revisão';onde='as mais urgentes primeiro';
+    ir=p?`roteiroGran('${p.id}')`:f?`showSubRevisions('${f.sub.id}','${f.topic.id}')`:"showScreen('revisions')";bt='REVISAR';
+    det=`${Math.min(c.feitasRev,x.q)} de ${x.q} feitas, umas 10 questões em cada${espera>0?`. Mais ${espera} esperando a vez`:''}.`;
+    bts=`<button type="button" class="btn btn-sm btn-ghost" id="p3-ver-rev" aria-expanded="${c.ab}" onclick="p3AbaSet('${c.ab?'rot':'rev'}')">${c.ab?'fechar lista':'ver lista'}</button>`+b('Revisar',ir,1);
+  }
+  else if(x.tipo==='cards'){t=`Flashcards`;onde=`${c.n.cardsVencidos.toLocaleString('pt-BR')} para hoje`;ir="showScreen('flashcards')";bt='ABRIR';det=onde+'.';bts=b('Estudar',ir);}
+  else if(x.tipo==='fraco'){
+    let f=null;try{f=granFracos(granPeriodo(45),1)[0];}catch(e){}
+    t=f?'Reforço: '+f.n:'Questões dos pontos fracos';onde=f?`${f.p}% de acerto até agora`:'no Gran';det=onde+'.';ir="showScreen('questoes')";bts=b('Treinar',ir);
+  }
+  else{
+    t=x.t;marca=`p3Marcar('${x.id}')`;ir=`roteiroEstudarAgora('${x.id}')`;
+    if(x.tipo==='tema'){
+      const cd=c.cid&&x.cid.length&&!x.kn?x.cid:null;if(cd)ir=`e3Abrir('${c.cid.id}',null,[${cd.map(z=>z[0]).join(',')}])`;
+      onde=cd?'aula na cidade, depois questões':x.kn?'reler e fazer questões':x.mn;
+      det=(x.kn?`<b>${x.ap} min</b> relendo o resumo`:cd?`<b>${x.ap} min</b> de aula na cidade${cd.length>1?`, ${cd.length} temas`:''} (o botão abre direto na aula)`:`<b>${x.ap} min</b> de teoria`)
+        +`, <b>${x.q} min</b> de questões (umas ${Math.max(3,Math.round(x.q/2.5))}) e <b>5 min</b> anotando os erros.`;
+      bts=(cd?b('Aula na cidade',ir,1):b('Estudar',ir,1))+b('Questões',`roteiroGran('${x.id}')`);
+    }else{onde=x.mn;det=x.como?x.como.charAt(0).toUpperCase()+x.como.slice(1)+'.':'';if(x.k!=='p')bts=b('Começar',ir,1);if(x.k==='p'){ir="showScreen('roteiro')";bt='VER';}}
+  }
+  const html=(i,agora)=>`<div class="p3-ps${x.ok?' feito':''}${agora?' agora':''}">${marca?`<button type="button" class="p3-ps-n" onclick="${marca}" aria-pressed="${!!x.ok}" aria-label="Marcar como feito: ${escapeHtml(t)}">${x.ok?ico('ok'):i}</button>`:`<span class="p3-ps-n">${x.ok?ico('ok'):i}</span>`}
+    <div class="p3-ps-c"><span class="p3-ps-h">${x.mn&&x.mn!==t?escapeHtml(x.mn)+' · ':''}${x.min?p3Min(x.min):''}</span><b>${escapeHtml(t)}</b>${x.ok||!det?'':`<small>${det}</small>`}</div>${bts&&!x.ok?`<div class="p3-ps-b">${bts}</div>`:''}</div>`;
+  return{t,onde,ir,bt,html};
+}
+// Treino de escrita: uma frase por dia. O foco é conectivo, concordância e vocabulário; a caneta fica com a pessoa, porque a prova é à mão.
+// [o que escrever, no que prestar atenção, um jeito de escrever]
+const ESCRITA=[
+['Explique em uma frase por que a fiscalização protege o paciente. Use "por meio de".','"Por meio de" mostra o instrumento: por meio de quê?','Por meio da fiscalização, o Conselho identifica falhas na assistência e protege o paciente.'],
+['Ligue as duas ideias com "portanto": faltam profissionais no plantão; o risco de erro aumenta.','"Portanto" conclui. A segunda ideia precisa nascer da primeira.','Faltam profissionais no plantão; portanto, o risco de erro aumenta.'],
+['Ligue as duas ideias com "no entanto": a norma existe; nem todos os serviços a cumprem.','"No entanto" mostra contraste. Ele vem depois de ponto e vírgula ou de ponto, com vírgula em seguida.','A norma existe; no entanto, nem todos os serviços a cumprem.'],
+['Escreva sobre eventos adversos na enfermagem, com sujeito e verbo no plural.','Tudo o que acompanha "eventos" vai para o plural: eventos adversos evitáveis.','Os eventos adversos evitáveis prolongam a internação e aumentam os custos do serviço.'],
+['Fale da higiene das mãos usando o verbo "reduzir" com complemento.','Reduzir pede complemento: reduz o quê?','A higiene das mãos reduz a transmissão de infecções nos serviços de saúde.'],
+['Dê dois exemplos de direitos do paciente usando "como".','Para dar exemplo, use "como" ou "por exemplo". "Assim como" serve para comparar.','O paciente tem direitos, como o acesso ao prontuário e o respeito à privacidade.'],
+['Escreva uma causa e uma consequência usando "em decorrência de".','A expressão começa com "em": em decorrência de algo.','Em decorrência da falta de registro, a equipe perdeu informações importantes sobre o paciente.'],
+['Comece com "Embora" e fale do trabalho em equipe.','"Embora" pede verbo no modo da hipótese: embora seja, embora haja.','Embora a rotina seja intensa, o trabalho em equipe torna a assistência mais segura.'],
+['Escreva com "haver" no sentido de existir: falhas no serviço.','Nesse sentido, "haver" fica no singular: havia falhas, houve falhas.','Durante a inspeção, constatou-se que havia falhas no controle de medicamentos.'],
+['Explique para que serve o registro de enfermagem usando "a fim de".','"A fim de", separado, indica finalidade. "Afim", junto, quer dizer parecido.','O enfermeiro registra o cuidado prestado a fim de garantir a continuidade da assistência.'],
+['Troque "coisa" por uma palavra precisa: "Uma coisa importante é a capacitação."','Prefira medida, fator, estratégia ou aspecto.','Uma medida importante é a capacitação permanente da equipe.'],
+['Escreva com "a maioria dos" e um verbo no singular.','O verbo pode concordar com "maioria". Escolha um jeito e mantenha até o fim.','A maioria dos erros de medicação pode ser evitada com a checagem correta.'],
+['Una em uma frase só, com "que": o enfermeiro fiscal visita serviços; ele verifica as condições de trabalho.','Quando o "que" explica todo o grupo, vai entre vírgulas. Quando escolhe só uma parte, vai sem.','O enfermeiro fiscal, que visita os serviços, verifica as condições de trabalho.'],
+['Fale da responsabilidade do enfermeiro usando "responsável por".','Quem é responsável é responsável por alguma coisa.','O enfermeiro é responsável pela supervisão da equipe de enfermagem.'],
+['Escreva sobre o direito à saúde com crase.','Direito a + a saúde = direito à saúde.','A Constituição assegura a todos o direito à saúde.'],
+['Escreva com "obedecer" e "normas".','Obedecer pede "a": obedecer a algo, obedecer às normas.','Todos os serviços devem obedecer às normas de segurança do paciente.'],
+['Acrescente uma ideia com "além disso": a vacinação protege a pessoa.','"Além disso" soma. Vem depois de um ponto, com vírgula em seguida.','A vacinação protege a pessoa. Além disso, reduz a circulação de doenças na comunidade.'],
+['Escreva uma condição com "caso" sobre exercício ilegal da profissão.','Com "caso", o verbo é "constate", "haja". Não junte "se caso".','Caso o fiscal constate exercício ilegal, deverá registrar o fato e adotar as medidas previstas.'],
+['Escreva uma frase de conclusão começando com "Diante do exposto,".','A conclusão retoma o tema e fecha. Não traz assunto novo.','Diante do exposto, conclui-se que a fiscalização é essencial para uma assistência segura.'],
+['Escreva sobre sobrecarga de trabalho sem usar "muito".','Troque o exagero por um efeito concreto.','A sobrecarga de trabalho provoca cansaço e favorece erros na assistência.'],
+['Use "cujo" para falar de um hospital e seu quadro de pessoal.','"Cujo" indica posse e não leva artigo depois: cujo quadro, nunca "cujo o quadro".','O hospital, cujo quadro de pessoal estava incompleto, foi notificado.'],
+['Fale de prazo usando "há" ou "a" do jeito certo: uma denúncia antiga.','Tempo que passou: "há dois meses". Tempo que vem: "daqui a dois meses".','A denúncia foi registrada há dois meses e ainda aguarda resposta.'],
+['Compare o cuidado seguro com o apressado usando "enquanto".','"Enquanto" põe duas ideias lado a lado. Mantenha as duas com o mesmo formato.','O cuidado planejado previne danos, enquanto o cuidado apressado expõe o paciente a riscos.'],
+['Escreva com "visar a" sobre o Processo de Enfermagem.','No sentido de ter como objetivo, a forma mais segura na prova é "visar a".','O Processo de Enfermagem visa à organização e à qualidade do cuidado.']];
+function escritaHoje(){const n=Math.floor(Date.parse(todayStr()+'T12:00:00Z')/864e5);return ESCRITA[n%ESCRITA.length];}
+function escritaAbrir(){
+  const [p,d,m]=escritaHoje();
+  openModal('Treino de escrita',`<div class="esc-t"><p class="esc-p">${escapeHtml(p)}</p><p><b>Preste atenção:</b> ${escapeHtml(d)}</p>
+    <p class="p3-p">Escreva no papel, à mão. Fale a frase em voz alta antes, se ajudar. Depois compare.</p>
+    <details><summary>Ver um jeito de escrever</summary><p>${escapeHtml(m)}</p></details>
+    <p><button type="button" class="btn btn-primary" onclick="escritaMarcar(true)">Escrevi</button></p></div>`);
+}
+function escritaMarcar(fecha){roteiroGet().escritaFeita();if(fecha)closeModal();renderDashboard();}
 function p3Render(){
   if(!p3Montado)return;
   p3SemanaRender();
@@ -15938,30 +16028,30 @@ function p3Render(){
     const rr=p3RevRoteiro(teto),filaRev=n.fila.length+rr.lista.length;
     const feitasRev=Math.min(((db.revsCompletedPerDay&&db.revsCompletedPerDay[T])||0)+rr.feitas,teto);
     const totRev=Math.min(teto,feitasRev+filaRev);
-    const rotFe=hoje.itens.filter(x=>x.done).length,rotTot=hoje.itens.length;
-    const total=rotTot+totRev,feitas=rotFe+feitasRev,pct=total?Math.round(feitas/total*100):0;
-    // próxima tarefa: tema do Roteiro pendente, depois revisão, depois flashcards
-    const pend=hoje.itens.find(x=>!x.done);
-    let titulo,sub,acao,rotulo='COMEÇAR';
-    if(pend){titulo=pend.t;sub=`${pend.mn} · ${pend.min>=60?Math.floor(pend.min/60)+'h'+(pend.min%60?String(pend.min%60).padStart(2,'0'):''):pend.min+' min'} · Roteiro`;acao=`roteiroEstudarAgora('${pend.id}')`;}
-    else if(rr.lista.length&&feitasRev<teto){const x=rr.lista[0];titulo=x.t;sub=`${x.mn} · revisão de ${x.n===1?'1 dia':x.n+' dias'} do Roteiro`;acao=`roteiroGran('${x.id}')`;rotulo='REVISAR';}
-    else if(n.fila.length&&feitasRev<teto){const c=n.fila[0];titulo=c.sub.name;sub=`${c.kingdom.name} › ${c.topic.name} · revisão${(c.atraso||0)>0?' · '+c.atraso+'d atrasada':''}`;acao=`showSubRevisions('${c.sub.id}','${c.topic.id}')`;rotulo='REVISAR';}
-    else if(n.cardsVencidos){titulo=n.cardsVencidos+' flashcards vencidos';sub='Estudar flashcards';acao="showScreen('flashcards')";rotulo='ABRIR';}
-    else{titulo='Tudo em dia por hoje 🎉';sub='Se quiser, adiante o Roteiro ou faça questões no Gran.';acao="showScreen('roteiro')";rotulo='VER ROTEIRO';}
+    const qh=(db.questoesPorDia||{})[T]||{},ab=p3AbaGet()==='rev',cid=e3Lista().find(e3EhCidade);
+    // revisões do passo: umas 10 questões cada, então 30 minutos dão conta de 3. O resto da fila espera, sem sumir.
+    const ps=hoje.l.map(x=>{if(x.tipo!=='rev')return x;const alvo=Math.min(teto,Math.max(1,Math.round(x.min/10))),q=Math.min(alvo,feitasRev+filaRev);return q?{...x,q,ok:feitasRev>=q}:{tipo:'fraco',min:x.min};});
+    if(!ps.some(x=>x.tipo==='rev')&&filaRev&&!ps.some(x=>x.k==='p')){const q=Math.min(3,feitasRev+filaRev);ps.push({tipo:'rev',min:q*10,q,ok:feitasRev>=q,extra:true});}
+    if(n.cardsVencidos)ps.push({tipo:'cards',min:10,extra:true});
+    const conta=ps.filter(x=>!x.extra&&x.tipo!=='fraco'),total=conta.length,feitas=conta.filter(x=>x.ok).length,pct=total?Math.round(feitas/total*100):0;
+    const v=ps.map(x=>p3Passo(x,{n,rr,teto,feitasRev,filaRev,cid,ab,T,qh}));
+    // AGORA é o primeiro passo ainda não feito
+    const ix=ps.findIndex(x=>!x.ok),at=ix>=0?v[ix]:null;
+    const titulo=at?at.t:hoje.fim?'O plano terminou':'Tudo em dia por hoje 🎉',sub=at?`${p3Min(ps[ix].min)} · ${at.onde}`:'Se quiser, adiante o Roteiro ou faça questões no Gran.',acao=at?at.ir:"showScreen('roteiro')",rotulo=at?at.bt:'VER ROTEIRO';
     const ag=document.getElementById('p3-agora');
     if(ag)ag.innerHTML=`<div class="p3-ag-txt"><div class="p3-ag-lbl">AGORA</div><div class="p3-ag-tit">${escapeHtml(titulo)}</div><div class="p3-ag-sub">${escapeHtml(sub)}</div></div>
       <button type="button" class="p3-ag-btn" onclick="${acao}">${ico('play')} ${rotulo}</button>
-      <div class="p3-ag-prog"><div class="cab-seg" role="img" aria-label="${pct}% do dia">${Array.from({length:Math.min(total,40)},(_,i)=>`<i${i<Math.round(feitas/total*Math.min(total,40))?' class="on"':''}></i>`).join('')}</div><div class="p3-ag-n"><b>${feitas}</b> de ${total} feitas hoje</div></div>`;
+      <div class="p3-ag-prog"><div class="cab-seg" role="img" aria-label="${pct}% do dia">${Array.from({length:total},(_,i)=>`<i${i<feitas?' class="on"':''}></i>`).join('')}</div><div class="p3-ag-n"><b>${feitas}</b> de ${total} passos feitos hoje</div></div>`;
     try{redeIniciar();}catch(e){console.warn('rede',e);}
-    // o dia inteiro à vista: Roteiro em cima; revisões, flashcards e questões em uma linha cada
-    const qh=(db.questoesPorDia||{})[T]||{},ab=p3AbaGet()==='rev';
-    const lin=(ic,nome,info,ok,bts)=>`<div class="p3-dl"><span class="p3-dl-i${ok?' feito':''}">${ico(ok?'ok':ic)}</span><div><b>${nome}</b><small>${info}</small></div><div class="p3-dl-b">${bts}</div></div>`;
-    const de=document.getElementById('p3-dia'),cid=e3Lista().find(e3EhCidade);
-    if(de)de.innerHTML=lin('rev','Revisões',totRev?`${feitasRev} de ${totRev} hoje${n.atrasadas>teto?` · ${n.atrasadas} atrasadas no total`:''}`:'nada para revisar',feitasRev>=totRev,
-        `<button type="button" class="btn btn-sm btn-ghost" id="p3-ver-rev" aria-expanded="${ab}" onclick="p3AbaSet('${ab?'rot':'rev'}')">${ab?'fechar lista':'ver lista'}</button><button type="button" class="btn btn-sm btn-primary" onclick="showScreen('revisions')">Revisar</button>`)
-      +lin('cards','Flashcards',n.cardsVencidos?`${n.cardsVencidos.toLocaleString('pt-BR')} para hoje`:'em dia',!n.cardsVencidos,`<button type="button" class="btn btn-sm ${n.cardsVencidos?'btn-primary':'btn-ghost'}" onclick="showScreen('flashcards')">Estudar</button>`)
-      +lin('alvo','Questões',qh.n?`${qh.n} hoje · ${granPc(qh.c||0,qh.n)}% de acerto`:'nenhuma ainda hoje',false,`<button type="button" class="btn btn-sm btn-ghost" onclick="showScreen('questoes')">Abrir</button>`)
-      +(cid?lin('cubo','Cidade 3D',cid.p?`${cid.p.d===T&&cid.p.dq?cid.p.dq+' questões hoje · ':''}${cid.p.e} de ${cid.p.t} assuntos estudados`:'estudar jogando',false,`<button type="button" class="btn btn-sm btn-ghost" onclick="e3Abrir('${cid.id}')">Entrar</button>`):'');
+    const de=document.getElementById('p3-dia'),so=document.getElementById('p3-dia-sub');
+    if(so)so.textContent=hoje.total?`${p3Min(hoje.total)} hoje`:'';
+    const am=hoje.amanha||[];
+    if(de)de.innerHTML=(hoje.antes?`<p class="p3-p">O plano começa em ${hoje.d.slice(8,10)}/${hoje.d.slice(5,7)}. Este é o primeiro dia.</p>`:'')
+      +(hoje.folga?'<p class="p3-p">Hoje é a sua folga. O que ficou para trás já foi redistribuído nos próximos dias.</p>':hoje.fim?'<p class="p3-p">O plano terminou. Abra o Roteiro para rever o desempenho.</p>':!hoje.l.length?'<p class="p3-p">Nada planejado para hoje.</p>':'')
+      +v.map((x,i)=>x.html(i+1,i===ix)).join('')
+      +(cid?`<div class="p3-ps"><span class="p3-ps-n">${ico('cubo')}</span><div class="p3-ps-c"><b>Cidade 3D</b><small>${cid.p?`${cid.p.d===T&&cid.p.dq?cid.p.dq+' questões hoje · ':''}${cid.p.e} de ${cid.p.t} assuntos estudados`:'estudar jogando'}</small></div><div class="p3-ps-b"><button type="button" class="btn btn-sm btn-ghost" onclick="e3Abrir('${cid.id}')">Entrar</button></div></div>`:'')
+      +(am.length||hoje.amFolga?`<p class="p3-am"><b>Amanhã:</b> ${hoje.amFolga?'folga':escapeHtml(am.join(' · '))}</p>`:'');
+    const rotv=document.getElementById('p3-pn-rot');if(rotv)rotv.style.display='none';   // os temas agora estão nos passos
     const pr=document.getElementById('p3-pn-rev');if(pr)pr.style.display=ab?'':'none';
     [p3TempoRender,p3RumoRender,p3MateriasRender,p3ConqRender,p3TotaisRender].forEach(f=>{try{f();}catch(e){console.warn('painel3',f.name,e);}});
   }catch(e){console.warn('painel3',e);}
@@ -16868,8 +16958,9 @@ async function e3Prog(id){
   const r=userRef('vdn_3d_prog/'+id),n=r?await noLerComTimeout(r,5000):null;
   const m=(n&&n.ts||0)>(l&&l.ts||0)?n:l;try{return JSON.parse(m.d)||{};}catch(e){return{};}
 }
-function e3Calco(dados){
-  const d=JSON.stringify(dados).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'');
+// ir = números de temas: o jogo abre direto na aula do primeiro que ainda não foi concluído (__vdnAbre é a porta que os professores usam)
+function e3Calco(dados,ir){
+  const irs=JSON.stringify((ir||[]).map(Number).filter(n=>n>=0)),d=JSON.stringify(dados).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'');
   return `<${'script'}>(function(){var d=${d},m=function(o){try{parent.postMessage(o,'*')}catch(e){}};
 var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v);m({vdn3d:'set',d:d})},removeItem:function(k){delete d[String(k)];m({vdn3d:'set',d:d})},clear:function(){d={};m({vdn3d:'set',d:d})},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}};
 try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}
@@ -16877,7 +16968,10 @@ var t={},ss={getItem:function(k){return k in t?t[k]:null},setItem:function(k,v){
 try{Object.defineProperty(window,'sessionStorage',{value:ss,configurable:true})}catch(e){}
 ['replaceState','pushState'].forEach(function(n){var f=history[n];history[n]=function(){try{return f.apply(history,arguments)}catch(e){}}});
 m({vdn3d:'pronto'});
-var n=0,iv=setInterval(function(){var A=window.__app;if(A&&A.T&&A.T.length){clearInterval(iv);try{m({vdn3d:'temas',l:A.T.map(function(t){return[t.i,String(t.t),(t.c||[]).length,(t.q||[]).length]})})}catch(e){}}else if(++n>120)clearInterval(iv)},1000)})()</${'script'}>`;   // a palavra vai separada: a etiqueta inteira aqui dentro confundiria o leitor de HTML do próprio app
+var n=0,iv=setInterval(function(){var A=window.__app;if(A&&A.T&&A.T.length){clearInterval(iv);try{m({vdn3d:'temas',l:A.T.map(function(t){return[t.i,String(t.t),(t.c||[]).length,(t.q||[]).length]})})}catch(e){}}else if(++n>120)clearInterval(iv)},1000);
+var ir=${irs},k=0;if(ir.length)var iw=setInterval(function(){var A=window.__app;if(++k>240)return clearInterval(iw);if(!A||!A.T||!window.__vdnAbre)return;
+if(A.modo==='capa'){var b=document.getElementById('ent');if(b)b.click();return}if(A.modo!=='mundo')return;clearInterval(iw);
+try{var v=ir.filter(function(i){return A.T[i]}),f=v.filter(function(i){return!A.est(A.T[i]).pronto});if(v.length)window.__vdnAbre(f.length?f[0]:v[0])}catch(e){}},500)})()</${'script'}>`;   // a palavra vai separada: a etiqueta inteira aqui dentro confundiria o leitor de HTML do próprio app
 }
 // ---- os temas em que a pessoa mais erra vão para o material 3D (o hospital-jogo puxa os chamados deles)
 // O jogo só reconhece um tema quando o nome vindo daqui é pedaço do título dele, e o Gran chama as coisas por outro nome
@@ -17020,7 +17114,7 @@ function e3Voltar(){
   },500);
 }
 setTimeout(e3Voltar,0);
-async function e3Abrir(id,volta){
+async function e3Abrir(id,volta,ir){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
   const a=e3Aberto={id,seg:volta?volta.seg:0,voltas:volta?volta.voltas:0,url:'',prog:null,t:null};a.seg0=a.seg;bqIdx=null;e3Marcar(a);
   const tela=document.createElement('div');tela.id='e3-tela';
@@ -17030,7 +17124,7 @@ async function e3Abrir(id,volta){
     const [txt,prog]=await Promise.all([e3Texto(x),e3Prog(id)]);
     if(e3Aberto!==a)return;
     if(!txt)throw new Error('sem conteúdo');
-    a.lido=prog;const c=e3Calco(prog),m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
+    a.lido=prog;const c=e3Calco(prog,ir),m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
     a.url=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
     const q=document.getElementById('e3-quadro');q.onload=()=>{a.leu=true;e3MandarFracos(q);bqAvisar(q);e3Soltar(a);};
     q.src=a.url;
@@ -17423,22 +17517,68 @@ const FER={'2026-12-25':'Natal','2027-01-01':'Ano Novo','2027-02-09':'Carnaval'}
 let st={s:{},r:{},k:{},plan:'ebserh'};
 let ui={tab:'hoje',date:null,week:null,filter:'todos'};
 // ---------- plan
-let P,START,END,MORDER,ITEMS,SLOTS,FIXED,EXT,ALL,GRP,INI='';
+let P,START,END,MORDER,ITEMS,SLOTS,FIXED,EXT,ALL,GRP,INI='',CFG='';
 // st.ini = dia do cadastro (só em conta nova). As datas do plano são fixas no arquivo; quem chega depois começa na própria semana,
 // senão entraria atrasado e, passada a última data, receberia um plano terminado. O Fiscal não anda: tem prova marcada.
 // Alguns temas traziam o ponto fraco da dona do plano no título; quem chega depois vê só o tema.
 const temasSemNota=()=>{for(const i in TOP)if(TOP[i]&&/ \((ponto fraco|confirmar)/.test(TOP[i].t))TOP[i].t=TOP[i].t.replace(/ \((?:ponto fraco[^)]*|confirmar)\)/,'')};
-const planoVelho=()=>P.key!==st.plan||INI!==(st.ini||'');
-function loadPlan(){P=DATA.plans[st.plan]||DATA.plans.ebserh;MAT.ext[0]=P.extName||'Enfermagem extra';INI=st.ini||'';
+const cfgK=()=>JSON.stringify([st.h||0,st.hd||0,st.base||0]);
+const planoVelho=()=>P.key!==st.plan||INI!==(st.ini||'')||CFG!==cfgK();
+function loadPlan(){P=DATA.plans[st.plan]||DATA.plans.ebserh;MAT.ext[0]=P.extName||'Enfermagem extra';INI=st.ini||'';CFG=cfgK();
  if(INI||P.key==='corendf')temasSemNota();
  const anda=INI&&P.key!=='fiscal'?Math.max(0,Math.floor(Math.round((new Date(INI+'T12:00:00')-new Date(P.start+'T12:00:00'))/864e5)/7)*7):0,dt=d=>anda?addD(d,anda):d;
  START=dt(P.start);END=dt(P.end);MORDER=P.mats;GRP=P.grp;
  const mk=id=>({id,...TOP[id],g:(GRP[id]||[])[0],gn:(GRP[id]||[])[1],gq:(GRP[id]||[])[2]});
- ITEMS={};SLOTS={};MORDER.forEach(m=>{ITEMS[m]=P.order[m].map(mk);SLOTS[m]=P.slots[m].map(x=>({...x,d:dt(x.d)}))});
- FIXED=P.fixed.map(x=>({...x,d:dt(x.d)}));EXT=(P.ext||[]).map(mk);
+ ITEMS={};SLOTS={};MORDER.forEach(m=>{ITEMS[m]=ordemDe(m).map(mk);SLOTS[m]=P.slots[m].map(x=>({...x,d:dt(x.d)}))});
+ FIXED=fixosNoTempo(P.fixed.map(x=>({...x,d:dt(x.d)})));EXT=(P.ext||[]).map(mk);
  ALL=[...MORDER.flatMap(m=>ITEMS[m]),...EXT,...FIXED];
  ROOT.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plan===P.key));
  ui.date=clampDate(today());ui.week=weekOf(ui.date)}
+// ---------- cronograma no tempo da pessoa (st.h = minutos por dia da semana, dom=0; st.hd = dia em que foi montado)
+// Sem st.h nada muda: valem as datas do plano. Com st.h, os mesmos temas são distribuídos pelos dias e horas que a pessoa tem.
+// "Base primeiro": a ordem de quem começa do zero, igual à dos professores da cidade. Só as matérias em que ela difere do que mais cai.
+const BASE={fpor:['fpor08','fpor09','fpor02','fpor04','fpor03','fpor06','fpor07','fpor01','fpor05','fpor10'],frl:['frl01','frl03','frl06','frl07','frl05','frl02','frl04'],
+ finf:['finf10','finf01','finf02','finf03','finf06','finf12','finf11','finf07','finf04','finf05','finf08','finf09'],
+ fadm:['fadm17','fadm11','fadm12','fadm13','fadm08','fadm14','fadm09','fadm15','fadm10','fadm16','fadm03','fadm04','fadm01','fadm02','fadm07','fadm05','fadm06','fadm18','fadm19']};
+const temBase=()=>P.mats.some(m=>BASE[m]);
+function ordemDe(m){const o=P.order[m],b=st.base&&BASE[m];return b?[...b.filter(i=>o.includes(i)),...o.filter(i=>!b.includes(i))]:o}
+const dowDe=d=>new Date(d+'T12:00:00').getDay();
+const minDia=d=>st.h?(+st.h[dowDe(d)]||0):null;
+const temasNoDia=h=>h<60?0:Math.floor((h+30)/90);   // 1h a 2h = 1 tema; 2h30 a 3h30 = 2; 4h a 5h = 3; 6h = 4
+// Discursiva, revisão da semana e simulado têm dia certo. Se caem numa folga, vão para o dia de estudo mais perto na mesma semana.
+function fixosNoTempo(l){
+ if(!st.h)return l;
+ const por={};
+ l=l.map(x=>{if(x.k==='p'||x.d<(st.hd||''))return x;let d=x.d;
+  if(!minDia(d)){const seg=addD(d,-((dowDe(d)+6)%7));let bs=null;
+   for(let i=0;i<7;i++){const e=addD(seg,i);if(e<st.hd||!minDia(e)||l.some(y=>y.k==='p'&&y.d<=e&&y.d>x.d||y.k==='p'&&y.d===e))continue;
+    const p=(por[e]||0)*10+Math.abs(Math.round((new Date(e+'T12:00:00')-new Date(d+'T12:00:00'))/864e5))-(x.k==='s'?minDia(e)/60*3:0);if(!bs||p<bs[0])bs=[p,e]}
+   if(bs)d=bs[1];
+   else if(/^Revisão da semana/.test(x.t)&&!done(x.id))return null;   // a semana já acabou: a revisão dela não invade a folga
+   else for(let i=1;i<7;i++){const e=addD(x.d,i);if(minDia(e)){d=e;break}}}
+  // mudou de dia: fica menor, para não tomar a sessão de matéria do dia que a recebeu
+  const min=d===x.d?x.min:x.k==='w'?Math.min(60,x.min):x.k==='q'?Math.min(90,x.min):x.min;
+  por[d]=(por[d]||0)+1;return{...x,d,min}}).filter(Boolean);
+ return l.map(x=>x.k==='p'||x.k==='s'||x.d<(st.hd||'')||!minDia(x.d)?x:{...x,min:Math.max(30,Math.min(x.min,Math.floor(minDia(x.d)/(por[x.d]||1))))})}
+// Fila única: cada matéria avança na mesma proporção, para nenhuma ficar parada. A posição é fixa desde o dia da montagem; assim,
+// marcar um tema como feito não embaralha os outros de hoje.
+function computeMeu(plan,T,hj){
+ const ult=MORDER.flatMap(m=>SLOTS[m].map(x=>x.d)).sort().pop(),fila=[];
+ MORDER.forEach(m=>{const l=ITEMS[m].filter(s=>!done(s.id)||done(s.id).d>=st.hd);l.forEach((s,i)=>{if(!done(s.id)&&!puxado(s.id))fila.push({s,m,p:(i+.5)/l.length})})});
+ fila.sort((a,b)=>a.p-b.p);
+ const fora=EXT.filter(s=>!done(s.id)&&!puxado(s.id));let tem=0;
+ for(let d=hj;d<=ult;d=addD(d,1)){
+  const fx=FIXED.filter(x=>x.d===d).reduce((a,x)=>a+x.min,0),h=Math.max(0,(minDia(d)||0)-fx),n=temasNoDia(h);if(!n)continue;
+  let cap=n*2;const cheio=Math.min(90,Math.floor(h/n));tem+=cap;
+  if(d===T)[...MORDER.flatMap(m=>ITEMS[m]),...EXT].forEach(s=>{if(done(s.id)&&done(s.id).d===T||puxado(s.id))cap-=isKnown(s.id)?1:2});
+  const pega=(l,m)=>{for(let i=0;cap>0&&i<l.length;i++){const s=l[i].s||l[i],need=isKnown(s.id)?1:2;if(need>cap)continue;
+   (plan.byDate[d]=plan.byDate[d]||[]).push({s,m:m||l[i].m,min:need===2?cheio:Math.min(45,cheio)});plan.at[s.id]=d;cap-=need;l.splice(i--,1)}};
+  pega(fila);if(!fila.length){pega(fora,'ext');if(cap>0)(plan.byDate[d]=plan.byDate[d]||[]).push({s:null,m:'qst',min:Math.round(cheio*cap/2)})}
+ }
+ fila.forEach(x=>plan.at[x.s.id]=null);fora.forEach(s=>plan.at[s.id]=null);
+ MORDER.forEach(m=>{plan.over[m]=fila.filter(x=>x.m===m).length;
+  const pend=ITEMS[m].filter(s=>s.k==='c'&&!done(s.id));plan.end[m]=pend.length?(pend.some(s=>plan.at[s.id]===null)?null:pend.map(s=>plan.at[s.id]).sort().pop()):'ok'});
+ plan.ult=ult;return plan}
 const clampDate=d=>d<START?START:d>END?END:d;
 const weekOf=d=>Math.min(P.weeks,Math.max(1,Math.floor((new Date(d+'T12:00:00')-new Date(START+'T12:00:00'))/864e5/7)+1));
 // ---------- logic
@@ -17452,6 +17592,7 @@ function compute(){const T=today();const plan={byDate:{},at:{},over:{},end:{}};c
  const hj=T<START?START:T;
  [...MORDER.flatMap(m=>ITEMS[m]),...EXT].forEach(s=>{if(!puxado(s.id))return;const min=s.k==='c'&&isKnown(s.id)?45:90;
   (plan.byDate[hj]=plan.byDate[hj]||[]).push({s,m:s.m,min,adi:true});plan.at[s.id]=hj});
+ if(st.h){computeMeu(plan,T,hj);PLAN=plan;return plan}
  MORDER.forEach(m=>{const sl=SLOTS[m].map(x=>({...x,cap:x.d>=T?2:0}));
   ITEMS[m].forEach(s=>{const d=done(s.id);if(d&&d.d===T){const need=isKnown(s.id)?1:2;const k=sl.find(x=>x.d===T&&x.cap>=need);if(k)k.cap-=need}});
   let i=0,over=0;
@@ -17594,7 +17735,7 @@ function vSemana(){compute();const w=ui.week;
  let h=`<div class="rt-ctrl"><button data-wk="-1" aria-label="Semana anterior">‹</button><select id="wsel" aria-label="Semana">${Array.from({length:P.weeks},(_,i)=>`<option value="${i+1}" ${i+1===w?'selected':''}>Semana ${i+1} · ${fmt(addD(START,i*7))} a ${fmt(addD(START,i*7+6))}</option>`).join('')}</select><button data-wk="1" aria-label="Próxima semana">›</button></div>`;
  const a=addD(START,(w-1)*7),b=addD(a,6);
  const dn=ALL.filter(s=>done(s.id)&&done(s.id).d>=a&&done(s.id).d<=b);const mins=dn.reduce((x,s)=>x+((s.min??90)*(s.k==='c'&&isKnown(s.id)?.5:1)),0);
- h+=`<div class="rt-row" style="margin:6px 0 4px"><div class="rt-bar"><i style="width:${Math.min(100,Math.round(mins/990*100))}%"></i></div><span class="rt-mini">cerca de ${(mins/60).toFixed(1).replace('.',',')}h feitas de 16,5h · ${dn.length} itens</span></div>`;
+ h+=`<div class="rt-row" style="margin:6px 0 4px"><div class="rt-bar"><i style="width:${Math.min(100,Math.round(mins/semMeta()*100))}%"></i></div><span class="rt-mini">cerca de ${(mins/60).toFixed(1).replace('.',',')}h feitas de ${hTxt(semMeta())}h · ${dn.length} itens</span></div>`;
  h+=`<p class="rt-mini">Dias passados mostram o que você marcou neles. De hoje em diante, a semana segue a fila de cada matéria e muda quando você adianta ou marca "só revisar".</p>`;
  for(let i=0;i<7;i++){const d=addD(a,i);h+=`<div class="rt-day"><h3>${wday(d)} <small>${fmt(d)}${FER[d]?' · feriado: '+FER[d]:''}</small></h3>${dayList(d)||'<div class="rt-empty">Nada marcado neste dia.</div>'}</div>`}
  return h}
@@ -17639,7 +17780,7 @@ function vDesemp(){compute();const T=today(),META=77,mats=desempMats(),rt=ritmo(
  const nPlan=ALL.filter(s=>s.m!=='ext').length,fe=dn.filter(s=>s.m!=='ext').length;
  const Q30=[0,0];for(let i=0;i<30;i++){const x=(db.questoesPorDia||{})[addD(T,-i)];if(x){Q30[0]+=x.n||0;Q30[1]+=x.c||0}}
  const g=pc(Q30[1],Q30[0]),kpi=(v,l,c)=>`<div class="rt-kpi"><b class="${c||''}">${v}</b><span>${l}</span></div>`;
- let h=`<div class="rt-kpis">${kpi(`${fe}/${nPlan}`,'temas e atividades do plano feitos')}${kpi(dif===0?'em dia':(dif>0?'+':'')+dif,dif===0?'no ritmo do plano':dif>0?'temas adiantados':'temas atrasados',dif<0?'rt-bad':dif>0?'rt-good':'')}${kpi(g==null?'—':g+'%',`de acerto em 30 dias (meta ${META}%)`,pcls(g))}${kpi((mins/60).toFixed(1).replace('.',',')+'h',`estudadas de ${(16.5*P.weeks).toFixed(0)}h do plano`)}</div>`;
+ let h=`<div class="rt-kpis">${kpi(`${fe}/${nPlan}`,'temas e atividades do plano feitos')}${kpi(dif===0?'em dia':(dif>0?'+':'')+dif,dif===0?'no ritmo do plano':dif>0?'temas adiantados':'temas atrasados',dif<0?'rt-bad':dif>0?'rt-good':'')}${kpi(g==null?'—':g+'%',`de acerto em 30 dias (meta ${META}%)`,pcls(g))}${kpi((mins/60).toFixed(1).replace('.',',')+'h',`estudadas de ${(semMeta()/60*P.weeks).toFixed(0)}h do plano`)}</div>`;
  // o que melhorar primeiro: no máximo 3 conselhos, do acerto mais baixo e do maior atraso
  const dicas=[];
  mats.filter(x=>x.q>=10&&x.p<META).sort((a,b)=>a.p-b.p).slice(0,2).forEach(x=>dicas.push({n:x.p+'%',t:x.nome,d:`acerto em ${x.q} questões; faltam ${META-x.p} pontos para a meta`,b:x.m,l:'Treinar no Gran'}));
@@ -17673,6 +17814,8 @@ function rtSync(){
   if(!o.g||typeof o.g!=='object'||Array.isArray(o.g))o.g={};
   if(!o.m||typeof o.m!=='object'||Array.isArray(o.m))o.m={};   // vínculo tema do Roteiro -> minibosses: m[idTema]=[idMiniboss]   // placar do Gran: g[idTema][data]={q,a}
   if(o.ini!==undefined&&!/^\d{4}-\d\d-\d\d$/.test(o.ini))delete o.ini;
+  // o Firebase devolve como lista o objeto de chaves 0 a 6: vira objeto de novo, e horário estranho é descartado
+  if(o.h){const h={};let t=0;for(let i=0;i<7;i++)t+=h[i]=Math.max(0,Math.min(720,+o.h[i]||0));if(t){o.h=h;if(!/^\d{4}-\d\d-\d\d$/.test(o.hd||''))o.hd=today()}else{delete o.h;delete o.hd}}
   if(o.adi&&(typeof o.adi!=='object'||Array.isArray(o.adi)))delete o.adi;   // temas adiantados: adi[idTema]=data em que você puxou
   if(!DATA.plans[o.plan])o.plan='ebserh';
   st=o;
@@ -17681,7 +17824,7 @@ let AGORA=null;
 function save(){saveDB();roteiroCardRender();roteiroBadgeRender();roteiroBarraRender();}
 // memo: o estado do roteiro é pequeno, mas compute() varre ~200 itens; só refaz se algo mudou
 let memoK=null,memo={};
-function chave(){rtSync();return today()+'|'+st.plan+'|'+(st.ini||'')+'|'+JSON.stringify([st.s,st.r,st.k,st.g,st.adi||0])+'|'+((db.gran||{}).em||0);}
+function chave(){rtSync();return today()+'|'+st.plan+'|'+(st.ini||'')+'|'+JSON.stringify([st.s,st.r,st.k,st.g,st.adi||0,st.h||0,st.hd||0,st.base||0])+'|'+((db.gran||{}).em||0);}
 function memoDe(nome,fn){const k=chave();if(memoK!==k){memoK=k;memo={};}if(!(nome in memo))memo[nome]=fn();return memo[nome];}
 function atrasadas(){return memoDe('atr',()=>{if(planoVelho())loadPlan();return revDue(addD(today(),-1)).length});}
 function encerrarAgora(id){
@@ -17981,6 +18124,62 @@ function chefaoModal(tid){
   const lin=s=>{const x=qaOf(s.id),p=pc(x.a,x.q);return `<li style="margin:4px 0">${done(s.id)?'✅':'⬜'} ${esc(s.t)}${x.q?` <span class="rt-mini">· ${x.a}/${x.q} (${p}%)</span>`:''}</li>`;};
   openModal('🧭 Roteiro neste assunto — '+esc(topic.name),`<div class="rt-fd"><p><b>${fe} de ${its.length}</b> temas feitos${Q?` · ${A}/${Q} questões (${pc(A,Q)}%)`:''}.</p><ul style="padding-left:6px;list-style:none">${its.map(lin).join('')}</ul><p><button type="button" class="rt-kn rt-sm" onclick="closeModal();showScreen('roteiro')">Abrir o Roteiro</button></p></div>`);
 }
+// ---------- o dia em passos: o que fazer, em que ordem, por quanto tempo e onde
+const arred=m=>Math.max(5,Math.round(m/5)*5);
+// temas da cidade que ensinam um tema do Roteiro, na ordem da tabela #jogo-vinculos: [[número, título]]
+function naCidade(id){try{const t=jogoTabela(),g=(t.rot[id]||[])[0];if(!g)return[];const nome={};Object.keys(t.tit).forEach(k=>nome[t.tit[k]]=k);return g.filter(n=>nome[n]).map(n=>[+n,nome[n]])}catch(e){return[]}}
+const temEscrita=()=>(P.key==='fiscal'||P.key==='corendf')&&st.esc!==0;
+function passos(){
+ rtSync();if(planoVelho())loadPlan();compute();
+ const T=today();if(T>END)return{fim:true,l:[],total:0};
+ const d=T<START?START:T,its=itensDoDia(d),temas=its.filter(x=>x.s&&x.s.k==='c'),fixos=its.filter(x=>x.s&&x.s.k!=='c'),livre=its.filter(x=>x.livre);
+ const total=st.h?Math.max(minDia(d),fixos.reduce((a,x)=>a+x.min,0)):its.reduce((a,x)=>a+x.min,0);
+ const l=[],meio=temas.filter(x=>isKnown(x.s.id)).length,int=temas.length-meio,prova=fixos.some(x=>x.s.k==='p');
+ if(!its.length&&!total)return{l,total:0,folga:!!st.h,d};
+ const tf=fixos.reduce((a,x)=>a+x.min,0),h=total-tf;
+ // o tempo de revisar e o de escrever já estavam dentro de cada sessão de 1h30: aqui eles só ganham lugar próprio
+ const nuc=int?Math.min(70,Math.max(35,Math.floor((h-20-meio*35)/int/5)*5)):0;
+ let resto=h-int*nuc-meio*35-livre.reduce((a,x)=>a+x.min,0);
+ if(temas.length&&temEscrita()&&resto>=10){l.push({tipo:'esc',min:10,ok:st.escd===T});resto-=10}
+ // na revisão da semana, 30 minutos são da fila de revisões
+ const rsm=!temas.length&&fixos.find(x=>x.s.k==='w'&&x.min>=90);
+ const rv=temas.length?Math.min(40,resto):rsm?30:0;
+ if(rv>=5)l.push({tipo:'rev',min:rv});
+ if(temas.length)resto-=rv;
+ temas.forEach(x=>{const kn=isKnown(x.s.id),c=kn?35:nuc,ap=kn?10:arred(c*.57),q=c-ap-5;l.push({tipo:'tema',id:x.s.id,m:x.s.m,mn:MAT[x.s.m][0],mc:MAT[x.s.m][1],t:x.s.t,min:c,ap,q,kn,ok:!!done(x.s.id),cid:naCidade(x.s.id)})});
+ fixos.forEach(x=>l.push({tipo:'fixo',id:x.s.id,m:x.s.m,mn:MAT[x.s.m][0],mc:MAT[x.s.m][1],t:x.s.t,k:x.s.k,min:x===rsm?x.min-30:x.min,ok:!!done(x.s.id),
+  como:x.s.k==='w'?(x===rsm?'caderno de erros primeiro, depois refazer as questões erradas':''):x.s.k==='r'?'reler o resumo e fazer questões do assunto':x.s.k==='q'?'40 min cronometrados, à mão; no resto do tempo, questões da semana':x.s.k==='s'?'seguidas e sem consulta, como na prova; em branco no chute puro':''}));
+ const lv=livre.reduce((a,x)=>a+x.min,0)+(temas.length&&resto>=10?resto:0);
+ if(lv>=10&&!prova)l.push({tipo:'fraco',min:lv});
+ const am=addD(d,1),pa=am<=END?itensDoDia(am).filter(x=>x.s).map(x=>(REDE_CURTO[x.s.m]||MAT[x.s.m][0])+': '+x.s.t.split(':')[0].replace(/ \(.*$/,'')):[];
+ return{l,total,d,antes:T<START,am,wam:wday(am),amanha:pa,amFolga:!!st.h&&am<=END&&!pa.length}}
+// ---------- aba Cronograma: horas por dia, ordem e todas as semanas até a prova
+const HORAS=[0,60,90,120,150,180,210,240,300,360];
+function cabe(){   // temas que faltam x lugares que existem, no tempo escolhido
+ const falta=MORDER.reduce((a,m)=>a+ITEMS[m].filter(s=>!done(s.id)).length,0),fora=MORDER.reduce((a,m)=>a+(PLAN.over[m]||0),0),datas=MORDER.map(m=>PLAN.end[m]).filter(x=>x&&x!=='ok').sort();
+ return{falta,fora,fim:fora?null:datas.pop()||null}}
+function vCrono(){compute();const T=today(),h=st.h||{0:180,1:180,2:180,3:180,4:180,5:180,6:180},c=cabe(),ult=MORDER.flatMap(m=>SLOTS[m].map(x=>x.d)).sort().pop();
+ const prova=FIXED.filter(x=>x.k==='p'&&x.d>=T);
+ let o=`<h2>Seu tempo de estudo</h2><p class="rt-mini">Diga quanto tempo você tem em cada dia. O cronograma se monta sozinho e se refaz quando algo atrasa ou adianta. "Folga" não recebe nada.</p>
+ <div class="rt-horas">${[1,2,3,4,5,6,0].map(i=>`<label><span>${WD[i]}</span><select data-hora="${i}">${[...new Set([...HORAS,h[i]])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${h[i]===m?'selected':''}>${m?dur(m):'Folga'}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="rt-ops">${temBase()?`<label><input type="checkbox" data-crono="base" ${st.base?'checked':''}> <span><b>Começar pela base</b> em Português, Raciocínio Lógico, Informática e Direito. Desmarcado: começa pelo que mais cai.</span></label>`:''}
+ ${P.key==='fiscal'||P.key==='corendf'?`<label><input type="checkbox" data-crono="esc" ${st.esc!==0?'checked':''}> <span><b>10 minutos de escrita</b> nos dias de matéria, para treinar a discursiva.</span></label>`:''}</div>`;
+ o+=`<div class="rt-note ${c.fora?'rt-bad':''}">${T>ult?`A parte de matéria nova terminou em ${fmt(ult)}. Agora é revisão até a prova.`:!c.falta?'Todos os temas do plano já foram estudados. 🎉':c.fora?`<b>Neste tempo não cabe tudo.</b> Faltam ${c.falta} temas e ${c.fora} fica${c.fora>1?'m':''} de fora até ${fmt(ult)}, sempre os últimos da fila de cada matéria. Para caber: aumente as horas de algum dia ou marque no Edital o que é "só revisar".`
+  :`<b>Cabe tudo.</b> Faltam ${c.falta} temas, e o último fica para ${wday(c.fim)}, ${fmt(c.fim)}.`}${prova.length?` ${prova.map(x=>`${esc(x.t.split(':')[0].split(' (')[0])}: ${fmt(x.d)}`).join(' · ')}.`:''}</div>`;
+ if(st.h)o+=`<p><button type="button" class="rt-kn rt-sm" data-crono-zera="1">Voltar às datas originais do plano</button></p>`;
+ o+=`<h2>Semana a semana até a prova</h2>`;
+ const w0=T<START?1:weekOf(T);
+ for(let w=w0;w<=P.weeks;w++){const a=addD(START,(w-1)*7);let ls='',n=0;
+  for(let i=0;i<7;i++){const d=addD(a,i);if(d<T||d>END)continue;const it=itensDoDia(d);n+=it.filter(x=>x.s&&x.s.k==='c').length;
+   ls+=`<li class="${d===T?'rt-cr-hj':''}"><b>${wday(d)} ${fmt(d)}</b><div>${it.map(x=>x.s?`<span class="${done(x.s.id)?'rt-cr-ok':''}"><i class="rt-tag ${MAT[x.s.m][1]}">${esc(REDE_CURTO[x.s.m]||MAT[x.s.m][0])}</i>${esc(x.s.t)}</span>`:`<span><i class="rt-tag rt-t-oth">Livre</i>questões dos pontos fracos</span>`).join('')||'<span class="rt-mini">folga</span>'}</div></li>`}
+  o+=`<details class="rt-cr" ${w<=w0+1?'open':''}><summary><b>Semana ${w}</b> · ${fmt(a)} a ${fmt(addD(a,6))} <span class="rt-mini">${n?`${n} tema${n>1?'s':''}`:'revisão e treino'}</span></summary><ul>${ls}</ul></details>`}
+ return o}
+function cronoMuda(t){
+ const h=st.h?{...st.h}:{0:180,1:180,2:180,3:180,4:180,5:180,6:180};
+ if(t.dataset.hora!=null){h[t.dataset.hora]=+t.value;if(!Object.values(h).some(x=>x>=60)){toast('Deixe pelo menos um dia de estudo.','var(--orange)');render();return}st.h=h;st.hd=today()}
+ else if(t.dataset.crono==='base'){if(t.checked)st.base=1;else delete st.base}
+ else if(t.dataset.crono==='esc'){if(t.checked)delete st.esc;else st.esc=0}
+ save();render();toast('Cronograma refeito.','var(--green)')}
 function hojeResumo(){
   rtSync();if(planoVelho())loadPlan();compute();
   const T=today();if(T>END)return{fim:true,itens:[]};
@@ -18040,9 +18239,18 @@ function atividades(){
 function sequencia(){const dias=atividades();let d=today();if(!dias[d])d=addD(d,-1);let n=0;while(dias[d]){n++;d=addD(d,-1)}return n}
 // itens previstos até hoje (pelas datas das sessões) x feitos: dá o "adiantado/atrasado" do ritmo
 function ritmo(){const T=today();const out={};let tf=0,te=0;
+  // no cronograma dela, o previsto conta a partir do dia em que foi montado: quem recomeça não carrega atraso velho
+  if(st.h){const rem={},ult=MORDER.flatMap(m=>SLOTS[m].map(x=>x.d)).sort().pop();let foi=0,falta=0;
+    MORDER.forEach(m=>{rem[m]=ITEMS[m].filter(s=>!done(s.id)||done(s.id).d>=st.hd);falta+=rem[m].reduce((a,s)=>a+(isKnown(s.id)?.5:1),0)});
+    for(let d=st.hd<START?START:st.hd;d<=T&&d<=ult;d=addD(d,1))foi+=temasNoDia(Math.max(0,minDia(d)-FIXED.filter(x=>x.d===d).reduce((a,x)=>a+x.min,0)));
+    const f=falta?Math.min(1,foi/falta):0;
+    MORDER.forEach(m=>{const total=ITEMS[m].length,fe=ITEMS[m].filter(s=>done(s.id)).length,esp=total-rem[m].length+Math.floor(rem[m].length*f);out[m]={esp,fe,total};tf+=fe;te+=esp});
+    out.geral={esp:te,fe:tf};return out}
   MORDER.forEach(m=>{const total=ITEMS[m].length;const esp=Math.min(total,SLOTS[m].filter(x=>x.d<=T&&x.d>INI).length);
     const fe=ITEMS[m].filter(s=>done(s.id)).length;out[m]={esp,fe,total};tf+=fe;te+=esp});
   out.geral={esp:te,fe:tf};return out}
+const semMeta=()=>st.h?Object.values(st.h).reduce((a,x)=>a+x,0):990;
+const hTxt=m=>(m/60).toFixed(1).replace('.0','').replace('.',',');
 function semanaMins(){const w=weekOf(clampDate(today()));const a=addD(START,(w-1)*7),b=addD(a,6);
   const dn=ALL.filter(s=>done(s.id)&&done(s.id).d>=a&&done(s.id).d<=b);
   return{w,mins:dn.reduce((x,s)=>x+((s.min??90)*(s.k==='c'&&isKnown(s.id)?.5:1)),0),n:dn.length}}
@@ -18110,7 +18318,7 @@ function cardHTML0(){
     return `<div class="rt-card-it ${ok?'rt-ok':''}"><button type="button" class="rt-chk rt-chk-p" aria-pressed="${ok}" aria-label="Marcar como feito: ${esc(s.t)}" data-rtc="${esc(s.id)}">${CHK}</button><div><span class="rt-tag ${mc}">${esc(mn)} · ${dur(x.min)}</span> <span class="rt-card-t">${esc(s.t)}</span> <button type="button" class="rt-card-go" data-rtgran="${esc(s.id)}" title="Questões deste tema no Gran Questões"><svg class="ic" aria-hidden="true"><use href="#ic-elo"/></svg> Questões</button></div></div>`}).join('')
     ||`<div class="rt-card-vazio">Nada planejado para hoje.</div>`)
     +(itens.length>vis.length?`<div class="rt-card-mais">+${itens.length-vis.length} no roteiro</div>`:'')+`</div>`;
-  h+=`<div class="rt-card-sem"><div class="rt-bar"><i style="width:${Math.min(100,Math.round(sm.mins/990*100))}%"></i></div><span class="rt-mini">semana ${sm.w}: ${(sm.mins/60).toFixed(1).replace('.',',')}h de 16,5h</span></div>`;
+  h+=`<div class="rt-card-sem"><div class="rt-bar"><i style="width:${Math.min(100,Math.round(sm.mins/semMeta()*100))}%"></i></div><span class="rt-mini">semana ${sm.w}: ${(sm.mins/60).toFixed(1).replace('.',',')}h de ${hTxt(semMeta())}h</span></div>`;
   return h}
 function extraRitmo(){
   const T=today();let h='';
@@ -18126,19 +18334,20 @@ function render(){rtSync();if(!P||planoVelho())loadPlan();
   const m=ROOT.querySelector('#rt-main');
   const ae=document.activeElement;const key=ae&&ae.dataset&&ae.dataset.qa?[ae.dataset.qa,ae.dataset.f,ae.dataset.n||''].join('|'):null;
   const y=window.scrollY;
-  m.innerHTML=ui.tab==='hoje'?vHoje():ui.tab==='semana'?vSemana():ui.tab==='edital'?vEdital():vDesemp();
+  m.innerHTML=ui.tab==='hoje'?vHoje():ui.tab==='semana'?vSemana():ui.tab==='edital'?vEdital():ui.tab==='crono'?vCrono():vDesemp();
   ROOT.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-current',x.dataset.tab===ui.tab?'page':'false'));
   ROOT.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plan===P.key));
   if(key){const [i,f,n]=key.split('|');const el=m.querySelector(`[data-qa="${CSS.escape(i)}"][data-f="${f}"]${n?`[data-n="${n}"]`:':not([data-n])'}`);if(el)el.focus()}
   window.scrollTo(0,y)}
 ROOT.innerHTML=`<div class="rt-top"><div class="rt-plansel" role="group" aria-label="Cronograma ativo"><button type="button" data-plan="ebserh">Ebserh (FGV)</button><button type="button" data-plan="geral">Enfermeiro geral</button><button type="button" data-plan="fiscal">Fiscal COREN-SP e COFEN</button><button type="button" data-plan="corendf">COREN-DF (pré-edital)</button></div><button type="button" class="rt-kn rt-sm" onclick="roteiroAuditoria()" title="Confere quais temas do Roteiro ainda não têm tópico nas suas matérias">🔎 Auditoria × tópicos</button></div>
-<div class="rt-nav" role="tablist" aria-label="Seções do roteiro"><button type="button" data-tab="hoje">Hoje</button><button type="button" data-tab="semana">Semana</button><button type="button" data-tab="edital">Edital</button><button type="button" data-tab="desemp">Desempenho</button></div><div id="rt-main"></div>`;
+<div class="rt-nav" role="tablist" aria-label="Seções do roteiro"><button type="button" data-tab="hoje">Hoje</button><button type="button" data-tab="semana">Semana</button><button type="button" data-tab="crono">Cronograma</button><button type="button" data-tab="edital">Edital</button><button type="button" data-tab="desemp">Desempenho</button></div><div id="rt-main"></div>`;
 rtSync();loadPlan();
 ROOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rtSync();
  if(b.dataset.tab){ui.tab=b.dataset.tab;render();window.scrollTo(0,0)}
  else if(b.dataset.plan){if(b.dataset.plan===st.plan)return;st.plan=b.dataset.plan;loadPlan();save();render()}
  else if(b.dataset.tog)toggle(b.dataset.tog);
  else if(b.dataset.kn)toggleKnown(b.dataset.kn);
+ else if(b.dataset.cronoZera){delete st.h;delete st.hd;save();render();toast('Voltou às datas originais.','var(--green)')}
  else if(b.dataset.rtdev)devolver(b.dataset.rtdev);
  else if(b.dataset.rtjv){st.k=st.k||{};jaVistos().forEach(s=>{st.k[s.id]=1});save();render()}
  else if(b.dataset.rev)toggleRev(b.dataset.rev,b.dataset.n);
@@ -18151,6 +18360,7 @@ ROOT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  else if(b.dataset.rttrein){if(b.dataset.rtid)gran(b.dataset.rtid);else toast('Treine questões de: '+b.dataset.rttrein,'var(--accent)')}
  else if(b.dataset.rtfd)fecharDia()});
 ROOT.addEventListener('change',e=>{const t=e.target;rtSync();
+ if(t.dataset.hora!=null||t.dataset.crono){cronoMuda(t);return}
  if(t.id==='dpick'&&t.value){ui.date=clampDate(t.value);render()}
  else if(t.id==='wsel'){ui.week=+t.value;render()}
  else if(t.dataset.qa){setQA(t.dataset.qa,t.dataset.f,t.value,t.dataset.n);render()}});
@@ -18158,7 +18368,8 @@ ROOT.addEventListener('change',e=>{const t=e.target;rtSync();
 function revsHoje(teto){rtSync();if(planoVelho())loadPlan();const T=today(),due=revDue(T),max=Math.max(1,Math.round(teto/3));
  let feitas=0;Object.values(st.r).forEach(r=>Object.values(r||{}).forEach(x=>{if(x&&x.d===T)feitas++}));
  return{total:due.length,feitas,lista:due.slice(0,Math.max(0,max-feitas)).map(x=>({id:x.s.id,n:x.n,t:x.s.t,mn:(MAT[x.s.m]||[''])[0],atraso:Math.max(0,daysDiff(x.due,T))}))}}
-return{render,cardHTML,revsHoje,barraHTML,semanaHTML,atrasadas,fecharDia,estudarAgora,gran,granLancar,auditoria,audOp,chefaoModal,hojeResumo,rumo,rede,
+return{render,cardHTML,revsHoje,barraHTML,semanaHTML,atrasadas,fecharDia,estudarAgora,gran,granLancar,auditoria,audOp,chefaoModal,hojeResumo,passos,rumo,rede,
+  aba(t){ui.tab=t;render()},escritaFeita(){rtSync();if(st.escd===today())delete st.escd;else st.escd=today();save()},
   alternar(id){rtSync();if(planoVelho())loadPlan();toggle(id)},
   alternarRev(id,n){rtSync();toggleRev(id,n)}};
 }
