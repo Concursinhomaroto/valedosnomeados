@@ -167,7 +167,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Cidades à venda (27/12/2026):** `cidades.html` (venda) → `loja.html?p=cidade-conselhos|cidade-hu` (Pix) → `cidade.html?pedido=` (o link pessoal, onde se joga). Tudo no Worker `vdn-loja`: R$ 49,90, 1 ano,
   2 aparelhos. Os jogos são `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` na raiz do R2 da loja, **nunca no repositório**; trocar o arquivo lá atualiza todo mundo. Aparelhos em `acesso/`, progresso em `progresso/`.
   Mexeu no Worker aqui: colar também no editor da Cloudflare (não publica sozinho). A página inicial não cita a cidade.
-- **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita; só ali. Amarelo forte foi recusado. A inicial fica no azul-noite.
+- **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita; só ali. Amarelo forte foi recusado.
+  **Site claro (pedido dela no mesmo dia):** a inicial e as outras páginas públicas usam as mesmas cores (creme, branco, azul, verde), com letra Oxanium. Os nomes das variáveis ficaram os antigos (`--ambar` = azul de destaque, `--gelo` = verde).
   **Faixa "Atualizações 2026":** lista única em `landing-assets/faixa-2026.js` para as duas páginas; só entra o que foi conferido em fonte oficial, e item com `ate` some sozinho depois da data.
 - O mapa da página (`mapa()`) liga as partes do app; ligação nova só entra se existir de verdade.
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
