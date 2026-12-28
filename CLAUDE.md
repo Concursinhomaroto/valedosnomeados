@@ -187,6 +187,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Seu Dário Oficial (v389, 28/12/2026, pedido dela):** personagem que traz as mudanças de norma nas três cidades. Código e conteúdo em `novidades/` (`dario.js`, `novidades.json`, regras no `LEIA-ME.md` de lá),
   injetados na abertura por `cidade.html` (`novidades()`) e pelo app (`e3Dario`), fora do arquivo do jogo. **Mudou uma norma: editar o JSON e publicar o site; não remontar a cidade nem trocar arquivo na loja.** Avisa também na aula e nas questões,
   e `corrige` troca texto velho da aula. Só o que foi conferido em fonte oficial.
+- **Cidade no celular (28/12/2026):** segundo bloco de `novidades/dario.js`, só até 600 px (ou deitado): aula só com o texto e fluxograma em tela cheia por um botão. iPad e computador não mudam. Ver o `LEIA-ME.md` de lá.
 - **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita, contorno grosso e sombra dura. Vale também para `index.html`
   ("a cidade ficou mais bonita que a página inicial"); o relevo animado do topo saiu. Amarelo forte foi recusado.
   **Site claro (pedido dela no mesmo dia):** as outras páginas públicas usam as mesmas cores (creme, branco, azul, verde), com letra Oxanium. Os nomes das variáveis ficaram os antigos (`--ambar` = azul de destaque, `--gelo` = verde).

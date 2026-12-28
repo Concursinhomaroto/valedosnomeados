@@ -80,3 +80,67 @@ function liga(){X=A.X;ga=X.ga;A.S.equipe=A.S.equipe||{};
   window.__vdnDario={abre,lista:()=>L,falta}}
 let v=0;const iv=setInterval(()=>{A=window.__app;if(A&&A.T&&A.T.length&&A.S&&window.__vdnDebug){clearInterval(iv);try{liga()}catch(e){console.warn('dario',e)}}else if(++v>600)clearInterval(iv)},200);
 })();
+
+/* ==================== A cidade no celular ====================
+   Mora aqui, e não no jogo, pelo mesmo motivo do Dário: publicou no site, as três cidades recebem sem trocar arquivo.
+   Só age em tela de celular (até 600 px de largura, ou deitada com até 480 de altura): iPad e computador ficam como estão.
+   Na aula, o fluxograma dividia a tela com o texto e nenhum dos dois cabia. Agora o texto usa a tela toda, e o fluxograma
+   (com a figura do corpo) abre em tela cheia num botão, passando os cartões por ele mesmo. */
+(()=>{
+const mq=matchMedia('(max-width:600px),(max-height:480px) and (pointer:coarse)'),q=s=>document.querySelector(s);
+const BARRA=52,PE=66,TROCA={'Pense antes':'Pense','Mais sobre o tema':'Mais'};
+const css=`
+.cel #aula{width:100%;top:0;border:0;padding-top:env(safe-area-inset-top)}
+.cel #aula header{padding:8px 12px 0}.cel #aula header .x{min-width:44px;min-height:44px}
+.cel .abas{gap:2px;margin-top:4px;scrollbar-width:none}.cel .abas button{padding:10px 9px;flex:1 0 auto}
+.cel #corpo{padding:14px 14px 22px}.cel #corpo .li{padding:9px 8px}
+.cel #pe{padding:9px 10px calc(9px + env(safe-area-inset-bottom));gap:7px}.cel #pe .bt{padding:9px 12px;min-height:46px;line-height:1.1}
+.cel #pe .m{white-space:nowrap;flex:1 0 auto}.cel #pe [data-toca]{flex:0 1 auto;min-width:0}
+#cel-fx{display:none}.cel #cel-fx{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:0 0 14px;border-radius:12px;border:2px solid #0f5c4a;background:#fff;color:#0f5c4a;font:600 1em var(--T)}
+#cel-fx svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#cel-topo{display:none}.cel.cel-fig #cel-topo{position:fixed;left:0;right:0;top:0;height:${BARRA}px;z-index:21;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;background:#0c4a3e;color:#fff;font:600 1.05em var(--T)}
+#cel-topo b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cel-topo button{min-height:40px;padding:0 15px;border-radius:10px;background:#f2cf78;color:#22190a;font:700 1em var(--T);white-space:nowrap}
+.cel.cel-fig #aula{top:auto}.cel.cel-fig #aula header,.cel.cel-fig #corpo{display:none}
+.cel #vdnFx{top:${BARRA}px}.cel .fx-p h2{display:none}
+.cel .fx-n .k{font-size:29px}.cel .fx-n .s{font-size:23px;line-height:1.2}.cel .fx-n .s:first-child{font-size:24px}.cel .fx-n.nome .k{font-size:25px}.cel .fx-n .k.cp{font-size:23px}
+.cel .fx-b{left:0;bottom:10px;padding:0 10px;width:100%;box-sizing:border-box;justify-content:center}
+.cel #vdnVer.on{top:auto;bottom:calc(${PE+12}px + env(safe-area-inset-bottom));flex-wrap:wrap}.cel #vdnVer>b{flex:1 0 100%}
+.cel #menu{left:8px;right:8px;transform:none;max-width:none;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+.cel #menu button,.cel #menu [data-p=dia]{display:flex;flex:1 0 41px;min-width:41px;padding:7px 1px;font-size:10.5px;letter-spacing:-.01em;position:relative}.cel #menu .n{right:0;top:3px;margin:0;font-size:10px}
+.cel #vdn-miss{top:184px;max-width:150px}.cel #vdn-miss .bt{width:100%;padding:9px 6px}
+.cel #vdn-cena,.cel #vdn-cena.larga{max-height:76vh}
+.cel #capa{background:linear-gradient(0deg,rgba(8,66,56,.97) 46%,rgba(8,66,56,.8) 72%,transparent 96%)}.cel #capa p{font-size:1.02em;margin:10px 0 16px}.cel #capa .bt{padding:13px 20px;font-size:1.06em}
+@media(max-width:370px){.cel #onde{font-size:.86em}.cel .abas button{padding:10px 6px;font-size:.86em}.cel #menu button,.cel #menu [data-p=dia]{min-width:37px;flex-basis:37px;font-size:9.5px}.cel #pe{gap:5px;padding-left:8px;padding-right:8px}.cel #vdn-miss .vm-s{display:none}}
+@media(max-height:480px){.cel #aula header .set{display:none}.cel #aula h1{font-size:1em}.cel .abas{margin-top:0}.cel .abas button{padding:7px 12px;flex:0 0 auto}.cel #aula header{padding-top:8px}
+.cel #menu{left:auto;right:10px;max-width:62vw}.cel #onde{top:10px}.cel #placar{top:auto;bottom:10px;right:170px}.cel #prox{top:72px}.cel #vdn-miss{top:72px}.cel #vdn-mudo{top:118px}.cel #joy{bottom:14px}.cel #mini{width:130px}
+.cel #vdn-cena,.cel #vdn-cena.larga{max-height:88vh}.cel #aula .l1{align-items:center}.cel .fx-b{position:fixed;left:auto;right:12px;bottom:${PE+12}px;width:auto;flex-direction:column;padding:0}.cel #vdnVer>b{flex:1 1 auto}.cel #capa{background:linear-gradient(0deg,rgba(8,66,56,.97) 60%,rgba(8,66,56,.7))}.cel #capa p{display:none}}`;
+let A,raiz,fig=false;const cel=()=>raiz.classList.contains('cel');
+// o jogo calcula o espaço da cena e do fluxograma por aqui; no celular ele ganha a tela menos a barra de cima e a de baixo
+function vista(){if(cel())A.A.vista={w:innerWidth,h:innerHeight,dir:0,baixo:BARRA+PE}}
+function figura(v){v=!!v&&cel();if(v===fig)return;fig=v;raiz.classList.toggle('cel-fig',v);
+  if(v){q('#cel-topo b').textContent=A.L?A.L.t.t:'';vista();if(window.__vdnFx)window.__vdnFx.mostra(true)}else{const c=q('#corpo');if(c)c.scrollTop=0}}
+function abas(){const a=q('#aula .abas');if(!a||!cel())return;
+  a.querySelectorAll('button').forEach(b=>{const t=TROCA[b.textContent];if(t){b.setAttribute('aria-label',b.textContent);b.textContent=t}});
+  const on=a.querySelector('.on');if(on)a.scrollLeft=on.offsetLeft-a.offsetLeft-(a.clientWidth-on.offsetWidth)/2}
+function liga(){raiz=document.documentElement;
+  document.head.append(Object.assign(document.createElement('style'),{textContent:css}));
+  const topo=document.createElement('div');topo.id='cel-topo';topo.innerHTML='<b></b><button type="button">Ler o texto</button>';topo.lastChild.onclick=()=>figura(false);document.body.append(topo);
+  const muda=()=>{raiz.classList.toggle('cel',mq.matches);if(!mq.matches){figura(false);dispatchEvent(new Event('resize'))}else vista();abas()};
+  addEventListener('resize',()=>{if(cel())vista()});mq.addEventListener('change',muda);muda();
+  // o botão entra em cada cartão da aula, logo abaixo da trilha
+  const lic=window.__vdnLicao;window.__vdnLicao=(c,t,k)=>{if(lic)lic(c,t,k);const b=document.createElement('button');b.id='cel-fx';b.type='button';
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8zM3 16h7v5H3zM14 16h7v5h-7zM12 8v4M6.5 16v-4h11v4"/></svg>Ver em fluxograma';b.onclick=()=>figura(true);
+    const tr=c.querySelector('.trilha');tr?tr.after(b):c.prepend(b)};
+  // fim ou começo da aula, outra aba ou saída: volta para o texto
+  const c0=A.A.cartao;A.A.cartao=(t,k)=>{c0(t,k);if(!t||typeof k!=='number'||k<0||k>=t.c.length)figura(false)};
+  const s0=A.A.solta;A.A.solta=()=>{figura(false);s0()};
+  // com o texto cobrindo a tela, a cena de trás não precisa ser desenhada: economiza bateria
+  const r0=A.R.render;A.R.render=function(c,m){if(cel()&&!fig&&c===A.A.cena&&A.modo==='aula')return;return r0.call(this,c,m)};
+  const au=q('#aula');new MutationObserver(abas).observe(au,{childList:true});
+  // o fim da aula não passa pelo gancho do cartão: sem o botão na tela, não há fluxograma para mostrar
+  new MutationObserver(()=>{if(fig&&!q('#cel-fx'))figura(false)}).observe(au,{childList:true,subtree:true});au.addEventListener('click',()=>setTimeout(abas,0));
+  // em Ajustes, a explicação de como andar falava só de teclado e mouse
+  const cx=q('#cx');if(cx&&matchMedia('(pointer:coarse)').matches)new MutationObserver(()=>{cx.querySelectorAll('p').forEach(p=>{if(p.textContent.startsWith('Setas ou W'))
+    p.textContent='Arraste o círculo no canto da tela para caminhar. Toque no chão, em uma pessoa ou em um prédio para ir até lá. Arraste o resto da tela para girar a câmera.'})}).observe(cx,{childList:true,subtree:true})}
+let v=0;const iv=setInterval(()=>{A=window.__app;if(A&&A.A&&A.A.vista&&q('#aula')&&window.__vdnFx){clearInterval(iv);try{liga()}catch(e){console.warn('celular',e)}}else if(++v>600)clearInterval(iv)},150);
+})();
