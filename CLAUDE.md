@@ -51,6 +51,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - Tempo: `db.sessions[data]`, `lifetimeSeconds`, `kingdomSeconds`, `subTotalSeconds`, `times`, cronômetro livre
   (`ftRunning`, `floatTimerSave`), ajuste manual (`abrirTempoManual`, `db.tempoAjustes`), pausa de cronômetro esquecido.
 - **Erros do iPad (v366):** `erroAnotar` grava os 10 primeiros erros de cada abertura em `users/{uid}/vdn_erros/<aparelho>`; o aviso vermelho só sai se `erroDoApp`.
+- **Quem não viu o servidor não grava (v391):** internet lenta em aparelho sem cópia mostra "ainda estão chegando" e espera; antes abria em branco em 12 s e esse branco subia por cima da conta. Vale para a nuvem e para a cópia
+  local (`saveFlush`), e `semEstudo` impede cópia vazia de vencer. **Falta:** dois aparelhos sem internet ao mesmo tempo ainda perdem tópicos, cartões e Roteiro de um deles (só tempo e questões se juntam). Teste: `tests/e2e/internet_lenta.cjs`.
 - Firebase não aceita `undefined`: apagar a chave em vez de gravar `undefined`.
 - Acervo de questões é salvo à parte (gzip em fatias, `vdn_acervoz`) e **não entra** no registro principal nem no backup.
 - Redesenho por snapshot remoto é agrupado em 1 s (`redesenharComDadosNovos2`).
@@ -125,6 +127,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.
 - **Celular (v390):** até 700 px o fluxograma abre em lista (`fluxoRenderLista`; "Ver o desenho" mostra o desenho), porque o desenho encolhido ficava com letra de 6 px. Em conta nova, sem revisão a fazer, o passo de
   questões vem depois do tema (`vago`), e plano que abre em dia sem tema mostra já o primeiro dia. No iPhone, `maximum-scale=1` só impede o zoom ao tocar num campo. Regras no fim de `#visual-futuro`; teste em `test_celular_novo.py`.
+  **v391 (até 768 px):** ajustes da fila de revisão fechados em `.rev-aj`; planos do Roteiro atrás de `.rt-troca`; tópico mostra Estudar, Questões e "Mais" (`subMais`; botão que deve ficar à vista leva `data-sempre`);
+  "Estudo 3D" some do menu de quem não tem material (`navMaisAlternar`). No computador e no iPad nada mudou.
 - **Previsto não é contado (v387):** dar baixa num passo nunca soma tempo; o Tempo de estudo só vem de cronômetro (ou tempo manual). Passo feito mostra "feito", sem minutos, para não confundir.
 - **v386:** Rumo à prova fica embaixo do Tempo de estudo, na coluna ao lado dos passos; o gráfico cresce para completar a altura (`p3GraficoAjusta`). Conferir sempre em 1080x810 com toque (o iPad dela).
 - **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
@@ -190,7 +194,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   A dos Conselhos continua com o visual antigo até a dona decidir. Fonte atual: `hospital3d/cidade-venda/hu-fgv-2026-12-28/` nos arquivos do projeto (com 816 questões a mais, 770 reais da FGV; 8.090 no total). Questão nova entra sempre no fim da lista do tema, senão o progresso de quem comprou troca de lugar. O arquivo entra por `curl` em `/cidade/enviar`, depois de publicar bytes e sha256 no editor da Cloudflare.
 - **Seu Dário Oficial (v389, 28/12/2026, pedido dela):** personagem que traz as mudanças de norma nas três cidades. Código e conteúdo em `novidades/` (`dario.js`, `novidades.json`, regras no `LEIA-ME.md` de lá),
   injetados na abertura por `cidade.html` (`novidades()`) e pelo app (`e3Dario`), fora do arquivo do jogo. **Mudou uma norma: editar o JSON e publicar o site; não remontar a cidade nem trocar arquivo na loja.** Avisa também na aula e nas questões,
-  e `corrige` troca texto velho da aula. Só o que foi conferido em fonte oficial.
+  e `corrige` troca texto velho da aula. Só o que foi conferido em fonte oficial. Também acrescenta cartão e questão no fim do tema e pode valer só para uma cidade (Portaria Anvisa 80/2026: tema 504, só na HU, 8.104 questões).
 - **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita, contorno grosso e sombra dura. Vale também para `index.html`
   ("a cidade ficou mais bonita que a página inicial"); o relevo animado do topo saiu. Amarelo forte foi recusado.
   **Site claro (pedido dela no mesmo dia):** as outras páginas públicas usam as mesmas cores (creme, branco, azul, verde), com letra Oxanium. Os nomes das variáveis ficaram os antigos (`--ambar` = azul de destaque, `--gelo` = verde).
