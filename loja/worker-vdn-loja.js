@@ -66,10 +66,10 @@ const PACOTE = {
 const CIDADE = { tipo: 'cidade', preco: 29.90, precoDe: 49.90, promoAte: PROMO_ATE, dias: 365, aparelhos: 2, trocas: 4 };
 const PRODUTOS = {
   cofen: PACOTE, corensp: PACOTE,
-  'cidade-conselhos': { ...CIDADE, titulo: 'Cidade 3D Conselhos: COFEN e COREN', jogo: 'cidade-conselhos.html.gz', bytes: 13414883,
-    sha256: 'fcc87a5f0ce41489bbbbd3aa1597cf7f07189bd8dbf1243340f649d99b227343' },
-  'cidade-hu': { ...CIDADE, titulo: 'Cidade 3D HU Brasil (Ebserh)', jogo: 'cidade-hu-brasil.html.gz', bytes: 16039253,
-    sha256: '580e175b2df05f0a7586339db58908280b4c1dc59b743d62f97f498f31ac01fe' },
+  'cidade-conselhos': { ...CIDADE, titulo: 'Cidade 3D Conselhos: COFEN e COREN', jogo: 'cidade-conselhos.html.gz', bytes: 13417299,
+    sha256: 'ddc35a469d6d293cf7418bfefd8457c39835f38d2a357018e69b515428198c58' },
+  'cidade-hu': { ...CIDADE, titulo: 'Cidade 3D HU Brasil (Ebserh)', jogo: 'cidade-hu-brasil.html.gz', bytes: 16041857,
+    sha256: 'fe2b2ef9b09c65afce6a49cfa5c2ff5cf77c968ce00440f7eeecf1d84446f974' },
 };
 // PDFs em versão nova que podem entrar por /cidade/enviar, cada um com a sua impressão digital.
 const PDFS_NOVOS = {

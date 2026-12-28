@@ -184,6 +184,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   Mexeu no Worker aqui: colar também no editor da Cloudflare (não publica sozinho). A página inicial não cita a cidade.
 - **HU Brasil nova (28/12/2026):** a cidade da HU traz o visual da Vila Cidadã (gente real, cores vivas) e o "Meu dia": cronograma por horas da semana, 1ª volta (o que mais cai na FGV) e 2ª volta (o resto do edital 3/2024), sem data de prova.
   A dos Conselhos continua com o visual antigo até a dona decidir. Fonte atual: `hospital3d/cidade-venda/hu-fgv-2026-12-28/` nos arquivos do projeto (com 816 questões a mais, 770 reais da FGV; 8.090 no total). Questão nova entra sempre no fim da lista do tema, senão o progresso de quem comprou troca de lugar. O arquivo entra por `curl` em `/cidade/enviar`, depois de publicar bytes e sha256 no editor da Cloudflare.
+- **Seu Dário Oficial (v389, 28/12/2026, pedido dela):** personagem que traz as mudanças de norma nas três cidades. Código e conteúdo em `novidades/` (`dario.js`, `novidades.json`, regras no `LEIA-ME.md` de lá),
+  injetados na abertura por `cidade.html` (`novidades()`) e pelo app (`e3Dario`), fora do arquivo do jogo. **Mudou uma norma: editar o JSON e publicar o site; não remontar a cidade nem trocar arquivo na loja.** Avisa também na aula e nas questões,
+  e `corrige` troca texto velho da aula. Só o que foi conferido em fonte oficial.
 - **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita, contorno grosso e sombra dura. Vale também para `index.html`
   ("a cidade ficou mais bonita que a página inicial"); o relevo animado do topo saiu. Amarelo forte foi recusado.
   **Site claro (pedido dela no mesmo dia):** as outras páginas públicas usam as mesmas cores (creme, branco, azul, verde), com letra Oxanium. Os nomes das variáveis ficaram os antigos (`--ambar` = azul de destaque, `--gelo` = verde).
