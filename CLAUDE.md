@@ -151,6 +151,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   Gran + cidade em `q`, `a` e `d` (não em `s`), e `qaOf` soma por tema. Modo novo no jogo só conta se chamar `__vdnDia(tema,1,acertou)` na primeira tentativa.
   **Repetidas (v377):** `S.dia[data][tema]=[questões,acertos,cartões,repetidas,acertos nas repetidas]`. A mesma questão antes de 7 dias vai nas duas últimas (quem separa é o jogo): não soma
   em conta nenhuma, mas vale para tirar a revisão da fila (`jogoFeitas`).
+- **Tempo da cidade por assunto (v388):** o calço avisa a aula aberta (`__app.L.t.i`) e o tema de cada resposta (`S.dia`), sem mexer no jogo; `a.tp` soma segundos por tema (`jogoTempo*`). Ao fechar, ela confirma os
+  minutos de cada assunto e `jogoTempoLancar` grava no tópico (`jogoTempoDestino`) e na matéria, com um registro só em `tempoAjustes` (partes em `l:[[matéria,tópico,seg]]`). Sem confirmar, fica em `localStorage ..._3d_tempo`
+  e aparece um aviso no Estudo 3D. Caminhada entra só no total do dia. Tempo de antes: `jogoTempoVelhos` divide pelas questões do dia, só se ela mandar. Com outro cronômetro ligado, a cidade não conta.
 - **Questões extras do jogo (v378):** o banco do computador fica fora do HTML, em lotes de uns 300 por tema em `users/{uid}/vdn_3d_bq/d/t{tema}/{lote}` e índice em `/i` (`bq*`); vai um lote por pedido, o com menos respostas em `S.qb`. Entra por "Adicionar material 3D" com
   `.json` (`{"372":[{id,s,g,a,e,f,c}]}` ou lista com `tema`); o tema do arquivo substitui o guardado. O jogo recebe `{vdnBancoTem:{tema:quantas}}`, pede `{vdnBanco:{n,pede:[..]}}` (até 12) e recebe `{vdnBanco:{n,temas}}` ou `{n,erro:1}`.
   Respostas em `S.qb[tema][id]`, dentro do progresso: o id de uma questão nunca pode mudar.
