@@ -36,7 +36,7 @@ function lista(){vendo=0;const s=S(),f=falta();
   corpo().querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>ver(b.dataset.n))}
 function ver(id){vendo=0;const n=L.find(n=>n.id===id),s=S();if(!n)return lista();const nova=!s.v[id];if(nova){s.v[id]=1;X.ap(5)}X.Ho();placa();{const m=cena().querySelector('header small');if(m)m.textContent=pessoa.p}
   const prox=L.find(n=>!s.v[n.id]);
-  bota(`<h2>${X.ie(n.titulo)}</h2><div class="dario-q"><b>Era</b><span>${X.Ve(n.era)}</span><b>Ficou</b><span>${X.Ve(n.ficou)}</span></div>${n.mais?`<p>${X.Ve(n.mais)}</p>`:''}<p class="meta">${X.ie(n.norma)}. Vale desde ${n.desde}.</p><h3>Treino: certo ou errado?</h3><p class="enun">${X.Ve(n.treino.q)}</p><div class="dario-r"><button class="bt c" data-r="C">Certo</button><button class="bt c" data-r="E">Errado</button></div>`,
+  bota(`<h2>${X.ie(n.titulo)}</h2><div class="dario-q"><b>${X.ie(n.rotulos?n.rotulos[0]:'Era')}</b><span>${X.Ve(n.era)}</span><b>${X.ie(n.rotulos?n.rotulos[1]:'Ficou')}</b><span>${X.Ve(n.ficou)}</span></div>${n.mais?`<p>${X.Ve(n.mais)}</p>`:''}<p class="meta">${X.ie(n.norma)}. Vale desde ${n.desde}.</p><h3>Treino: certo ou errado?</h3><p class="enun">${X.Ve(n.treino.q)}</p><div class="dario-r"><button class="bt c" data-r="C">Certo</button><button class="bt c" data-r="E">Errado</button></div>`,
     [...(prox?[['Próxima',()=>ver(prox.id),1]]:[]),...(n.aula!==undefined?[['Ver na aula',()=>{sai();A.aula(A.T[n.aula]);A.cartao(n.c[n.aula][0])}]]:[]),['Voltar',lista]]);
   corpo().querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const ok=b.dataset.r===n.treino.g,d=document.createElement('div');
     // a primeira resposta conta como questão do tema, igual a qualquer outra do jogo
@@ -67,6 +67,8 @@ function botao(){const m=document.querySelector('#vdn-miss');if(!m||!m.firstChil
   const t='📰 Seu Dário: '+conta(f);if(b.textContent!==t)b.textContent=t}
 
 const css=`.dario-av{background:#ffe6ae;color:#22190a;border-left:6px solid ${COR};border-radius:12px;padding:10px 14px;margin:0 0 14px;display:grid;gap:3px}.dario-av small{opacity:.8}
+/* o jogo quebra palavra em qualquer letra nas tabelas; na primeira coluna isso deixava "Que/m" */
+td:first-child{overflow-wrap:break-word!important;word-break:normal!important}
 .dario-q{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;background:#fff;color:#22302b;border:1px solid #ddd3bd;border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.4}.dario-q b{color:${COR}}.dario-q span b{color:inherit}
 .dario-l{display:flex;gap:10px;align-items:baseline}.dario-l i{font-style:normal;font-weight:700;color:${COR};width:1em;flex:none}.dario-r{display:flex;gap:10px;margin:10px 0}.dario-r .bt{min-height:44px;flex:1}.dario-b{display:block;margin-top:8px}`;
 function liga(){X=A.X;ga=X.ga;A.S.equipe=A.S.equipe||{};

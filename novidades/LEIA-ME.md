@@ -15,6 +15,7 @@ publicou nesta pasta, todo mundo recebe na próxima vez que abrir a cidade. Não
 - `treino`: `q` (item de certo ou errado), `g` (`C` ou `E`), `e` (por que esse item está certo ou errado).
 - `soAula` (opcional): `1` põe o aviso só nos cartões. Usar quando a questão cita o assunto, mas a mudança não explica a resposta dela.
 - Ministério e sociedade médica com números diferentes: mostrar os dois, cada um com o seu nome.
+- `rotulos` (opcional): dois nomes no lugar de "Era" e "Ficou", quando as duas regras valem ao mesmo tempo (ex.: `["Ministério","SBD"]`).
 - `cidades` (opcional): `["hu","conselhos","vila"]`. Sem o campo, vale para todas.
 
 ## Correção de texto (`corrige`)
