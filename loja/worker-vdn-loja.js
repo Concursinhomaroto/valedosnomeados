@@ -68,8 +68,8 @@ const PRODUTOS = {
   cofen: PACOTE, corensp: PACOTE,
   'cidade-conselhos': { ...CIDADE, titulo: 'Cidade 3D Conselhos: COFEN e COREN', jogo: 'cidade-conselhos.html.gz', bytes: 13414883,
     sha256: 'fcc87a5f0ce41489bbbbd3aa1597cf7f07189bd8dbf1243340f649d99b227343' },
-  'cidade-hu': { ...CIDADE, titulo: 'Cidade 3D HU Brasil (Ebserh)', jogo: 'cidade-hu-brasil.html.gz', bytes: 13278063,
-    sha256: '6449d1f76be9325ba6eb66948affa81fba04645ab9f01aac59617e8d5c59c8fa' },
+  'cidade-hu': { ...CIDADE, titulo: 'Cidade 3D HU Brasil (Ebserh)', jogo: 'cidade-hu-brasil.html.gz', bytes: 15717936,
+    sha256: 'c34deb333139783ba40e8fec9d4540ecf760edda52714e6c4881b3fa96e89bd1' },
 };
 // PDFs em versão nova que podem entrar por /cidade/enviar, cada um com a sua impressão digital.
 const PDFS_NOVOS = {
