@@ -18,7 +18,7 @@ function corrige(){(D.corrige||[]).forEach(([c,de,para])=>{const k=c.split('.'),
 /* cartões de cada tema em que o aviso aparece; se a aula inteira é a norma, basta no primeiro */
 function acha(n){const rx=new RegExp(n.busca);n.c={};n.temas=n.temas.filter(i=>A.T[i]&&A.T[i].c&&A.T[i].c.length);
   n.temas.forEach(i=>{const t=A.T[i],c=t.c.map((x,k)=>rx.test(JSON.stringify(x))?k:-1).filter(k=>k>=0);n.c[i]=c.length>t.c.length/2?[c[0]]:c;
-    (t.q||[]).forEach(q=>{if(rx.test(q.s+(q.a||[]).join(' ')+(q.e||'')))q.e=(q.e||'').trim()+`\n\n📰 **Saiu no Dário** (${n.desde}): ${n.curto}`})});
+    if(!n.soAula)(t.q||[]).forEach(q=>{if(rx.test(q.s+(q.a||[]).join(' ')+(q.e||'')))q.e=(q.e||'').trim()+`\n\n📰 **Saiu no Dário** (${n.desde}): ${n.curto}`})});
   n.aula=n.temas.find(i=>n.c[i].length)}
 function naAula(){const f=window.__vdnLicao;window.__vdnLicao=(c,t,k)=>{if(f)f(c,t,k);try{L.filter(n=>n.c[t.i]&&n.c[t.i].includes(k)).forEach(n=>{
     const d=document.createElement('div');d.className='dario-av';d.innerHTML=`<b>📰 Saiu no Dário, tá valendo!</b><span>${X.Ve(n.curto[0].toUpperCase()+n.curto.slice(1))}</span><small>${X.ie(n.norma)}. Vale desde ${n.desde}.</small>`;c.prepend(d)})}catch(e){console.warn('dario aula',e)}}}
