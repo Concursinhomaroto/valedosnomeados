@@ -123,6 +123,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 ## Painel (dashboard) — layout
 - **iPad (v387):** entre 769 e 1180 px, "Para fazer hoje" usa a largura toda com os botões em coluna à direita, Tempo e Rumo ficam lado a lado e o dia de hoje ocupa duas casas na semana; até 900 px (em pé),
   a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.
+- **Celular (v390):** até 700 px o fluxograma abre em lista (`fluxoRenderLista`; "Ver o desenho" mostra o desenho), porque o desenho encolhido ficava com letra de 6 px. Em conta nova, sem revisão a fazer, o passo de
+  questões vem depois do tema (`vago`), e plano que abre em dia sem tema mostra já o primeiro dia. No iPhone, `maximum-scale=1` só impede o zoom ao tocar num campo. Regras no fim de `#visual-futuro`; teste em `test_celular_novo.py`.
 - **Previsto não é contado (v387):** dar baixa num passo nunca soma tempo; o Tempo de estudo só vem de cronômetro (ou tempo manual). Passo feito mostra "feito", sem minutos, para não confundir.
 - **v386:** Rumo à prova fica embaixo do Tempo de estudo, na coluna ao lado dos passos; o gráfico cresce para completar a altura (`p3GraficoAjusta`). Conferir sempre em 1080x810 com toque (o iPad dela).
 - **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
