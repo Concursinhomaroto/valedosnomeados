@@ -51,7 +51,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - Tempo: `db.sessions[data]`, `lifetimeSeconds`, `kingdomSeconds`, `subTotalSeconds`, `times`, cronômetro livre
   (`ftRunning`, `floatTimerSave`), ajuste manual (`abrirTempoManual`, `db.tempoAjustes`), pausa de cronômetro esquecido.
 - **Erros do iPad (v366):** `erroAnotar` grava os 10 primeiros erros de cada abertura em `users/{uid}/vdn_erros/<aparelho>`; o aviso vermelho só sai se `erroDoApp`.
-- **Quem não viu o servidor não grava (v391):** internet lenta em aparelho sem cópia mostra "ainda estão chegando" e espera; antes abria em branco em 12 s e esse branco subia por cima da conta. Vale para a nuvem e para a cópia
+- **Quem não viu o servidor não grava (v392):** internet lenta em aparelho sem cópia mostra "ainda estão chegando" e espera; antes abria em branco em 12 s e esse branco subia por cima da conta. Vale para a nuvem e para a cópia
   local (`saveFlush`), e `semEstudo` impede cópia vazia de vencer. **Falta:** dois aparelhos sem internet ao mesmo tempo ainda perdem tópicos, cartões e Roteiro de um deles (só tempo e questões se juntam). Teste: `tests/e2e/internet_lenta.cjs`.
 - Firebase não aceita `undefined`: apagar a chave em vez de gravar `undefined`.
 - Acervo de questões é salvo à parte (gzip em fatias, `vdn_acervoz`) e **não entra** no registro principal nem no backup.
