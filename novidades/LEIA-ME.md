@@ -6,7 +6,7 @@ publicou nesta pasta, todo mundo recebe na próxima vez que abrir a cidade. Não
 - `novidades.json`: o conteúdo. É só ele que muda no dia a dia.
 - `dario.js`: o personagem, a conversa e o aviso na aula. Só mexer para mudar o funcionamento.
 
-## Campos de cada item (`itens`, a mais nova primeiro)
+## Campos de cada item (`itens`, a leva que entrou por último primeiro)
 - `id`: único e para sempre (é o que marca "já li").
 - `titulo`, `desde` (como será lido: "3/8/2026" ou "junho de 2026"), `norma`. Só entra o que foi conferido em fonte oficial.
 - `era`, `ficou`, `mais` (opcional) e `curto`: frase que continua "Saiu no Dário:", em minúscula. Aceitam `**negrito**`.
