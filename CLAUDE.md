@@ -182,6 +182,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Cidades à venda (27/12/2026):** `cidades.html` (venda) → `loja.html?p=cidade-conselhos|cidade-hu` (Pix) → `cidade.html?pedido=` (o link pessoal, onde se joga). Tudo no Worker `vdn-loja`: R$ 29,90 até 01/01/2027 e depois R$ 49,90, 1 ano,
   2 aparelhos. Os jogos são `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` na raiz do R2 da loja, **nunca no repositório**; trocar o arquivo lá atualiza todo mundo. Aparelhos em `acesso/`, progresso em `progresso/`.
   Mexeu no Worker aqui: colar também no editor da Cloudflare (não publica sozinho). A página inicial não cita a cidade.
+- **HU Brasil nova (28/12/2026):** a cidade da HU traz o visual da Vila Cidadã (gente real, cores vivas) e o "Meu dia": cronograma por horas da semana, 1ª volta (o que mais cai na FGV) e 2ª volta (o resto do edital 3/2024), sem data de prova.
+  A dos Conselhos continua com o visual antigo até a dona decidir. Fonte: `hospital3d/cidade-venda/hu-vila-2026-12-28/` nos arquivos do projeto. O arquivo entra por `curl` em `/cidade/enviar`, depois de publicar bytes e sha256 no editor da Cloudflare.
 - **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita, contorno grosso e sombra dura. Vale também para `index.html`
   ("a cidade ficou mais bonita que a página inicial"); o relevo animado do topo saiu. Amarelo forte foi recusado.
   **Site claro (pedido dela no mesmo dia):** as outras páginas públicas usam as mesmas cores (creme, branco, azul, verde), com letra Oxanium. Os nomes das variáveis ficaram os antigos (`--ambar` = azul de destaque, `--gelo` = verde).
