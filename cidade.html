@@ -139,32 +139,91 @@ async function pegarJogo(semNet){
 }
 
 // ---------- progresso ----------
-// Aqui: P={d:{chave:texto}, rev:versão do servidor em que ele se baseia, sujo:tem coisa para mandar}.
+// Aqui: P={d:{chave:texto}, rev:versão do servidor em que ele se baseia, base:o que o servidor tinha nessa versão,
+//         env:último texto que tentamos mandar, sujo:tem coisa para mandar}.
 let P=null,envio=0,mandando=false;
 const kP=()=>'prog_'+pedido;
-// Dois aparelhos estudaram ao mesmo tempo: junta sem perder. Número fica o maior, lista e temas somam.
-function juntar(a,b){
-  if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;
+// Dois aparelhos estudaram ao mesmo tempo: junta sem perder. Só onde OS DOIS mudaram é preciso escolher, e a escolha
+// depende do campo: lista de cartões lidos soma; contador com posição fixa (questões, acertos) fica com o maior de cada
+// posição. Somar uma lista de posição fixa a estraga: as horas da semana [0,60,60,60,60,60,120] viravam [0,60,120].
+const nada=x=>x===undefined||x===null;
+const obj=x=>typeof x==='object'&&x!==null&&!Array.isArray(x);
+function igual(a,b){
+  if(a===b)return true;
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>igual(x,b[i]));
+  if(obj(a)&&obj(b)){const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>x in b&&igual(a[x],b[x]));}
+  return false;
+}
+const DO_DIA=/^(cr\.dia|plantao|prof\.s)$/;        // "o que é de hoje": de dias diferentes, vale o mais novo inteiro
+const MEU=/^(av|cfg|cr\.h$|disc\.[^.]+\..+\.n$)/;  // escolhas da pessoa: vale o deste aparelho, mexido agora
+function juntar(a,b,base,onde=''){
+  if(igual(a,b)||igual(b,base))return a;           // o outro não mexeu (ou apagamos aqui): vale o daqui
+  if(igual(a,base))return b;                       // só o outro mexeu (ou apagou lá)
+  if(nada(a))return b;if(nada(b))return a;
+  if(MEU.test(onde)&&!obj(a))return a;
+  if(onde==='volta')return(b.ts||0)>(a.ts||0)?b:a; // lugar no mapa: um dos dois inteiro, nunca x de um e z do outro
+  if(DO_DIA.test(onde)&&a.d!==b.d)return b.d>a.d?b:a;
   if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
   if(typeof a==='boolean'&&typeof b==='boolean')return a||b;
-  if(Array.isArray(a)&&Array.isArray(b))return[...a,...b].every(x=>typeof x!=='object')?[...new Set([...a,...b])]:(b.length>a.length?b:a);
-  if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o={...a};for(const k in b)o[k]=juntar(a[k],b[k]);return o;}
-  return a;   // texto (nome, roupa): vale o deste aparelho, que foi mexido agora
+  if(typeof a==='string'&&typeof b==='string'){
+    if(/^[01]+$/.test(a+b)&&onde.startsWith('cenas'))return[...(a.length<b.length?b:a)].map((_,i)=>a[i]==='1'||b[i]==='1'?'1':'0').join('');
+    return onde.startsWith('disc')&&b.length>a.length?b:a;   // redação escrita nos dois: fica a mais completa
+  }
+  if(Array.isArray(a)&&Array.isArray(b)){
+    if(/(^|\.)v$|^cr\.dia\.[tr]$|^prof\.s\.t$/.test(onde))return[...new Set([...a,...b])];
+    const n=a.length<b.length?b:a;
+    return[...a,...b].every(x=>typeof x==='number')?n.map((_,i)=>Math.max(a[i]??0,b[i]??0)):n;
+  }
+  if(obj(a)&&obj(b)){
+    const o={},bs=obj(base)?base:{};
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const v=juntar(a[k],b[k],bs[k],onde?onde+'.'+k:k);if(v!==undefined)o[k]=v;}
+    return o;
+  }
+  return a;
 }
-function juntarProg(meu,outro){
-  const o={...outro};
-  for(const k in meu){try{o[k]=k in outro?JSON.stringify(juntar(JSON.parse(meu[k]),JSON.parse(outro[k]))):meu[k];}catch(e){o[k]=meu[k];}}
+function juntarProg(meu,outro,base){
+  const o={},B=base||{},abre=t=>nada(t)?undefined:JSON.parse(t);
+  for(const k of new Set([...Object.keys(meu),...Object.keys(outro)])){
+    let v;try{v=JSON.stringify(juntar(abre(meu[k]),abre(outro[k]),abre(B[k])));}catch(e){v=k in meu?meu[k]:outro[k];}
+    if(v!==undefined)o[k]=v;
+  }
   return o;
+}
+// Até 28/12/2026 a junção estragava as horas do cronograma e o placar dos treinos. As horas não dão para adivinhar:
+// zeradas, o jogo pede para montar de novo (temas e questões não mudam).
+function consertar(d){
+  const o={...d};
+  for(const k in o){try{
+    const s=JSON.parse(o[k]);if(!obj(s))continue;let m=0;
+    if(s.cr&&Array.isArray(s.cr.h)&&s.cr.h.length!==7){s.cr.h=[0,0,0,0,0,0,0];m=1;}
+    for(const t in s.treino||{}){const x=s.treino[t];if(Array.isArray(x)&&x.length&&x.length!==2){s.treino[t]=x.length>2?x.slice(0,2):[x[0],x[0]];m=1;}}
+    if(m)o[k]=JSON.stringify(s);
+  }catch(e){}}
+  return o;
+}
+// O servidor tem outra versão. Se for exatamente a última que mandamos (o aviso de "gravei" não chegou, comum ao fechar
+// a página), não há o que juntar: o nosso é a continuação dela.
+function encontrar(s){
+  const meu=P.env&&JSON.stringify(s.d)===P.env;
+  P={d:meu?P.d:P.sujo?juntarProg(P.d,s.d,P.base):s.d,rev:s.rev,base:s.d,sujo:P.sujo};
+  return!meu;
 }
 async function doServidor(){const r=await fetch(via('progresso'));if(!r.ok)throw new Error('http '+r.status);const t=await r.text();return{d:t?JSON.parse(t):{},rev:r.headers.get('X-Rev')||''};}
 async function carregarProg(semNet){
-  P=await ler(kP())||{d:{},rev:'',sujo:false};
-  if(semNet)return;
-  try{
-    const s=await doServidor();
-    if(s.rev!==P.rev){P=P.sujo?{d:juntarProg(P.d,s.d),rev:s.rev,sujo:true}:{...s,sujo:false};await guardar(kP(),P);}
-    if(P.sujo)mandar();
-  }catch(e){console.warn('cidade: progresso',e);}
+  const daqui=await ler(kP());
+  P=daqui||{d:{},rev:'',sujo:false};
+  if(!P.base&&!P.sujo)P.base=P.d;
+  if(!semNet)try{
+    const s=await doServidor().catch(()=>new Promise(ok=>setTimeout(ok,1500)).then(doServidor));
+    if(s.rev!==P.rev){encontrar(s);await guardar(kP(),P);}
+  }catch(e){
+    console.warn('cidade: progresso',e);
+    // aparelho novo e a leitura falhou: abrir do zero assustaria a pessoa, que acharia que perdeu tudo
+    if(!daqui)throw e;
+  }
+  const c=consertar(P.d);
+  if(Object.keys(c).some(k=>c[k]!==P.d[k])){P.d=c;P.sujo=true;await guardar(kP(),P);}
+  if(P.sujo&&!semNet)mandar();
 }
 function estado(t,alerta){$('salvo').textContent=t;$('salvo').classList.toggle('alerta',!!alerta);}
 function mudou(d){
@@ -175,21 +234,24 @@ async function mandar(saindo){
   clearTimeout(envio);envio=0;
   if(!P||!P.sujo||mandando)return;
   mandando=true;const corpo=JSON.stringify(P.d),d=P.d;
+  P.env=corpo;guardar(kP(),P);
   try{
     // keepalive deixa terminar com a página fechando, mas só aceita até 64 KB
-    const r=await fetch(via('progresso','&base='+encodeURIComponent(P.rev)),{method:'POST',body:corpo,keepalive:!!saindo&&corpo.length<60000});
-    if(r.ok){P.rev=(await r.json()).rev;if(P.d===d)P.sujo=false;await guardar(kP(),P);estado('Progresso salvo');}
+    const r=await fetch(via('progresso','&base='+encodeURIComponent(P.rev)),{method:'POST',body:corpo,keepalive:!!saindo&&new Blob([corpo]).size<60000});
+    if(r.ok){P.rev=(await r.json()).rev;P.base=d;if(P.d===d)P.sujo=false;await guardar(kP(),P);estado('Progresso salvo');}
     else if(r.status===409){
-      const s=await doServidor();P={d:juntarProg(P.d,s.d),rev:s.rev,sujo:true};await guardar(kP(),P);
+      const s=await doServidor();
       // o jogo aberto ainda não conhece o que veio do outro aparelho: a junção vai para a conta e entra na próxima abertura
-      junto=true;envio=setTimeout(mandar,1500);
+      if(encontrar(s))junto=true;
+      await guardar(kP(),P);
+      envio=setTimeout(mandar,1500);
     }
     else if(r.status===403){estado('Este aparelho saiu do seu acesso',true);}
     else throw new Error('http '+r.status);
   }catch(e){estado('Sem internet: salvo neste aparelho',true);if(!envio)envio=setTimeout(mandar,60000);}
   mandando=false;if(P.sujo&&!envio)envio=setTimeout(mandar,30000);
 }
-let junto=false;
+let junto=false,doJogo={};   // doJogo: o último progresso que o jogo aberto mostrou
 
 // ---------- o jogo roda num quadro isolado, com um localStorage de mentira que manda tudo para cá ----------
 function calco(dados){
@@ -218,7 +280,7 @@ async function novidades(){
 }
 let quadro=null,url='',pronto=false,jogo=null,dario='';
 async function montar(){
-  pronto=false;if(url)URL.revokeObjectURL(url);if(quadro)quadro.remove();
+  pronto=false;junto=false;doJogo=P.d;if(url)URL.revokeObjectURL(url);if(quadro)quadro.remove();
   // acha o <head> sem carregar os 13 MB como texto
   const ini=await jogo.slice(0,4096).text(),h=ini.match(/<head[^>]*>/i);
   const corte=new Blob([ini.slice(0,h.index+h[0].length)]).size;
@@ -235,7 +297,9 @@ addEventListener('message',e=>{
   const t=e.data.cid;
   if(t==='pronto')pronto=true;
   else if((t==='set'||t==='apagou')&&e.data.d&&typeof e.data.d==='object'){
-    const novo=junto&&t==='set'?juntarProg(e.data.d,P.d):e.data.d;   // depois de uma junção, não deixa o jogo apagar o que veio do outro aparelho
+    // depois de uma junção, só o que o jogo mudou entra: ele não pode apagar o que veio do outro aparelho
+    const novo=junto&&t==='set'?juntarProg(e.data.d,P.d,doJogo):e.data.d;
+    doJogo=e.data.d;
     mudou(novo);
   }
   // "zerar tudo" e "trazer cópia" recarregam o jogo por dentro: monta de novo com o progresso atual

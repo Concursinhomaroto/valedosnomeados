@@ -51,7 +51,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - Tempo: `db.sessions[data]`, `lifetimeSeconds`, `kingdomSeconds`, `subTotalSeconds`, `times`, cronômetro livre
   (`ftRunning`, `floatTimerSave`), ajuste manual (`abrirTempoManual`, `db.tempoAjustes`), pausa de cronômetro esquecido.
 - **Erros do iPad (v366):** `erroAnotar` grava os 10 primeiros erros de cada abertura em `users/{uid}/vdn_erros/<aparelho>`; o aviso vermelho só sai se `erroDoApp`.
-- **Quem não viu o servidor não grava (v391):** internet lenta em aparelho sem cópia mostra "ainda estão chegando" e espera; antes abria em branco em 12 s e esse branco subia por cima da conta. Vale para a nuvem e para a cópia
+- **Quem não viu o servidor não grava (v392):** internet lenta em aparelho sem cópia mostra "ainda estão chegando" e espera; antes abria em branco em 12 s e esse branco subia por cima da conta. Vale para a nuvem e para a cópia
   local (`saveFlush`), e `semEstudo` impede cópia vazia de vencer. **Falta:** dois aparelhos sem internet ao mesmo tempo ainda perdem tópicos, cartões e Roteiro de um deles (só tempo e questões se juntam). Teste: `tests/e2e/internet_lenta.cjs`.
 - Firebase não aceita `undefined`: apagar a chave em vez de gravar `undefined`.
 - Acervo de questões é salvo à parte (gzip em fatias, `vdn_acervoz`) e **não entra** no registro principal nem no backup.
@@ -188,6 +188,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Cidades à venda (27/12/2026):** `cidades.html` (venda) → `loja.html?p=cidade-conselhos|cidade-hu` (Pix) → `cidade.html?pedido=` (o link pessoal, onde se joga). Tudo no Worker `vdn-loja`: R$ 29,90 até 01/01/2027 e depois R$ 49,90, 1 ano,
   2 aparelhos. Os jogos são `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` na raiz do R2 da loja, **nunca no repositório**; trocar o arquivo lá atualiza todo mundo. Aparelhos em `acesso/`, progresso em `progresso/`.
   Mexeu no Worker aqui: colar também no editor da Cloudflare (não publica sozinho). A página inicial não cita a cidade.
+- **Progresso do comprador (28/12/2026):** `juntar(a,b,base)` em `cidade.html` só escolhe onde os DOIS aparelhos mudaram; lista nova no jogo cujo valor depende da posição já cai no maior por posição, lista de "já vistos"
+  que deva somar precisa entrar na regra (`v`, `cr.dia.t`). O Worker guarda cópias em `copia/<pedido>/` (uma por dia da semana e `antes-de-encolher`), devolvidas por `/cidade/voltar`. Mexeu em qualquer um: `node tests/cidade/progresso.mjs`.
 - **HU Brasil nova (28/12/2026):** a cidade da HU traz o visual da Vila Cidadã (gente real, cores vivas) e o "Meu dia": cronograma por horas da semana, 1ª volta (o que mais cai na FGV) e 2ª volta (o resto do edital 3/2024), sem data de prova.
   A dos Conselhos continua com o visual antigo até a dona decidir. Fonte atual: `hospital3d/cidade-venda/hu-fgv-2026-12-28/` nos arquivos do projeto (com 816 questões a mais, 770 reais da FGV; 8.090 no total). Questão nova entra sempre no fim da lista do tema, senão o progresso de quem comprou troca de lugar. O arquivo entra por `curl` em `/cidade/enviar`, depois de publicar bytes e sha256 no editor da Cloudflare.
 - **Seu Dário Oficial (v389, 28/12/2026, pedido dela):** personagem que traz as mudanças de norma nas três cidades. Código e conteúdo em `novidades/` (`dario.js`, `novidades.json`, regras no `LEIA-ME.md` de lá),

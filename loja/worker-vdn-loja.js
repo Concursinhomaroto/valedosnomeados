@@ -30,6 +30,7 @@
  *   POST /cidade/progresso  ?pedido&aparelho&base=REV      -> grava, se ninguém gravou antes (senão 409)
  *   POST /emails-pendentes  -> manda o link a quem comprou e ainda não recebeu o e-mail
  *   POST /cidade/enviar     ?arquivo=cidade-x.html.gz -> põe o arquivo no R2; só aceita os que têm o sha256 escrito em PRODUTOS ou PDFS_NOVOS
+ *   GET  /cidade/voltar     ?pedido&adminKey=...&copia=N   -> lista ou devolve as cópias de segurança do progresso
  *   GET  /cidade/liberar    ?pedido&adminKey=...           -> zera os aparelhos de uma compra
  * Aparelhos e progresso ficam no R2, não no KV: o KV grátis só aceita 1.000 gravações por dia no
  * total e pode demorar um minuto para mostrar a gravação em outro lugar.
@@ -221,6 +222,24 @@ const soSe = etag => etag ? { etagMatches: etag } : new Headers({ 'If-None-Match
 const gravarAcesso = (env, id, a) => env.ARQUIVOS.put('acesso/' + id + '.json', JSON.stringify(a.d), { onlyIf: soSe(a.etag) });
 const liberado = async (env, id, ap) => idValido(ap) && (await lerAcesso(env, id)).d.ap.some(x => x.id === ap);
 
+// Cópias de segurança do progresso. O R2 não guarda versões: gravou por cima, a anterior some. Então:
+//  - na primeira gravação de cada dia, o progresso como estava vai para copia/<pedido>/<dia da semana, 0 a 6>.json
+//  - se o novo for bem menor que o atual (alguém tocou em "apagar tudo", ou erro), o atual vai para copia/<pedido>/antes-de-encolher.json
+// A cópia falhar nunca impede de gravar o progresso.
+const diaBR = t => new Date(+new Date(t) - 3 * 36e5);
+async function copiar(env, id, atual, novoTamanho) {
+  const onde = [], dia = diaBR(atual.uploaded);
+  if (dia.toISOString().slice(0, 10) !== diaBR(Date.now()).toISOString().slice(0, 10)) onde.push(dia.getUTCDay());
+  if (atual.size > 2000 && novoTamanho < atual.size * 0.6) onde.push('antes-de-encolher');
+  if (!onde.length) return;
+  try {
+    const o = await env.ARQUIVOS.get(atual.key);
+    if (!o || o.etag !== atual.etag) return;
+    const t = await o.text();
+    for (const n of onde) await env.ARQUIVOS.put('copia/' + id + '/' + n + '.json', t);
+  } catch (e) { console.error('copia', e); }
+}
+
 async function rotaCidade(req, env, url) {
   const q = k => url.searchParams.get(k);
   const rota = req.method + ' ' + url.pathname;
@@ -241,6 +260,20 @@ async function rotaCidade(req, env, url) {
     if (!idValido(q('pedido'))) return new Response('Pedido inválido', { status: 400 });
     await env.ARQUIVOS.delete('acesso/' + q('pedido') + '.json');
     return new Response('Aparelhos zerados. O progresso continua guardado.');
+  }
+
+  // Devolve uma cópia de segurança ao comprador. Sem &copia=, lista as que existem. O progresso de agora é guardado antes.
+  if (rota === 'GET /cidade/voltar') {
+    if (!env.ADMIN_KEY || q('adminKey') !== env.ADMIN_KEY) return new Response('Não autorizado', { status: 401 });
+    const id = q('pedido');
+    if (!idValido(id)) return new Response('Pedido inválido', { status: 400 });
+    if (!q('copia')) return json(req, (await env.ARQUIVOS.list({ prefix: 'copia/' + id + '/' })).objects.map(o => ({ copia: o.key.split('/')[2].slice(0, -5), de: o.uploaded, tamanho: o.size })));
+    const c = await env.ARQUIVOS.get('copia/' + id + '/' + q('copia') + '.json');
+    if (!c) return new Response('Cópia não encontrada', { status: 404 });
+    const texto = await c.text(), hoje = await env.ARQUIVOS.get('progresso/' + id + '.json');
+    if (hoje) await env.ARQUIVOS.put('copia/' + id + '/antes-de-voltar.json', await hoje.text());
+    await env.ARQUIVOS.put('progresso/' + id + '.json', texto);
+    return new Response('Pronto. Peça para a pessoa fechar e abrir a cidade.');
   }
 
   if (rota === 'POST /cidade/entrar') {
@@ -292,6 +325,9 @@ async function rotaCidade(req, env, url) {
   if (rota === 'POST /cidade/progresso') {
     const d = await req.text();
     if (d.length > 6e6 || d[0] !== '{') return json(req, { error: 'tamanho' }, 413);
+    const atual = await env.ARQUIVOS.head(chave);
+    if ((atual ? atual.etag : '') !== (q('base') || '')) return json(req, { error: 'mudou' }, 409);
+    if (atual) await copiar(env, p.id, atual, new TextEncoder().encode(d).length);
     const o = await env.ARQUIVOS.put(chave, d, { onlyIf: soSe(q('base')) });
     return o ? json(req, { rev: o.etag }) : json(req, { error: 'mudou' }, 409);
   }
