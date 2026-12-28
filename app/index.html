@@ -13979,17 +13979,15 @@ async function loadDB(callback){
     if(sc==='screen-flashcards')renderFlashcardsScreen();
   };
 
-  // Timeout de segurança: 12s — tenta localStorage como fallback
+  // Timeout de segurança: 12s. Só acontece quando NÃO há cópia útil neste aparelho (com cópia, a tela já abriu).
+  // Até a v390 o app abria aqui com a conta em branco, e a primeira mexida gravava esse branco por cima de tudo
+  // que estava na nuvem. Agora espera: sem ter visto o servidor não há o que mostrar nem o que gravar.
   // (abrindo pela cópia local não há o que esperar: a tela já está aberta)
   const safetyTimer=abriuCedo?null:setTimeout(()=>{
     if(firebaseReady)return;
-    try{const s=lerCacheLocal();if(s)Object.assign(db,semCarimbo(s));}catch(e){}
-    applyDefaults();firebaseReady=true;
-    overlay.style.display='none';
-    if(msg)msg.style.display='none';
+    if(msg)msg.textContent='A internet está lenta. Seus dados estão guardados na nuvem e ainda estão chegando...';
     if(errBox)errBox.style.display='block';
-    if(errMsg)errMsg.innerHTML='⚠️ Firebase indisponível — abrindo com dados locais.';
-    if(callback)callback();
+    if(errMsg)errMsg.textContent='Pode deixar esta tela aberta: assim que chegar, o app abre sozinho.';
   },12000);
 
   // Listener principal (compat API). Baixa o registro inteiro e passa a receber cada mudança.
@@ -14031,7 +14029,7 @@ async function loadDB(callback){
           // NÃO usar db.lastModified aqui: todo saveDB() (inclusive os automáticos da abertura)
           // o troca por "agora", e a cópia velha do iPad passava a parecer mais nova que o PC.
           const lmLocal=abriuCedo?lmLocalNoBoot:((local&&local.lastModified)||0);
-          if(local&&lmLocal>(data.lastModified||0)){
+          if(local&&lmLocal>(data.lastModified||0)&&!(semEstudo(local)&&!semEstudo(data))){
             if(!abriuCedo)Object.assign(db,semCarimbo(local));
             usedLocalOverride=true;
           }
@@ -14141,15 +14139,11 @@ async function loadDB(callback){
       warnSyncIssue('⚠️ Não consegui conferir seus dados com a nuvem. Suas alterações continuam sendo salvas neste dispositivo.');
       return;
     }
-    try{const s=lerCacheLocal();if(s)Object.assign(db,semCarimbo(s));}catch(e){}
-    applyDefaults();
     if(!firebaseReady){
-      firebaseReady=true;
-      overlay.style.display='none';
-      if(msg)msg.style.display='none';
+      // Leitura recusada e sem cópia aqui: abrir em branco faria a pessoa achar que perdeu tudo.
+      if(msg)msg.textContent='Não consegui abrir seus dados agora. Eles continuam guardados na nuvem.';
       if(errBox)errBox.style.display='block';
-      if(errMsg)errMsg.innerHTML=`⚠️ Erro Firebase: ${error.message||error.code}<br><small>Abrindo com dados locais.</small>`;
-      if(callback)callback();
+      if(errMsg)errMsg.textContent='Toque em tentar novamente. Se continuar, saia da conta e entre de novo.';
     }else{
       warnSyncIssue('⚠️ Conexão com o banco de dados perdida. Suas alterações continuam sendo salvas neste dispositivo.');
     }
@@ -14358,6 +14352,10 @@ function checkForLegacyMigration(){
     legacyMigrationData=old;
     renderLegacyMigrationBanner();
   }).catch(e=>{console.warn('Falha ao checar dados antigos pra migração:',e);maybeStartOnboarding();});
+}
+// Cópia sem nenhum assunto nem flashcard: nunca vence um servidor que tem (sobra de abertura em branco até a v390).
+function semEstudo(d){
+  return !Object.values(d.topics||{}).some(l=>l&&Object.keys(l).length)&&!Object.keys(d.flashcards||{}).length;
 }
 function countDataSummary(data){
   if(!data)return{reinos:0,flashcards:0,redacoes:0,temas:0};
@@ -14686,6 +14684,9 @@ function saveFlush(){
   frzSaveEm=Date.now();
   if(!savePendente)return;
   savePendente=false;
+  // Conta ainda carregando (nem servidor, nem cópia daqui): o db está em branco. Nem a cópia local pode ser gravada,
+  // porque um branco com data de agora venceria o servidor na próxima abertura.
+  if(!servidorVisto&&!abriuCedo&&!useLocalFallback&&DB_REF){nuvemPendente=true;isSaving=false;return;}
   statLogGravarLocal();
   try{
     gravarCacheLocal();
@@ -14700,7 +14701,8 @@ function saveFlush(){
   // Abriu pela cópia local e o servidor ainda não respondeu: a cópia deste aparelho já foi
   // gravada aí em cima; a nuvem espera. Subir agora seria gravar por cima do servidor sem
   // saber o que ele tem (outro aparelho pode ter estudado depois).
-  if(abriuCedo&&!servidorVisto){nuvemPendente=true;return;}
+  // Vale para toda abertura (v391): quem não viu o servidor nunca grava nele.
+  if(!servidorVisto){nuvemPendente=true;return;}
   try{
     nuvemEnvios++;
     syncGravarDoDb().then(()=>{nuvemEnvios--;nuvemUltimoOk=Date.now();}).catch(e=>{

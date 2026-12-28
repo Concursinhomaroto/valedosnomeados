@@ -1,0 +1,20 @@
+// Conta cheia na nuvem, aparelho sem cópia e internet lenta: nada pode ser gravado em branco. node tests/e2e/internet_lenta.cjs (ou com "velho" para comparar)
+const fs=require('fs'),{chromium}=require('playwright');const {execSync}=require('child_process');
+const R=require('path').resolve(__dirname,'../..');const velho=process.argv[2]==='velho';if(velho)fs.writeFileSync('/tmp/vdn-app-velho.html',execSync('git show origin/claude/vale-nomeados-refactor-j08emy:app/index.html',{cwd:R,maxBuffer:1e8}));
+const init=fs.readFileSync(__dirname+'/test_sala.py','utf8').match(/INIT_JS\s*=\s*r?("""|''')([\s\S]*?)\1/)[2];
+const S0={kingdoms:[{id:'k1',name:'Enf',icon:'x'}],topics:{k1:[{id:'t1',name:'U',icon:'x',subtopics:[{id:'s0',name:'A',studied:true}]}]},times:{},revisions:{},flashcards:{f1:{id:'f1',pergunta:'a',resposta:'b',mbId:'t1'}},xp:4321,examDate:'',sessions:{'2026-12-28':600},lastModified:1730000000000,onboardingCompleted:true,accountEmail:'leonardobrunotlc@gmail.com',plan:'full',planType:'anual',lastPaymentAt:'2026-12-01'};
+// como o Firebase de verdade: a leitura do registro chega tarde; gravação feita antes dela vale na hora para o ouvinte e chega ao servidor depois
+const lento=`(()=>{const db0=window.firebase.database;window.firebase.database=()=>{const d=db0();return{...d,goOffline(){},goOnline(){},ref:p=>{const r=d.ref(p);if(/vdn_v1$/.test(p||'')){const on=r.on.bind(r);r.on=(e,cb,er)=>{setTimeout(()=>on(e,cb,er),ESPERA);return cb;};}return r;}}}})();`;
+(async()=>{const b=await chromium.launch();
+ const caso=async(nome,espera,mexe)=>{const errs=[],ctx=await b.newContext({serviceWorkers:'block'}),p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
+ await p.route('**/*',r=>{const u=new URL(r.request().url());if(/data:|blob:/.test(u.protocol))return r.continue();const f=velho&&u.pathname==='/app/index.html'?'/tmp/vdn-app-velho.html':R+u.pathname;return u.hostname==='127.0.0.1'&&fs.existsSync(f)?r.fulfill({path:f}):r.abort();});
+ await p.addInitScript(init.replace('__SEED__',JSON.stringify(S0))+lento.replace('ESPERA',espera));await p.goto('http://127.0.0.1:8934/app/index.html');
+ const est=()=>p.evaluate(()=>{const n=window.__root.users.TEST_UID_LEO.vdn_v1,v=e=>e&&getComputedStyle(e).display!=='none';return{nuvem:{xp:n.xp,materias:(n.kingdoms||[]).map(k=>k.name).join().slice(0,60),estudado:!!n.topics?.k1?.[0]?.subtopics?.[0]?.studied,plano:n.planType},telaXp:db.xp,carregando:v(document.getElementById('loading-overlay')),msg:document.getElementById('loading-msg')?.textContent}});
+ await p.waitForTimeout(Math.min(espera,13500)+1000);const m=await est();if(mexe)await p.evaluate(()=>{db.xp+=5;saveDB();});await p.waitForTimeout(Math.max(2000,espera-13500+2500));
+ console.log('\n==',nome,'\n antes de chegar',JSON.stringify(m),'\n depois        ',JSON.stringify(await est()),'\n js',[...new Set(errs)]);await ctx.close();};
+ const refaz=async()=>{const ctx=await b.newContext({serviceWorkers:'block'});let r;for(const esp of [16000,300]){const p=await ctx.newPage();
+ await p.route('**/*',r=>{const u=new URL(r.request().url());if(/data:|blob:/.test(u.protocol))return r.continue();const f=velho&&u.pathname==='/app/index.html'?'/tmp/vdn-app-velho.html':R+u.pathname;return u.hostname==='127.0.0.1'&&fs.existsSync(f)?r.fulfill({path:f}):r.abort();});
+ await p.addInitScript(init.replace('__SEED__',JSON.stringify(S0))+lento.replace('ESPERA',esp));await p.goto('http://127.0.0.1:8934/app/index.html');await p.waitForTimeout(esp>1000?13800:3500);
+ if(esp>1000){await p.evaluate(()=>{db.xp+=5;saveDB();saveFlush();cacheLocalDescarregar();});await p.waitForTimeout(500);}else r=await p.evaluate(()=>{const n=window.__root.users.TEST_UID_LEO.vdn_v1;return{nuvemXp:n.xp,telaXp:db.xp,estudado:!!n.topics?.k1?.[0]?.subtopics?.[0]?.studied}});await p.close();}
+ console.log('\n== fechou no meio e abriu de novo',JSON.stringify(r));};
+ await Promise.all([refaz(),caso('internet normal',300,1),caso('lenta (16 s), sem mexer',16000,0),caso('lenta (16 s), mexendo',16000,1)]);await b.close();})();
