@@ -125,6 +125,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.
 - **Celular (v390):** até 700 px o fluxograma abre em lista (`fluxoRenderLista`; "Ver o desenho" mostra o desenho), porque o desenho encolhido ficava com letra de 6 px. Em conta nova, sem revisão a fazer, o passo de
   questões vem depois do tema (`vago`), e plano que abre em dia sem tema mostra já o primeiro dia. No iPhone, `maximum-scale=1` só impede o zoom ao tocar num campo. Regras no fim de `#visual-futuro`; teste em `test_celular_novo.py`.
+  **v391 (até 768 px):** ajustes da fila de revisão fechados em `.rev-aj`; planos do Roteiro atrás de `.rt-troca`; tópico mostra Estudar, Questões e "Mais" (`subMais`; botão que deve ficar à vista leva `data-sempre`);
+  "Estudo 3D" some do menu de quem não tem material (`navMaisAlternar`). No computador e no iPad nada mudou.
 - **Previsto não é contado (v387):** dar baixa num passo nunca soma tempo; o Tempo de estudo só vem de cronômetro (ou tempo manual). Passo feito mostra "feito", sem minutos, para não confundir.
 - **v386:** Rumo à prova fica embaixo do Tempo de estudo, na coluna ao lado dos passos; o gráfico cresce para completar a altura (`p3GraficoAjusta`). Conferir sempre em 1080x810 com toque (o iPad dela).
 - **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
