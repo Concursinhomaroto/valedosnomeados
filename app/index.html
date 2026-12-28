@@ -11975,6 +11975,8 @@ raciocinio-logico-volume-dos-paralelepipedos-cubo-e-cilindro-425352</script>
 .e3-corpo{min-width:0;display:flex;flex-direction:column;gap:14px;}.e3-topo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}.e3-topo>div:first-child{flex:1 1 220px;min-width:0;}.e3-cid .e3-bts{margin:0;align-items:flex-start;}.e3-cid h3{font-size:19px;}
 .e3-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}.e3-nums b{display:block;font-size:22px;line-height:1.15;color:var(--text);font-family:var(--tec);}.e3-nums b small{display:inline;font-size:13px;}.e3-nums span{font-size:12.5px;color:var(--muted);}
 .e3-mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 20px;}.e3-card .e3-mats small{display:inline;margin:0;}.e3-pe,.e3-grade+.p3-cx{margin-top:14px;}
+.jt-p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--text2);}.jt-l label{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--border2);font-size:13.5px;color:var(--text);}.jt-l span{flex:1;min-width:0;}.jt-l small{display:block;font-size:12px;color:var(--muted);}.jt-l input{width:74px;min-height:40px;padding:4px 8px;text-align:right;font:inherit;font-weight:700;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;}.jt-b{width:100%;margin-top:10px;justify-content:center;}.jt-l i{font-style:normal;font-size:12px;color:var(--muted);}
+.jt-av{display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:9px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-size:13.5px;color:var(--text);}.jt-av span{flex:1;min-width:0;}
 .jm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px 26px;}.jm-m{padding-bottom:4px;border-bottom:1px solid var(--border);font-size:13px;font-weight:800;color:var(--accent);}.jm-m span{color:var(--muted);font-weight:700;}
 .jm-l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:36px;font-size:13.5px;color:var(--text);}.jm-l>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.jm-l small{font-size:12px;color:var(--muted);white-space:nowrap;}.jm-l button{min-height:36px;padding:0 2px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;}.jm-l button:hover{color:var(--text);}
 @media (max-width:760px){.e3-cid{grid-template-columns:minmax(0,1fr);}.e3-cid .e3-capa{height:130px;min-height:0;}.e3-nums{grid-template-columns:repeat(2,minmax(0,1fr));}.jm-l{padding:4px 0;}.jm-l>span{white-space:normal;}}
@@ -14159,7 +14161,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v387';
+const APP_VERSION='v388';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15560,7 +15562,7 @@ function abrirTempoManual(){
   const lista=aj.length?aj.map(a=>{
     const k=db.kingdoms.find(x=>x.id===a.kId);
     return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--border2);font-size:12px">
-      <span style="flex:1;min-width:0">${a.seg>0?'➕':'➖'} <b>${fmtTime(Math.abs(a.seg))}</b> · ${escapeHtml(k?k.name:'Geral')} · ${fmtDateBR(a.date)}${a.nota?' · '+escapeHtml(a.nota):''}</span>
+      <span style="flex:1;min-width:0">${a.seg>0?'➕':'➖'} <b>${fmtTime(Math.abs(a.seg))}</b> · ${escapeHtml(k?k.name:Array.isArray(a.l)?'Por assunto':'Geral')} · ${fmtDateBR(a.date)}${a.nota?' · '+escapeHtml(a.nota):''}</span>
       <button class="btn btn-xs btn-ghost" onclick="tmDesfazer('${a.id}')">Desfazer</button></div>`;}).join(''):'<div style="font-size:12px;color:var(--muted)">Nenhum ajuste feito ainda.</div>';
   const idle=(typeof db.timerIdleMin==='number')?db.timerIdleMin:60;
   openModal('⏱️ Tempo manual e ajustes',`
@@ -15645,7 +15647,8 @@ function tmSalvar(){
 function tmDesfazer(id){
   const a=(db.tempoAjustes||[]).find(x=>x.id===id);if(!a)return;
   if(!confirm('Desfazer este ajuste de '+fmtTime(Math.abs(a.seg))+'?'))return;
-  tmAplicar(-a.seg,a.date,a.kId,a.subId);
+  if(Array.isArray(a.l))a.l.forEach(p=>tmAplicar(-p[2],a.date,p[0],p[1]));   // tempo da cidade: uma parte por assunto
+  else tmAplicar(-a.seg,a.date,a.kId,a.subId);
   db.tempoAjustes=db.tempoAjustes.filter(x=>x.id!==id);
   saveDB();closeModal();tmAtualizarTelas();
   toast('Ajuste desfeito.','var(--green)');
@@ -16870,7 +16873,7 @@ function renderEstudo3D(){
   const novo=l.length&&!e3Subindo?`<button type="button" class="btn btn-sm btn-ghost" id="e3-novo" onclick="e3Escolher()">+ Adicionar material 3D</button>`
     :`<button type="button" class="e3-card e3-novo" id="e3-novo" onclick="e3Escolher()">${e3Subindo?`<b>${escapeHtml(e3Subindo)}</b>`:`<span style="font-size:44px;color:var(--accent);line-height:1">${ico('cubo')}</span><b>Adicionar material 3D</b><span>Clique ou arraste o arquivo .html para cá. Pode ser mais de um.</span>`}</button>`;
   const cid=l.filter(e3EhCidade),out=l.filter(x=>!e3EhCidade(x));
-  el.innerHTML=cid.map(card).join('')+(out.length?`<div class="e3-grade">${out.map(card).join('')}</div>`:'')+jogoHTML()+`<div class="e3-pe">${novo}</div>`;
+  el.innerHTML=cid.map(card).join('')+jogoTempoAvisos()+(out.length?`<div class="e3-grade">${out.map(card).join('')}</div>`:'')+jogoHTML()+`<div class="e3-pe">${novo}</div>`;
   const n=document.getElementById('e3-novo');
   n.ondragover=e=>{e.preventDefault();n.classList.add('e3-solta');};n.ondragleave=()=>n.classList.remove('e3-solta');
   n.ondrop=e=>{e.preventDefault();n.classList.remove('e3-solta');e3Adicionar([...e.dataTransfer.files]);};
@@ -17020,6 +17023,8 @@ try{Object.defineProperty(window,'sessionStorage',{value:ss,configurable:true})}
 ['replaceState','pushState'].forEach(function(n){var f=history[n];history[n]=function(){try{return f.apply(history,arguments)}catch(e){}}});
 m({vdn3d:'pronto'});
 var n=0,iv=setInterval(function(){var A=window.__app;if(A&&A.T&&A.T.length){clearInterval(iv);try{m({vdn3d:'temas',l:A.T.map(function(t){return[t.i,String(t.t),(t.c||[]).length,(t.q||[]).length]})})}catch(e){}}else if(++n>120)clearInterval(iv)},1000);
+var au=-2,vi=null;setInterval(function(){var A=window.__app;if(!A||!A.T||!A.S)return;try{var L=A.L,i=L&&L.t?+L.t.i:-1;if(i!==au){au=i;m({vdn3d:'aula',i:i})}
+var D=A.S.dia||{},o={},e=[],d,t;for(d in D)for(t in D[d]){var n=0;(D[d][t]||[]).forEach(function(x,j){if(j!==1&&j!==4)n+=+x||0});o[d+'.'+t]=n;if(vi&&n>(vi[d+'.'+t]||0))e.push(+t)}vi=o;if(e.length)m({vdn3d:'fez',l:e})}catch(x){}},1000);
 var ir=${irs},k=0;if(ir.length)var iw=setInterval(function(){var A=window.__app;if(++k>240)return clearInterval(iw);if(!A||!A.T||!window.__vdnAbre)return;
 if(A.modo==='capa'){var b=document.getElementById('ent');if(b)b.click();return}if(A.modo!=='mundo')return;clearInterval(iw);
 try{var v=ir.filter(function(i){return A.T[i]}),f=v.filter(function(i){return!A.est(A.T[i]).pronto});if(v.length)window.__vdnAbre(f.length?f[0]:v[0])}catch(e){}},500)})()</${'script'}>`;   // a palavra vai separada: a etiqueta inteira aqui dentro confundiria o leitor de HTML do próprio app
@@ -17167,7 +17172,8 @@ function e3Voltar(){
 setTimeout(e3Voltar,0);
 async function e3Abrir(id,volta,ir){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
-  const a=e3Aberto={id,seg:volta?volta.seg:0,voltas:volta?volta.voltas:0,url:'',prog:null,t:null};a.seg0=a.seg;bqIdx=null;e3Marcar(a);
+  const g=jogoTempoGuardado()[todayStr()],c0=g&&g.id===id?g:{seg:0,tp:{}};   // tempo de hoje que ainda não foi lançado: continua dele
+  const a=e3Aberto={id,seg:c0.seg,tp:{...c0.tp},espera:0,aula:-1,dia:todayStr(),voltas:volta?volta.voltas:0,url:'',prog:null,t:null};a.seg0=a.seg;bqIdx=null;e3Marcar(a);
   const tela=document.createElement('div');tela.id='e3-tela';
   tela.innerHTML=`<div class="e3-barra"><button type="button" onclick="e3Fechar()">← Voltar</button><span class="e3-nome">${escapeHtml(x.nome)}</span><span id="e3-tempo" title="Tempo nesta aula"></span><button type="button" onclick="e3Cheia()" aria-label="Tela cheia">⛶</button></div><iframe id="e3-quadro" title="${escapeHtml(x.nome)}" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
   document.body.appendChild(tela);document.body.style.overflow='hidden';document.getElementById('e3-tempo').textContent='Abrindo…';
@@ -17183,7 +17189,10 @@ async function e3Abrir(id,volta,ir){
     setTimeout(()=>{if(e3Aberto===a&&!a.ok){q.removeAttribute('src');q.srcdoc=h;}},6000);
     x.ab=todayStr();saveDB();
     // conta só com a aba à vista e se nenhum outro cronômetro estiver rodando, para o tempo não entrar em dobro
-    a.t=setInterval(()=>{if(a.seg-a.seg0>=60)a.voltas=0;e3Marcar(a);if(!document.hidden){a.seg++;const e=document.getElementById('e3-tempo');if(e)e.textContent='⏱ '+Math.floor(a.seg/60)+':'+String(a.seg%60).padStart(2,'0');if(typeof ftRunning!=='undefined'&&ftRunning)a.outro=true;}},1000);
+    a.t=setInterval(()=>{if(a.seg-a.seg0>=60)a.voltas=0;e3Marcar(a);if(document.hidden)return;
+      const e=document.getElementById('e3-tempo'),outro=ftRunning||Object.values(activeTimers).some(t=>t&&t.running);
+      if(!outro){a.seg++;if(a.aula>=0)a.tp[a.aula]=(a.tp[a.aula]||0)+1;else a.espera++;if(a.seg%5===0)jogoTempoGuardar(a);}
+      if(e)e.textContent=outro?'⏱ no cronômetro':'⏱ '+Math.floor(a.seg/60)+':'+String(a.seg%60).padStart(2,'0');},1000);
   }catch(e){console.warn('3d',e);e3Fechar();toast('Não consegui abrir o material. Confira a internet e tente de novo.','var(--red)');}
 }
 // já carregou inteiro: solta a cópia de vários MB que serviu para abrir
@@ -17194,6 +17203,8 @@ window.addEventListener('message',e=>{
   if(e.data.vdnBanco&&typeof e.data.vdnBanco==='object'){bqResponder(q,e.data.vdnBanco);return;}
   if(!e.data.vdn3d)return;
   if(e.data.vdn3d==='pronto'){a.ok=true;e3Soltar(a);return;}
+  if(e.data.vdn3d==='aula'){a.espera=0;a.ult=undefined;a.aula=Number.isInteger(e.data.i)?e.data.i:-1;return;}   // o que ficou em espera foi caminhada
+  if(e.data.vdn3d==='fez'&&Array.isArray(e.data.l)){jogoTempoFez(a,e.data.l);return;}
   if(e.data.vdn3d==='temas'&&Array.isArray(e.data.l)){a.temas=e.data.l.slice(0,3000).filter(t=>Array.isArray(t)&&typeof t[1]==='string');jogoLer(a);return;}
   if(e.data.vdn3d==='set'&&e.data.d&&typeof e.data.d==='object'){
     let s='';try{s=JSON.stringify(e.data.d);}catch(x){return;}
@@ -17395,6 +17406,129 @@ function jogoHTML(){
   return `<div class="p3-cx" id="jogo-marcou"><div class="p3-tit"><h3>${ico('ok')} Marcado pelo jogo</h3><small class="p3-mini">${v.length} nesta semana</small></div>
     <div class="jm-g">${Object.keys(g).sort((a,b)=>g[b].length-g[a].length).map(m=>`<div><div class="jm-m">${escapeHtml(m)} <span>${g[m].length}</span></div>${g[m].map(li).join('')}</div>`).join('')}</div></div>`;
 }
+// ---- TEMPO DA CIDADE POR ASSUNTO (v388)
+// Numa mesma entrada ela estuda vários assuntos, e o tempo ia todo para uma matéria só. O calço avisa qual aula está aberta ('aula') e em que
+// tema houve resposta ou cartão ('fez'). Com a aula aberta, cada segundo é do tema dela. Fora da aula (professora, plantão, casos) só se sabe o
+// tema na resposta: os segundos esperam e vão para ele, até JT_MAX. O resto é caminhada: entra no total do dia, sem assunto.
+// a.tp={nº do tema no jogo: segundos}. Enquanto não é lançado, fica em localStorage por dia: fechar o app sem confirmar não perde nada.
+const JT_MAX=240;
+function jogoTempoGuardado(){try{return JSON.parse(localStorage.getItem(lsKey()+'_3d_tempo'))||{};}catch(e){return {};}}
+function jogoTempoGravar(dia,o){
+  const g=jogoTempoGuardado();if(o)g[dia]=o;else delete g[dia];
+  Object.keys(g).forEach(d=>{if(d<addDays(todayStr(),-14))delete g[d];});
+  try{localStorage.setItem(lsKey()+'_3d_tempo',JSON.stringify(g));}catch(e){}
+}
+function jogoTempoGuardar(a){
+  // título e nº na tabela de cada tema: o lançamento pode acontecer outro dia, sem o jogo aberto. Tema de treino, fora da tabela, vale
+  // para a matéria do tema anterior ('m'+nº)
+  const n={},T=jogoTabela();let u='';(a.temas||[]).forEach(t=>{const k=T.tit[granNomeLimpo(t[1])];if(k)u=k;if(a.tp[t[0]])n[t[0]]=[t[1],k||(u?'m'+u:'')];});
+  jogoTempoGravar(a.dia,{id:a.id,seg:a.seg,tp:a.tp,n:{...((jogoTempoGuardado()[a.dia]||{}).n||{}),...n}});
+}
+function jogoTempoFez(a,l){
+  if(a.aula>=0||!l.length)return;
+  const s=Math.min(a.espera,JT_MAX);a.espera=0;a.ult=l[l.length-1];
+  l.forEach((i,k)=>{const x=Math.floor(s/l.length)+(k<s%l.length?1:0);if(x)a.tp[i]=(a.tp[i]||0)+x;});
+}
+// Onde o tempo de um tema entra: no tópico que mais se parece com ele (o que cobre menos temas), dentro da matéria da tabela.
+// Vários tópicos igualmente bons do mesmo assunto dividem o tempo. n = nº na tabela, com 'm' na frente quando só se sabe a matéria.
+function jogoTempoDestino(n,titulo,criar){
+  const T=jogoTabela(),d=T.dest[String(n).replace('m','')];if(!d)return {k:'',s:[]};
+  const k0=jogoMateria(d[0]),ja=((db.jogo||{}).c||{})['t'+n],cj=ja&&simTopicKingdomDoSub(ja);
+  if(cj)return {k:cj.kingdom.id,s:[ja]};
+  if(String(n)[0]==='m')return {k:k0?k0.id:'',s:[]};
+  let m=null;
+  (db.kingdoms||[]).forEach(k=>(db.topics[k.id]||[]).forEach(t=>{
+    const c=(t.subtopics||[]).map(s=>[s.id,jogoTemasDe(s,t)]).filter(x=>x[1].includes(String(n)));if(!c.length)return;
+    const w=Math.min(...c.map(x=>x[1].length)),p=(k0&&k.id===k0.id?0:1000)+w;
+    if(!m||p<m.p)m={p,k:k.id,s:c.filter(x=>x[1].length===w).map(x=>x[0])};}));
+  if(m)return m;
+  if(criar&&!ja){const s=jogoCriar(n,titulo);if(s){jogoObj().c['t'+n]=s.id;const c=simTopicKingdomDoSub(s.id);if(c)return {k:c.kingdom.id,s:[s.id]};}}
+  return {k:k0?k0.id:'',s:[]};
+}
+// tempo guardado → linhas {n: nº na tabela, t: título, seg}.
+// Menos de 30 s é porta aberta por engano: vira caminhada (linha sem n), junto com o que não teve assunto.
+function jogoTempoLinhas(g){
+  const nm=g.n||{},l=[];let soma=0;
+  Object.keys(g.tp||{}).forEach(i=>{
+    const seg=g.tp[i];if(!(seg>=30)||!nm[i])return;soma+=seg;l.push({n:nm[i][1],t:String(nm[i][0]),seg});});
+  l.sort((a,b)=>b.seg-a.seg);const r=g.seg-soma;if(r>=30)l.push({n:'',t:'Caminhada pela cidade',seg:r,livre:1});
+  return l;
+}
+let jtAtual=null;
+function jogoTempoAbrir(dia){
+  const g=jogoTempoGuardado()[dia],x=g&&(db.estudo3d||{})[g.id];if(!g||!x)return false;
+  const l=jogoTempoLinhas(g);if(!l.some(y=>!y.livre))return false;
+  jtAtual={dia,nome:x.nome,l};
+  const mat=y=>{if(y.livre)return 'só no total do dia';const k=db.kingdoms.find(k=>k.id===jogoTempoDestino(y.n,y.t).k);return k?k.name:'Geral';};
+  openModal('⏱️ Tempo por assunto',`<p class="jt-p">Contei ${dia===todayStr()?'hoje':'em '+fmtDateBR(dia)} o tempo de cada assunto na cidade. Mude os minutos se precisar; com 0, a linha não entra.</p>
+    <div class="jt-l">${l.map((y,i)=>`<label><span>${escapeHtml(y.t)}<small>${escapeHtml(mat(y))}</small></span><input type="number" class="input" id="jt-${i}" min="0" max="960" inputmode="numeric" value="${Math.round(y.seg/60)}" oninput="jogoTempoSoma()"><i>min</i></label>`).join('')}</div>
+    <button type="button" class="btn btn-primary jt-b" id="jt-ok" onclick="jogoTempoLancar()"></button>
+    <button type="button" class="btn btn-ghost jt-b" onclick="jogoTempoDescartar()">Não somar este tempo</button>`);
+  jogoTempoSoma();return true;
+}
+// minuto não mexido usa os segundos contados; mexido, vale o que foi digitado
+function jogoTempoLidas(){return jtAtual.l.map((y,i)=>{const v=Math.min(960,Math.max(0,parseInt((document.getElementById('jt-'+i)||{}).value,10)||0));return {...y,seg:v===Math.round(y.seg/60)?(v?y.seg:0):v*60};}).filter(y=>y.seg>0);}
+function jogoTempoSoma(){const b=document.getElementById('jt-ok');if(b)b.textContent='Somar '+fmtTime(jogoTempoLidas().reduce((z,y)=>z+y.seg,0));}
+// as partes de um lançamento: [matéria, tópico, segundos]. A soma das partes é sempre a soma das linhas
+function jogoTempoPartes(l,criar){
+  const o=[];l.forEach(y=>{const d=y.livre?{k:'',s:[]}:jogoTempoDestino(y.n,y.t,criar);
+    if(!d.s.length){o.push([d.k,'',y.seg]);return;}
+    d.s.forEach((s,i)=>{const v=Math.floor(y.seg/d.s.length)+(i<y.seg%d.s.length?1:0);if(v)o.push([d.k,s,v]);});});
+  return o;
+}
+function jogoTempoLancar(){
+  if(!jtAtual)return;const {dia,nome}=jtAtual,l=jogoTempoLidas(),seg=l.reduce((z,y)=>z+y.seg,0);
+  if(!seg){toast('Todas as linhas estão com 0 minuto.','var(--orange)');return;}
+  jtAtual=null;   // toque duplo não soma duas vezes
+  const p=jogoTempoPartes(l,true);
+  p.forEach(([k,s,v])=>tmAplicar(v,dia,k,s));
+  [...new Set(p.map(x=>x[0]))].forEach(k=>markDailyActivity(dia,k,'estudo',null));
+  db.totalSessionsCount=(+db.totalSessionsCount||0)+1;if(seg>(+db.longestSingleSessionSec||0))db.longestSingleSessionSec=seg;
+  if(!db.freeSessions)db.freeSessions=[];
+  l.forEach(y=>{const k=db.kingdoms.find(z=>z.id===jogoTempoDestino(y.n,y.t).k);
+    db.freeSessions.push({tipo:'manual',reinoId:k&&!y.livre?k.id:'',reinoName:k&&!y.livre?k.name:'Geral',chefaoId:'',chefaoName:y.t,segundos:y.seg,data:dia,hora:'cidade'});});
+  histApararSessoes();
+  if(!Array.isArray(db.tempoAjustes))db.tempoAjustes=[];
+  // um registro só por entrada na cidade, com as partes em l: "Desfazer" tira tudo de uma vez
+  db.tempoAjustes.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),date:dia,seg,kId:'',subId:'',nota:('3D por assunto: '+nome).slice(0,60),l:p});
+  if(db.tempoAjustes.length>200)db.tempoAjustes=db.tempoAjustes.slice(-200);
+  jogoTempoGravar(dia,null);saveDB();gainXP(Math.floor(seg/60));closeModal();tmAtualizarTelas();
+  if(document.getElementById('screen-estudo3d').classList.contains('active'))renderEstudo3D();
+  const n=l.filter(y=>!y.livre).length;toast('➕ '+fmtTime(seg)+(n?` em ${n} assunto${n>1?'s':''}.`:'.'),'var(--green)');
+}
+function jogoTempoDescartar(){if(!jtAtual)return;jogoTempoGravar(jtAtual.dia,null);jtAtual=null;closeModal();if(document.getElementById('screen-estudo3d').classList.contains('active'))renderEstudo3D();}
+// O tempo lançado antes da v388 está todo numa matéria só. Dá para dividir pelos assuntos em que houve questão naquele dia (db.jogoQ), na mesma
+// proporção: é uma estimativa, por isso só muda se ela mandar. O total do dia não muda.
+function jogoTempoVelhos(){
+  return (db.tempoAjustes||[]).filter(a=>a&&!a.l&&a.seg>0&&!a.subId&&/^3D: /.test(a.nota||'')&&/tropic|cidad|hospital/i.test(a.nota)&&db.jogoQ&&db.jogoQ[a.date]&&Object.values(db.jogoQ[a.date].t||{}).some(x=>x&&x[0]>0));
+}
+function jogoTempoDividir(a){
+  const q=Object.entries(db.jogoQ[a.date].t||{}).filter(([k,x])=>x&&x[0]>0&&jogoTabela().dest[k.replace('m','')]),t=q.reduce((z,x)=>z+x[1][0],0);if(!t)return [];
+  let ate=0,dado=0;const nomes={};Object.entries(jogoTabela().tit).forEach(([x,n])=>{nomes[n]=x;});
+  return q.map(([k,x])=>{ate+=x[0];const v=Math.round(a.seg*ate/t)-dado;dado+=v;return {n:k,t:k[0]==='m'?'Treinos':nomes[k]||'',seg:v};}).filter(y=>y.seg>0);
+}
+function jogoTempoVelhosVer(){
+  const v=jogoTempoVelhos();if(!v.length)return;const o={};let seg=0;
+  v.forEach(a=>{seg+=a.seg;jogoTempoPartes(jogoTempoDividir(a)).forEach(([k,s,x])=>{const c=s&&simTopicKingdomDoSub(s),kk=db.kingdoms.find(z=>z.id===k),n=(kk?kk.name:'Geral')+(c?' · '+c.topic.name:'');o[n]=(o[n]||0)+x;});});
+  openModal('Dividir o tempo antigo',`<p class="jt-p">São ${fmtTime(seg)} da cidade que entraram numa matéria só. Naqueles dias eu ainda não media cada assunto, então divido pela quantidade de questões que você fez em cada um. É uma estimativa. O total de cada dia não muda.</p>
+    <div class="jt-l">${Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([n,x])=>`<label><span>${escapeHtml(n)}</span><b>${x<60?'menos de 1m':fmtTime(x)}</b></label>`).join('')}</div>
+    <button type="button" class="btn btn-primary jt-b" onclick="jogoTempoVelhosFazer()">Dividir</button>`);
+}
+function jogoTempoVelhosFazer(){
+  const v=jogoTempoVelhos();
+  v.forEach(a=>{const p=jogoTempoPartes(jogoTempoDividir(a));if(!p.length)return;
+    // tira da matéria antiga e põe nas novas; o dia e o total ficam como estão
+    if(a.kId){const r=(+(db.kingdomSeconds||{})[a.kId]||0)-a.seg;if(!db.kingdomSeconds)db.kingdomSeconds={};db.kingdomSeconds[a.kId]=Math.max(0,r);}
+    p.forEach(([k,s,x])=>{if(k)db.kingdomSeconds[k]=(+db.kingdomSeconds[k]||0)+x;if(s){if(!db.subTotalSeconds)db.subTotalSeconds={};db.subTotalSeconds[s]=(+db.subTotalSeconds[s]||0)+x;}});
+    a.l=p;a.kId='';a.id+='d';});   // número novo: os outros aparelhos não trazem a divisão antiga de volta (tmAjustesNovos)
+  saveDB();closeModal();tmAtualizarTelas();renderEstudo3D();toast('Tempo antigo dividido por assunto.','var(--green)');
+}
+function jogoTempoAvisos(){
+  const g=jogoTempoGuardado(),b=(t,f)=>`<div class="jt-av"><span>${t}</span><button type="button" class="btn btn-sm btn-ghost" onclick="${f}">Ver</button></div>`;let h='';
+  Object.keys(g).sort().forEach(d=>{if(/^\d{4}-\d\d-\d\d$/.test(d)&&g[d].seg>=60&&(db.estudo3d||{})[g[d].id]&&jogoTempoLinhas(g[d]).some(y=>!y.livre))h+=b(`${fmtTime(g[d].seg)} da cidade ${d===todayStr()?'de hoje':'de '+fmtDateBR(d)} ainda não entraram no seu tempo`,`jogoTempoAbrir('${d}')`);});
+  const v=jogoTempoVelhos();if(v.length)h+=b(`${fmtTime(v.reduce((z,a)=>z+a.seg,0))} da cidade estão numa matéria só`,'jogoTempoVelhosVer()');
+  return h;
+}
 function jogoDesfazer(tipo,id){
   const j=jogoObj(),s=tipo==='s'?simFindSub(id):null;
   if(tipo==='s'&&s){
@@ -17412,10 +17546,13 @@ function e3GravarProg(a){
   clearTimeout(a.g);if(a.prog==null)return;const v={ts:Date.now(),d:a.prog};a.prog=null;
   idbGravar(e3Chave('p_'+a.id),v);const r=userRef('vdn_3d_prog/'+a.id);if(r)r.set(v).catch(e=>console.warn('3d progresso',e));
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&e3Aberto)e3GravarProg(e3Aberto);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&e3Aberto){e3GravarProg(e3Aberto);jogoTempoGuardar(e3Aberto);}});
 function e3Cheia(){const t=document.getElementById('e3-tela');try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(t.requestFullscreen||t.webkitRequestFullscreen).call(t);}catch(e){}}
 function e3Fechar(){
-  const a=e3Aberto;if(!a)return;e3GravarProg(a);jogoLer(a);clearInterval(a.t);e3Aberto=null;try{sessionStorage.removeItem(E3_MARCA);}catch(e){}
+  const a=e3Aberto;if(!a)return;e3GravarProg(a);jogoLer(a);clearInterval(a.t);
+  // a explicação lida depois da última resposta ainda é daquele tema
+  if(a.aula<0&&a.ult!==undefined&&a.espera)a.tp[a.ult]=(a.tp[a.ult]||0)+Math.min(a.espera,30);
+  if(a.seg)jogoTempoGuardar(a);e3Aberto=null;try{sessionStorage.removeItem(E3_MARCA);}catch(e){}
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   const t=document.getElementById('e3-tela');if(t)t.remove();document.body.style.overflow='';if(a.url)URL.revokeObjectURL(a.url);
   if(document.getElementById('screen-estudo3d').classList.contains('active'))renderEstudo3D();
@@ -17423,8 +17560,10 @@ function e3Fechar(){
   if(a.novos&&a.novos.length)jogoAvisar(a.novos);
   const x=(db.estudo3d||{})[a.id],min=Math.round(a.seg/60);
   // o tempo não entra sozinho: a janela pode ter ficado aberta sem estudo. Vem preenchido, a pessoa confirma.
-  if(x&&min>=1&&!a.outro){abrirTempoManual();document.getElementById('modal-title').firstChild.textContent='⏱️ Somar o tempo deste estudo?';
-    const p=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v;};p('tm-reino',x.k||'');tmTrocarReino();p('tm-h',Math.floor(min/60));p('tm-m',min%60);p('tm-nota',('3D: '+x.nome).slice(0,60));}
+  if(!x||min<1||jogoTempoAbrir(a.dia))return;
+  // sem assunto reconhecido (outro material 3D, ou só passeio): a pergunta de sempre
+  jogoTempoGravar(a.dia,null);abrirTempoManual();document.getElementById('modal-title').firstChild.textContent='⏱️ Somar o tempo deste estudo?';
+  const p=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v;};p('tm-reino',x.k||'');tmTrocarReino();p('tm-h',Math.floor(min/60));p('tm-m',min%60);p('tm-nota',('3D: '+x.nome).slice(0,60));
 }
 function granAppNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
 const GRAN_APP_STOP=new Set('de da do das dos e em na no nas nos para por com sem sobre ao aos as os um uma que ou se ser ter art arts lei n o a i ii iii geral gerais'.split());
@@ -20844,7 +20983,7 @@ function renderTopics(){
     // db.times so recebe o cronometro POR MINIBOSS. Quem estuda pelo cronometro livre
     // (que e a maior parte do tempo) nunca via esse numero sair de 0m, mesmo com horas
     // no chefao. Agora soma os dois.
-    const studied=subs.reduce((n,s)=>n+(db.times[s.id]||0),0)+topicSeconds(topic.id);
+    const studied=subs.reduce((n,s)=>n+(db.times[s.id]||0)+((db.subTotalSeconds||{})[s.id]||0),0)+topicSeconds(topic.id);   // salvo, o tempo do tópico sai de times e vai para subTotalSeconds
     // Abre sozinho quando a busca casou num miniboss DESTE chefão — senão o resultado
     // ficaria escondido atrás de mais um clique, que é o problema que a busca resolve.
     const abreNaBusca=!!buscaReinoTermo&&(topic.subtopics||[])
