@@ -18,6 +18,12 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+// No iPhone, tocar num campo com letra menor que 16px dá zoom e a página fica torta. Lá o maximum-scale só desliga
+// esse zoom automático: abrir com dois dedos continua funcionando. No Android ele travaria os dois dedos, por isso não vai.
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))
+  document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1.0, maximum-scale=1.0';
+</script>
 <title>Vale dos Nomeados</title>
 <meta name="description" content="Dashboard gamificado de estudos para concurso federal.">
 <meta name="theme-color" content="#0778a8">
@@ -12775,6 +12781,25 @@ body:has(#screen-kingdom.active) #nav-map .nav-icon{color:#4cc4f7;}
   .p3 .p3-ag-btn{width:auto;}
   .p3s-grade{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+
+/* ===== Celular (v390) ===== */
+.fxl{font-size:14.5px;line-height:1.45;color:var(--text);}
+.fxl-i{padding:6px 0;}
+.fxl-inicio{font-weight:800;font-size:16px;}
+.fxl-decisao{font-weight:700;color:var(--orange-t);}
+.fxl-fim{font-weight:700;color:var(--green-t);}
+.fxl-ref{font-style:italic;color:var(--muted);font-size:13px;}
+.fxl-b{border-left:2px solid var(--border);padding:2px 0 2px 12px;margin:6px 0 6px 3px;}
+.fxl-r{font-size:12.5px;font-weight:800;color:var(--accent);}
+.fc-sidebar-summary:empty{display:none;}
+.modal-title button{min-width:44px;min-height:44px;margin:-10px -12px -10px auto;flex:0 0 auto;}
+@media(max-width:768px){
+  .rd-sidebar,.rep-sidebar{max-height:none;}   /* o botão de criar ficava cortado */
+  #rd-topics-list,#rep-sidebar-list{max-height:40vh;overflow-y:auto;}
+  .revtela-scroll{max-height:none;}   /* rolagem dentro de rolagem prendia o dedo no meio da revisão */
+  .fc-rev-filter{min-height:34px;padding:6px 12px;font-size:12px;}
+  .gran-lig button{padding:9px 0;margin:-6px 0;}
+}
 </style>
 <script>
 // ===== CANVAS BG =====
@@ -14161,7 +14186,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v389';
+const APP_VERSION='v390';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -14398,8 +14423,8 @@ function renderOnboardStep(){
       <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:14px">
         Qual é a sua prova? O plano já vem pronto: todo dia o Painel mostra o que estudar e o que revisar.
       </div>
-      <div style="display:grid;gap:8px;margin-bottom:16px">${op.map(x=>`
-        <button class="btn ${x[0]===at?'btn-primary':'btn-ghost'}" style="width:100%;justify-content:flex-start;text-align:left;min-height:54px" onclick="onboardProva('${x[0]}')"><span><b style="font-size:14.5px">${x[1]}</b><br><span style="font-size:12.5px;font-weight:500">${x[2]}</span></span></button>`).join('')}
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:16px">${op.map(x=>`
+        <button class="btn ${x[0]===at?'btn-primary':'btn-ghost'}" style="width:100%;justify-content:flex-start;text-align:left;min-height:54px;white-space:normal" onclick="onboardProva('${x[0]}')"><span><b style="font-size:14.5px">${x[1]}</b><br><span style="font-size:12.5px;font-weight:500">${x[2]}</span></span></button>`).join('')}
       </div>
       <div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">Dá para trocar depois, na tela Roteiro.</div>
       <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="onboardStep=2;renderOnboardStep()">Quero cadastrar as minhas matérias</button>
@@ -14935,6 +14960,7 @@ function renderBackupBadge(){
   let cls='',icone='',txt='';
   if(st==='checando'){icone='fa-spinner fa-spin';txt='verificando backup…';}
   else if(st==='erro'){cls='bk-erro';icone='fa-triangle-exclamation';txt='backup falhou';}
+  else if(!ultima&&(db.roteiro||{}).ini===todayStr()){icone='fa-shield-halved';txt='1ª cópia ao estudar';}
   else if(!ultima){cls='bk-erro';icone='fa-triangle-exclamation';txt='sem backup';}
   else{
     const dias=daysDiff(ultima,todayStr());
@@ -15570,25 +15596,25 @@ function abrirTempoManual(){
     O cronômetro rodou além da conta? <b>Remova</b> o excesso. Entra no total, no gráfico, na meta do dia e na matéria escolhida.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <label style="font-size:12px;font-weight:800">O que fazer
-        <select id="tm-modo" class="input" style="width:100%"><option value="add">➕ Adicionar tempo</option><option value="rem">➖ Remover tempo</option></select></label>
+        <select id="tm-modo" class="inp" style="width:100%"><option value="add">➕ Adicionar tempo</option><option value="rem">➖ Remover tempo</option></select></label>
       <label style="font-size:12px;font-weight:800">Dia
-        <input id="tm-data" type="date" class="input" style="width:100%" value="${hoje}" max="${hoje}"></label>
+        <input id="tm-data" type="date" class="inp" style="width:100%" value="${hoje}" max="${hoje}"></label>
       <label style="font-size:12px;font-weight:800">Matéria
-        <select id="tm-reino" class="input" style="width:100%" onchange="tmTrocarReino()">${tmReinoOptions('')}</select></label>
+        <select id="tm-reino" class="inp" style="width:100%" onchange="tmTrocarReino()">${tmReinoOptions('')}</select></label>
       <label style="font-size:12px;font-weight:800">Assunto (opcional)
-        <select id="tm-sub" class="input" style="width:100%"><option value="">Só a matéria</option></select></label>
+        <select id="tm-sub" class="inp" style="width:100%"><option value="">Só a matéria</option></select></label>
       <label style="font-size:12px;font-weight:800">Horas
-        <input id="tm-h" type="number" min="0" max="16" value="0" class="input" style="width:100%" inputmode="numeric"></label>
+        <input id="tm-h" type="number" min="0" max="16" value="0" class="inp" style="width:100%" inputmode="numeric"></label>
       <label style="font-size:12px;font-weight:800">Minutos
-        <input id="tm-m" type="number" min="0" max="59" value="30" class="input" style="width:100%" inputmode="numeric"></label>
+        <input id="tm-m" type="number" min="0" max="59" value="30" class="inp" style="width:100%" inputmode="numeric"></label>
     </div>
     <label style="font-size:12px;font-weight:800;display:block;margin-top:10px">Observação (opcional)
-      <input id="tm-nota" type="text" maxlength="60" class="input" style="width:100%" placeholder="ex.: videoaula de lógica"></label>
+      <input id="tm-nota" type="text" maxlength="60" class="inp" style="width:100%" placeholder="ex.: videoaula de lógica"></label>
     <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="tmSalvar()"><i class="fa fa-check"></i> Salvar</button>
     <div style="margin-top:16px;padding-top:12px;border-top:1.5px dashed var(--border)">
       <div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.5px;margin-bottom:6px">CRONÔMETRO ESQUECIDO</div>
       <label style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">Pausar sozinho após
-        <input id="tm-idle" type="number" min="0" max="600" value="${idle}" class="input" style="width:70px" onchange="tmSalvarIdle()" inputmode="numeric"> min sem mexer no app <span style="color:var(--muted)">(0 = nunca)</span></label>
+        <input id="tm-idle" type="number" min="0" max="600" value="${idle}" class="inp" style="width:70px" onchange="tmSalvarIdle()" inputmode="numeric"> min sem mexer no app <span style="color:var(--muted)">(0 = nunca)</span></label>
       <div style="font-size:11px;color:var(--muted);margin-top:4px">Ao pausar, só conta até a última vez que você mexeu. Se estava assistindo vídeo sem tocar na tela, adicione o tempo acima.</div>
     </div>
     <div style="margin-top:14px"><div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.5px;margin-bottom:4px">ÚLTIMOS AJUSTES</div>${lista}</div>`);
@@ -16016,7 +16042,7 @@ function p3Passo(x,c){
   else if(x.tipo==='cards'){t=`Flashcards`;onde=`${c.n.cardsVencidos.toLocaleString('pt-BR')} para hoje`;ir="showScreen('flashcards')";bt='ABRIR';det=onde+'.';bts=b('Estudar',ir);}
   else if(x.tipo==='fraco'){
     let f=null;try{f=granFracos(granPeriodo(45),1)[0];}catch(e){}
-    t=f?'Reforço: '+f.n:'Questões dos pontos fracos';onde=f?`${f.p}% de acerto até agora`:'no Gran';det=onde+'.';ir="showScreen('questoes')";bts=b('Treinar',ir);
+    t=f?'Reforço: '+f.n:x.vago?'Questões do que você estudou hoje':'Questões dos pontos fracos';onde=f?`${f.p}% de acerto até agora`:'no Gran';det=onde+'.';ir="showScreen('questoes')";bts=b('Treinar',ir);
   }
   else{
     t=x.t;marca=`p3Marcar('${x.id}')`;ir=`roteiroEstudarAgora('${x.id}')`;
@@ -16079,7 +16105,9 @@ function p3Render(){
     const totRev=Math.min(teto,feitasRev+filaRev);
     const qh=(db.questoesPorDia||{})[T]||{},ab=p3AbaGet()==='rev',cid=e3Lista().find(e3EhCidade);
     // revisões do passo: umas 10 questões cada, então 30 minutos dão conta de 3. O resto da fila espera, sem sumir.
-    const ps=hoje.l.map(x=>{if(x.tipo!=='rev')return x;const alvo=Math.min(teto,Math.max(1,Math.round(x.min/10))),q=Math.min(alvo,feitasRev+filaRev);return q?{...x,q,ok:feitasRev>=q}:{tipo:'fraco',min:x.min};});
+    const ps=hoje.l.map(x=>{if(x.tipo!=='rev')return x;const alvo=Math.min(teto,Math.max(1,Math.round(x.min/10))),q=Math.min(alvo,feitasRev+filaRev);return q?{...x,q,ok:feitasRev>=q}:{tipo:'fraco',min:x.min,vago:1};});
+    // sem nada para revisar, esse tempo vira questões, e elas vêm DEPOIS do tema: conta nova abria mandando treinar ponto fraco sem ter estudado nada
+    const iv=ps.findIndex(x=>x.vago);if(iv>=0&&ps.some(x=>x.tipo==='tema')){const [vg]=ps.splice(iv,1);let u=ps.length;while(u&&ps[u-1].tipo!=='tema')u--;ps.splice(u,0,vg);}
     if(!ps.some(x=>x.tipo==='rev')&&filaRev&&!ps.some(x=>x.k==='p')){const q=Math.min(3,feitasRev+filaRev);ps.push({tipo:'rev',min:q*10,q,ok:feitasRev>=q,extra:true});}
     if(n.cardsVencidos)ps.push({tipo:'cards',min:10,extra:true});
     const conta=ps.filter(x=>!x.extra&&x.tipo!=='fraco'),total=conta.length,feitas=conta.filter(x=>x.ok).length,pct=total?Math.round(feitas/total*100):0;
@@ -16738,7 +16766,7 @@ function granQuando(ms){if(!ms)return'';const d=new Date(ms),h=String(d.getHours
   const dia=new Date(ms-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);return dia===todayStr()?'hoje às '+h:dia.slice(8,10)+'/'+dia.slice(5,7)+' às '+h;}
 function granPassosHTML(){
   return `<div class="card q-card"><h3><svg class="ic" aria-hidden="true"><use href="#ic-elo"/></svg> Ligue o Gran à plataforma</h3>
-    <p class="q-m">Você responde no Gran e os números aparecem aqui sozinhos, por matéria e assunto. Faz uma vez só, no Chrome do computador. Para o que você fizer no iPad ou no celular, use o botão <b>Fez no iPad?</b> aqui embaixo.</p>
+    <p class="q-m">Você responde no Gran e os números aparecem aqui sozinhos, por matéria e assunto. Faz uma vez só, no Chrome do computador. Para o que você fizer no iPad ou no celular, use o botão <b>Fez no iPad ou no celular?</b>.</p>
     <ol class="q-passos"><li>Baixe o arquivo e <b>extraia</b> (botão direito, "Extrair tudo").<br><a class="btn btn-primary btn-sm" href="gran-vale.zip" download>⬇️ Baixar</a></li>
     <li>No Chrome, abra <b>chrome://extensions</b> <button type="button" class="btn btn-xs btn-ghost" onclick="roteiroGranCopiar('chrome://extensions')">copiar</button> e ligue <b>Modo do desenvolvedor</b>, no canto direito.</li>
     <li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>gran-vale</b> que você extraiu.</li>
@@ -16758,11 +16786,13 @@ function renderQuestoesScreen(){
   const nb=(db.acervo||[]).length;
   // o banco carrega à parte: a tela abre já, e o número entra quando ele chegar
   if(!ACERVO_PRONTO)acervoCarregarJa().then(()=>{if(document.getElementById('screen-questoes').classList.contains('active'))renderQuestoesScreen();}).catch(()=>{});
-  el.innerHTML=`${lig?'':granPassosHTML()}
+  const cel=innerWidth<=700;
+  el.innerHTML=`${lig||cel?'':granPassosHTML()}
     <section class="q-topo"><div class="q-nums">${num(h1,'hoje')}${num(h7,'em 7 dias')}${num(h30,'em 30 dias')}</div>
       <div class="q-ir"><a class="p3-ag-btn" href="https://questoes.grancursosonline.com.br/aluno/filtro/concursos" target="_blank" rel="noopener">▶ FAZER QUESTÕES</a>
       ${jogoDoDia(T)[0]?`<span>Hoje, ${jogoDoDia(T)[0].toLocaleString('pt-BR')} na Cidade 3D</span>`:''}
-      ${lig?`<span>${granErro?'⚠️ O Gran não respondeu. Abra o Gran e entre na sua conta.':`Gran lido ${granQuando(em)}${velho?'. Abra o Gran no computador para atualizar.':''}`}</span>`:''}<button type="button" class="btn btn-xs btn-ghost" onclick="granIpadModal()">📱 Fez no iPad?</button></div></section>
+      ${lig?`<span>${granErro?'⚠️ O Gran não respondeu. Abra o Gran e entre na sua conta.':`Gran lido ${granQuando(em)}${velho?'. Abra o Gran no computador para atualizar.':''}`}</span>`:''}<button type="button" class="btn btn-xs btn-ghost" onclick="granIpadModal()">📱 Fez no iPad ou no celular?</button></div></section>
+    ${!lig&&cel?`<section class="p3-cx"><p class="q-m" style="margin:0">Você responde no Gran. Pelo celular, os números entram pelo botão <b>Fez no iPad ou no celular?</b>, aqui em cima. No computador dá para ligar uma vez e eles entram sozinhos.</p><details class="q-det"><summary>Ver como ligar no computador</summary>${granPassosHTML()}</details></section>`:''}
     <div class="p3-duas">
       <section class="p3-cx"><div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-grafico"/></svg> Últimos 14 dias</h3><span class="p3-mini">média de ${med} por dia</span></div><div class="q-dias">${barras}</div>
         <div class="q-leg"><span><i class="q-c"></i>acertos</span><span><i class="q-e"></i>erros</span></div></section>
@@ -16983,8 +17013,8 @@ async function bqResponder(q,p){
 function e3Prazo(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('demorou')),ms))]);}
 function e3Editar(id){
   const x=(db.estudo3d||{})[id];if(!x)return;
-  openModal('🧊 Material 3D',`<label style="font-size:12px;font-weight:800;display:block">Nome<input id="e3-nome" class="input" style="width:100%" maxlength="80" value="${escapeHtml(x.nome)}"></label>
-    <label style="font-size:12px;font-weight:800;display:block;margin-top:10px">Matéria<select id="e3-k" class="input" style="width:100%"><option value="">Nenhuma</option>${db.kingdoms.map(k=>`<option value="${k.id}"${k.id===x.k?' selected':''}>${escapeHtml(k.name)}</option>`).join('')}</select></label>
+  openModal('🧊 Material 3D',`<label style="font-size:12px;font-weight:800;display:block">Nome<input id="e3-nome" class="inp" style="width:100%" maxlength="80" value="${escapeHtml(x.nome)}"></label>
+    <label style="font-size:12px;font-weight:800;display:block;margin-top:10px">Matéria<select id="e3-k" class="inp" style="width:100%"><option value="">Nenhuma</option>${db.kingdoms.map(k=>`<option value="${k.id}"${k.id===x.k?' selected':''}>${escapeHtml(k.name)}</option>`).join('')}</select></label>
     <div class="q-bts" style="margin-top:14px"><button type="button" class="btn btn-sm btn-primary" onclick="e3Salvar('${id}')">Salvar</button><button type="button" class="btn btn-sm btn-ghost" onclick="closeModal();e3Escolher('${id}')">Trocar por versão nova</button><button type="button" class="btn btn-sm btn-ghost" id="e3-ap" style="color:var(--red-t)" onclick="e3Apagar('${id}')">Apagar</button></div>
     <p class="q-m" style="margin-top:12px">Ao trocar por uma versão nova, seu progresso continua.</p>`);
 }
@@ -17476,7 +17506,7 @@ function jogoTempoAbrir(dia){
   jtAtual={dia,nome:x.nome,l};
   const mat=y=>{if(y.livre)return 'só no total do dia';const k=db.kingdoms.find(k=>k.id===jogoTempoDestino(y.n,y.t).k);return k?k.name:'Geral';};
   openModal('⏱️ Tempo por assunto',`<p class="jt-p">Contei ${dia===todayStr()?'hoje':'em '+fmtDateBR(dia)} o tempo de cada assunto na cidade. Mude os minutos se precisar; com 0, a linha não entra.</p>
-    <div class="jt-l">${l.map((y,i)=>`<label><span>${escapeHtml(y.t)}<small>${escapeHtml(mat(y))}</small></span><input type="number" class="input" id="jt-${i}" min="0" max="960" inputmode="numeric" value="${Math.round(y.seg/60)}" oninput="jogoTempoSoma()"><i>min</i></label>`).join('')}</div>
+    <div class="jt-l">${l.map((y,i)=>`<label><span>${escapeHtml(y.t)}<small>${escapeHtml(mat(y))}</small></span><input type="number" class="inp" id="jt-${i}" min="0" max="960" inputmode="numeric" value="${Math.round(y.seg/60)}" oninput="jogoTempoSoma()"><i>min</i></label>`).join('')}</div>
     <button type="button" class="btn btn-primary jt-b" id="jt-ok" onclick="jogoTempoLancar()"></button>
     <button type="button" class="btn btn-ghost jt-b" onclick="jogoTempoDescartar()">Não somar este tempo</button>`);
   jogoTempoSoma();return true;
@@ -18341,7 +18371,10 @@ const temEscrita=()=>(P.key==='fiscal'||P.key==='corendf')&&st.esc!==0;
 function passos(){
  rtSync();if(planoVelho())loadPlan();compute();
  const T=today();if(T>END)return{fim:true,l:[],total:0};
- const d=T<START?START:T,its=itensDoDia(d),temas=its.filter(x=>x.s&&x.s.k==='c'),fixos=its.filter(x=>x.s&&x.s.k!=='c'),livre=its.filter(x=>x.livre);
+ let d=T<START?START:T;
+ // plano que acabou de começar e hoje não tem tema (a primeira semana pode abrir na terça): mostra já o primeiro dia, não um painel vazio
+ if(!st.h&&T<=addD(START,3)&&!itensDoDia(d).length)for(let i=1;i<=3;i++)if(itensDoDia(addD(d,i)).length){d=addD(d,i);break}
+ const its=itensDoDia(d),temas=its.filter(x=>x.s&&x.s.k==='c'),fixos=its.filter(x=>x.s&&x.s.k!=='c'),livre=its.filter(x=>x.livre);
  const total=st.h?Math.max(minDia(d),fixos.reduce((a,x)=>a+x.min,0)):its.reduce((a,x)=>a+x.min,0);
  const l=[],meio=temas.filter(x=>isKnown(x.s.id)).length,int=temas.length-meio,prova=fixos.some(x=>x.s.k==='p');
  if(!its.length&&!total)return{l,total:0,folga:!!st.h,d};
@@ -18362,7 +18395,7 @@ function passos(){
  const lv=livre.reduce((a,x)=>a+x.min,0)+(temas.length&&resto>=10?resto:0);
  if(lv>=10&&!prova)l.push({tipo:'fraco',min:lv});
  const am=addD(d,1),pa=am<=END?resumoDia(itensDoDia(am)):[];
- return{l,total,d,antes:T<START,am,wam:wday(am),amanha:pa,amFolga:!!st.h&&am<=END&&!pa.length}}
+ return{l,total,d,antes:d>T,am,wam:wday(am),amanha:pa,amFolga:!!st.h&&am<=END&&!pa.length}}
 // ---------- aba Cronograma: horas por dia, ordem e todas as semanas até a prova
 const HORAS=[0,60,90,120,150,180,210,240,300,360];
 function cabe(){   // temas que faltam x lugares que existem, no tempo escolhido
@@ -18686,7 +18719,29 @@ let resumoGenerating=new Map(); // subId -> 'arquivo'|'web', enquanto a geraçã
 let openFluxo=new Set(); // subIds cujo painel de fluxograma está aberto
 let fluxoGenerating=new Map(); // subId -> 'texto'|'web', enquanto a geração está em andamento
 let fluxoEditing=new Set(); // subIds cujo fluxograma está em modo de edição manual
-let fluxoZoomMode=new Map(); // subId -> 'fit' (encolhe pra caber, padrão) | 'real' (tamanho real, com rolagem)
+let fluxoZoomMode=new Map(); // subId -> 'fit' (encolhe pra caber, padrão) | 'real' (tamanho real, com rolagem) | 'lista' (padrão do celular)
+// No celular o desenho encolhido ficava com letra de uns 6px. Lá ele abre em lista (mesmos pontos, mesma ordem), e o desenho fica a um toque.
+function fluxoEstreito(){return innerWidth<=700;}
+function fluxoModo(subId){return fluxoZoomMode.get(subId)||(fluxoEstreito()?'lista':'fit');}
+function fluxoProximoModo(subId){const m=fluxoModo(subId);return m==='real'?(fluxoEstreito()?'lista':'fit'):'real';}
+function fluxoRotuloModo(subId){const p=fluxoProximoModo(subId);
+  return p==='real'?(fluxoEstreito()?'<i class="fa fa-diagram-project"></i> Ver o desenho':'<i class="fa fa-magnifying-glass-plus"></i> Tamanho real')
+    :p==='lista'?'<i class="fa fa-list"></i> Ver em lista':'<i class="fa fa-magnifying-glass-minus"></i> Caber na tela';}
+function fluxoCorpoHTML(subId,fx){return fluxoModo(subId)==='lista'?`<div class="fxl">${fluxoRenderLista(fx.nos,fx.raizId)}</div>`
+  :`<div class="fluxo-chart-viewport"><div class="fluxo-chart">${fluxoRenderNode(fx.nos,fx.raizId)}</div></div>`;}
+// Um caminho só segue embaixo; caminhos separados entram recuados, cada um com o seu rótulo. 'vistos' evita repetir e evita volta sem fim.
+function fluxoRenderLista(nos,id,vistos){
+  vistos=vistos||new Set();let h='';
+  for(;;){
+    const n=nos[id];if(!n)return h;
+    const t=(n.texto||'').trim();
+    if(vistos.has(id))return h+`<div class="fxl-i fxl-ref">↩ segue em “${escapeHtml(t.length>60?t.slice(0,60)+'…':t)}”</div>`;
+    vistos.add(id);h+=`<div class="fxl-i fxl-${n.tipo||'acao'}">${escapeHtml(t)}</div>`;
+    const r=n.ramos||[];if(!r.length)return h;
+    if(r.length===1&&!(r[0].rotulo||'').trim()){id=r[0].to;continue;}
+    return h+r.map(x=>`<div class="fxl-b">${(x.rotulo||'').trim()?`<div class="fxl-r">${escapeHtml(x.rotulo)}</div>`:''}${fluxoRenderLista(nos,x.to,vistos)}</div>`).join('');
+  }
+}
 let resumoSpeakSubId=null; // subId cujo resumo está sendo lido em voz agora (ou null se nenhum)
 let resumoSpeakMode=null; // 'audio' (áudio real gerado pela IA — sobrevive à tela bloqueada), 'browser' (voz do navegador — para se a tela travar) ou 'loading' (gerando o áudio)
 let resumoSpeakQueue=[]; // pedaços de texto do resumo atual, na ordem de leitura (modo 'browser')
@@ -22483,20 +22538,17 @@ function fluxoPanelHTML(s){
         ?(fg.grounded?`Gerado a partir do Resumo, que foi pesquisado${fg.via==='tavily'?' no Tavily':''} (${nF} fontes)`
                     :'Gerado a partir do Resumo (que saiu sem pesquisa na internet)')
       :'Gerado por IA a partir do texto colado';
-    const modoZoom=fluxoZoomMode.get(s.id)||'fit';
     return`
       <div class="fluxo-header">
         <div class="fluxo-title"><i class="fa fa-diagram-project"></i> Fluxograma${fg.grounded?' 🌐':''}</div>
         <div class="fluxo-actions">
-          <button class="btn btn-xs btn-ghost" onclick="fluxoToggleZoomMode('${s.id}')" title="${modoZoom==='fit'?'Ver no tamanho real, com rolagem lateral':'Encolher pra caber tudo na tela, sem precisar rolar'}"><i class="fa fa-magnifying-glass"></i> ${modoZoom==='fit'?'Tamanho real':'Ajustar à tela'}</button>
+          <button class="btn btn-xs btn-ghost" onclick="fluxoToggleZoomMode('${s.id}')" title="Mudar o jeito de ver">${fluxoRotuloModo(s.id)}</button>
           <button class="btn btn-xs btn-ghost" onclick="fluxoStartEditing('${s.id}')"><i class="fa fa-pen"></i> Editar</button>
           <button class="btn btn-xs btn-ghost" onclick="fluxoAbrirColar('${s.id}')" title="Gerar no Gemini e colar aqui — não gasta cota"><i class="fa fa-clipboard"></i> Colar</button>
           <button class="btn btn-xs btn-ghost" onclick="fluxoRegenerar('${s.id}')" title="Gerar de novo com IA (substitui o atual)"><i class="fa fa-arrows-rotate"></i> Gerar de novo</button>
         </div>
       </div>
-      <div class="fluxo-chart-viewport">
-        <div class="fluxo-chart">${fluxoRenderNode(s.fluxograma.nos,s.fluxograma.raizId)}</div>
-      </div>
+      ${fluxoCorpoHTML(s.id,s.fluxograma)}
       <div class="fluxo-disclaimer"><i class="fa fa-triangle-exclamation"></i> ${origem}${geradoEm?` em ${geradoEm}`:''} — confira sempre a fonte oficial antes de usar na prova.</div>
       ${fontesHTML(fg.fontes,null,null)}
     `;
@@ -22606,7 +22658,7 @@ function fluxoDrawConnectors(subId,raizSel){
     pos.forEach(p=>addLine(p.cx,y,p.cx,p.top)); // haste de cada ramo até a barra
   });
 
-  const modo=fluxoZoomMode.get(subId)||'fit';
+  const modo=fluxoModo(subId);
   if(modo==='fit'){
     const disponivel=viewport.clientWidth;
     // Nunca aumenta além de 100% — só encolhe quando o fluxograma é largo demais pro
@@ -22621,8 +22673,7 @@ function fluxoDrawConnectors(subId,raizSel){
   }
 }
 function fluxoToggleZoomMode(subId){
-  const atual=fluxoZoomMode.get(subId)||'fit';
-  fluxoZoomMode.set(subId,atual==='fit'?'real':'fit');
+  fluxoZoomMode.set(subId,fluxoProximoModo(subId));
   fluxoRefreshPanel(subId);
 }
 // Redesenha todos os fluxogramas abertos quando a janela muda de tamanho — as posições
@@ -38198,12 +38249,10 @@ function revFecharTela(){
 // 'real' mostra em tamanho natural e deixa rolar na horizontal), só que redesenhando
 // no container da revisão.
 function revTelaZoom(subId){
-  const atual=fluxoZoomMode.get(subId)||'fit';
-  fluxoZoomMode.set(subId,atual==='fit'?'real':'fit');
-  const btn=document.getElementById('revzoom-'+subId);
-  if(btn)btn.innerHTML=atual==='fit'
-    ?'<i class="fa fa-magnifying-glass-minus"></i> Caber na tela'
-    :'<i class="fa fa-magnifying-glass-plus"></i> Tamanho real';
+  fluxoZoomMode.set(subId,fluxoProximoModo(subId));
+  const btn=document.getElementById('revzoom-'+subId);if(btn)btn.innerHTML=fluxoRotuloModo(subId);
+  const cx=document.getElementById('revfluxo-'+subId),ctx=findTopicKingdomBySubId(subId);
+  if(cx&&ctx&&ctx.sub&&ctx.sub.fluxograma)cx.innerHTML=fluxoCorpoHTML(subId,ctx.sub.fluxograma);
   revTelaDesenhar(subId);
 }
 function revTelaDesenhar(subId){
@@ -38246,8 +38295,7 @@ function revTelaHTML(subId){
     :faltando('resumo','resumo','Sem ele a revisão não tem o que mostrar — dá pra gerar aqui mesmo ou revisar direto no tópico.');
 
   const colFluxo=gerandoF?carregando('Gerando o fluxograma...')
-    :temFluxo?`<div class="revtela-scroll"><div id="revfluxo-${subId}"><div class="fluxo-chart-viewport"><div class="fluxo-chart">
-         ${fluxoRenderNode(sub.fluxograma.nos,sub.fluxograma.raizId)}</div></div></div></div>`
+    :temFluxo?`<div class="revtela-scroll"><div id="revfluxo-${subId}">${fluxoCorpoHTML(subId,sub.fluxograma)}</div></div>`
     :faltando('fluxograma','fluxo','Ele é o que deixa a revisão rápida: a estrutura do assunto numa olhada.');
 
   return `${cab}
@@ -38260,7 +38308,7 @@ function revTelaHTML(subId){
       </div>
       <div class="revtela-col">
         <div class="revtela-rot"><i class="fa fa-diagram-project"></i> Fluxograma
-          ${temFluxo?`<button class="btn btn-xs btn-ghost" id="revzoom-${subId}" style="margin-left:auto;text-transform:none;letter-spacing:0" onclick="revTelaZoom('${subId}')">${(fluxoZoomMode.get(subId)||'fit')==='fit'?'<i class="fa fa-magnifying-glass-plus"></i> Tamanho real':'<i class="fa fa-magnifying-glass-minus"></i> Caber na tela'}</button>`:''}
+          ${temFluxo?`<button class="btn btn-xs btn-ghost" id="revzoom-${subId}" style="margin-left:auto;text-transform:none;letter-spacing:0" onclick="revTelaZoom('${subId}')">${fluxoRotuloModo(subId)}</button>`:''}
         </div>
         ${colFluxo}
       </div>
