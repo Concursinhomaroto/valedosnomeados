@@ -121,6 +121,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - "Aula na cidade": `e3Abrir(id,null,[temas])` → o calço clica em `#ent` e chama `__vdnAbre` no primeiro tema não concluído. Depende desses dois nomes no jogo. Temas em `naCidade` (`> roteiro` da `#jogo-vinculos`).
 
 ## Painel (dashboard) — layout
+- **iPad (v387):** entre 769 e 1180 px, "Para fazer hoje" usa a largura toda com os botões em coluna à direita, Tempo e Rumo ficam lado a lado e o dia de hoje ocupa duas casas na semana; até 900 px (em pé),
+  a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.
+- **Previsto não é contado (v387):** dar baixa num passo nunca soma tempo; o Tempo de estudo só vem de cronômetro (ou tempo manual). Passo feito mostra "feito", sem minutos, para não confundir.
 - **v386:** Rumo à prova fica embaixo do Tempo de estudo, na coluna ao lado dos passos; o gráfico cresce para completar a altura (`p3GraficoAjusta`). Conferir sempre em 1080x810 com toque (o iPad dela).
 - **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
   (pedido do Leonardo: "se eu precisar clicar para ver, não tem lógica"). `p3Montar` MOVE contêineres existentes para a nova estrutura.

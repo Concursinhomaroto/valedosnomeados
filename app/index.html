@@ -12738,6 +12738,41 @@ body:has(#screen-kingdom.active) #nav-map .nav-icon{color:#4cc4f7;}
 :root[data-theme="light"] body:has(#screen-kingdom.active) #nav-map :is(.nav-icon,.nav-label){color:#0a5c98!important;}
 :root[data-theme="light"] body.nav-mais-aberto .sidebar-bottom-row{background:#fff;}
 }
+/* PAINEL NO iPAD (v387). A tela dele tem 1080 px: metade disso não cabe um passo do dia, e tudo quebrava em 3 linhas. Então
+   "Para fazer hoje" usa a largura toda, com os botões em coluna à direita, e o tempo fica ao lado de Rumo à prova.
+   Botão com a mesma altura do computador; a área que o dedo acerta continua com 44 px por causa do ::after. */
+@media(min-width:769px) and (pointer:coarse){
+  .p3 :is(.btn,.chart-tab){min-height:36px;position:relative;}
+  .p3 :is(.btn,.chart-tab)::after{content:"";position:absolute;inset:-4px 0;}
+}
+@media(min-width:769px) and (max-width:1180px){
+  .p3-duas:not(.p3-larga){grid-template-columns:minmax(0,1fr);}
+  .p3-lg{display:none;}
+  .p3s-hoje,.p3s-grade:not(:has(.p3s-hoje))>:last-child{grid-column:span 2;}
+  #p3-tempo-abas :is(.dash-head-tools,.chart-tabs){gap:4px;}
+  #p3-tempo-abas .chart-tab{padding:4px 8px;}
+  #p3-tempo-abas button:not(.chart-tab){padding:4px 6px;min-width:0;}
+  .p3-tres{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) minmax(0,1.3fr);}
+}
+@media(min-width:901px) and (max-width:1180px){
+  .p3-duas:not(.p3-larga)>.p3-pilha{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);}
+  .p3-ps{grid-template-columns:36px minmax(0,1fr) auto;align-items:center;}
+  .p3-ps-c>b{text-wrap:balance;}
+  :is(.p3-cx-tempo,#p3-rumo)>.p3-tit{flex-wrap:nowrap;white-space:nowrap;}
+  .p3-ps-b{grid-column:3;grid-row:1;margin:0;flex-wrap:nowrap;}
+  .p3-ps-b .btn{min-width:88px;padding-inline:10px;justify-content:center;text-align:center;}
+  .p3-ps-b .btn-primary{order:2;min-width:112px;}
+}
+@media(min-width:901px) and (max-width:1060px){#p3-tempo-abas .chart-tab{padding:4px 5px;font-size:11px;}#p3-rumo .p3-mini{display:none;}}
+@media(min-width:769px) and (max-width:900px){
+  .cab{grid-template-columns:minmax(0,1fr);padding:18px;gap:12px;}
+  .cab-rede{height:270px;margin:0;}
+  .cab .p3-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .p3 .p3-agora{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+  .p3 .p3-ag-prog{grid-column:1/-1;}
+  .p3 .p3-ag-btn{width:auto;}
+  .p3s-grade{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
 </style>
 <script>
 // ===== CANVAS BG =====
@@ -14124,7 +14159,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v386';
+const APP_VERSION='v387';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15985,13 +16020,14 @@ function p3Passo(x,c){
     if(x.tipo==='tema'){
       const cd=c.cid&&x.cid.length&&!x.kn?x.cid:null;if(cd)ir=`e3Abrir('${c.cid.id}',null,[${cd.map(z=>z[0]).join(',')}])`;
       onde=cd?'aula na cidade, depois questões':x.kn?'reler e fazer questões':x.mn;
-      det=(x.kn?`<b>${x.ap} min</b> relendo o resumo`:cd?`<b>${x.ap} min</b> de aula na cidade${cd.length>1?`, ${cd.length} temas`:''} (o botão abre direto na aula)`:`<b>${x.ap} min</b> de teoria`)
-        +`, <b>${x.q} min</b> de questões (umas ${Math.max(3,Math.round(x.q/2.5))}) e <b>5 min</b> anotando os erros.`;
+      det=(x.kn?`<b>${x.ap} min</b> relendo o resumo`:cd?`<b>${x.ap} min</b> de aula na cidade${cd.length>1?`, ${cd.length} temas`:''}`:`<b>${x.ap} min</b> de teoria`)
+        +`, <b>${x.q} min</b> de questões (umas ${Math.max(3,Math.round(x.q/2.5))}) e <b>5 min</b> nos erros.`;
       bts=(cd?b('Aula na cidade',ir,1):b('Estudar',ir,1))+b('Questões',`roteiroGran('${x.id}')`);
     }else{onde=x.mn;det=x.como?x.como.charAt(0).toUpperCase()+x.como.slice(1)+'.':'';if(x.k!=='p')bts=b('Começar',ir,1);if(x.k==='p'){ir="showScreen('roteiro')";bt='VER';}}
   }
+  // o tempo ao lado do passo é só previsão: depois da baixa ele sai, para não parecer que entrou no Tempo de estudo (que vem só do cronômetro)
   const html=(i,agora)=>`<div class="p3-ps${x.ok?' feito':''}${agora?' agora':''}">${marca?`<button type="button" class="p3-ps-n" onclick="${marca}" aria-pressed="${!!x.ok}" aria-label="Marcar como feito: ${escapeHtml(t)}">${x.ok?ico('ok'):i}</button>`:`<span class="p3-ps-n">${x.ok?ico('ok'):i}</span>`}
-    <div class="p3-ps-c"><span class="p3-ps-h">${x.mn&&x.mn!==t?escapeHtml(x.mn)+' · ':''}${x.min?p3Min(x.min):''}</span><b>${escapeHtml(t)}</b>${x.ok||!det?'':`<small>${det}</small>`}</div>${bts&&!x.ok?`<div class="p3-ps-b">${bts}</div>`:''}</div>`;
+    <div class="p3-ps-c"><span class="p3-ps-h">${[x.mn&&x.mn!==t?escapeHtml(x.mn):'',x.ok?'feito':x.min?'cerca de '+p3Min(x.min):''].filter(Boolean).join(' · ')}</span><b>${escapeHtml(t)}</b>${x.ok||!det?'':`<small>${det}</small>`}</div>${bts&&!x.ok?`<div class="p3-ps-b">${bts}</div>`:''}</div>`;
   return{t,onde,ir,bt,html};
 }
 // Treino de escrita: uma frase por dia. O foco é conectivo, concordância e vocabulário; a caneta fica com a pessoa, porque a prova é à mão.
@@ -16054,7 +16090,7 @@ function p3Render(){
       <div class="p3-ag-prog"><div class="cab-seg" role="img" aria-label="${pct}% do dia">${Array.from({length:total},(_,i)=>`<i${i<feitas?' class="on"':''}></i>`).join('')}</div><div class="p3-ag-n"><b>${feitas}</b> de ${total} passos feitos hoje</div></div>`;
     try{redeIniciar();}catch(e){console.warn('rede',e);}
     const de=document.getElementById('p3-dia'),so=document.getElementById('p3-dia-sub');
-    if(so)so.textContent=hoje.total?`${p3Min(hoje.total)} hoje`:'';
+    if(so)so.textContent=hoje.total?`${p3Min(hoje.total)} previstas`:'';
     const am=hoje.amanha||[];
     if(de)de.innerHTML=(hoje.antes?`<p class="p3-p">O plano começa em ${hoje.d.slice(8,10)}/${hoje.d.slice(5,7)}. Este é o primeiro dia.</p>`:'')
       +(hoje.folga?'<p class="p3-p">Hoje é a sua folga. O que ficou para trás já foi redistribuído nos próximos dias.</p>':hoje.fim?'<p class="p3-p">O plano terminou. Abra o Roteiro para rever o desempenho.</p>':!hoje.l.length?'<p class="p3-p">Nada planejado para hoje.</p>':'')
@@ -16233,7 +16269,7 @@ function p3RumoRender(){
   let r=null;try{r=roteiroGet().rumo();}catch(e){}
   if(!r||!r.mats.length){el.style.display='none';return;}
   el.style.display='';
-  el.innerHTML=`<div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-rumo"/></svg> Rumo à prova</h3><span class="p3-mini">${r.geral.fe} de ${r.geral.total} temas · ${r.dias} dias de plano</span><a class="dash-verlink" onclick="showScreen('roteiro')">abrir roteiro →</a></div>
+  el.innerHTML=`<div class="p3-tit"><h3><svg class="ic" aria-hidden="true"><use href="#ic-rumo"/></svg> Rumo à prova</h3><span class="p3-mini">${r.geral.fe} de ${r.geral.total} temas<span class="p3-lg"> · ${r.dias} dias de plano</span></span><a class="dash-verlink" onclick="showScreen('roteiro')">abrir<span class="p3-lg"> roteiro</span> →</a></div>
     ${r.mats.map(x=>p3Linha(escapeHtml(x.nome),`<b>${x.fe}</b><small>/${x.total}</small>`,x.total?Math.round(x.fe/x.total*100):0,`var(--rt-${x.m})`,x.total?Math.round(x.esp/x.total*100):0)).join('')}`;
 }
 // UMA tabela por matéria: tempo (app), acerto nas questões (Gran, 30 dias), revisões atrasadas e flashcards. Antes eram dois
@@ -18301,7 +18337,7 @@ function semanaHTML(off){
     const lista=its.map(x=>{
       if(x.livre)return `<div class="p3s-it p3s-livre"><span class="rt-tag ${MAT[x.m][1]}">${esc(MAT[x.m][0])}</span> questões livres · ${dur(x.min)}</div>`;
       const s=x.s,ok=!!done(s.id),[mn,mc]=MAT[s.m];
-      return `<div class="p3s-it ${ok?'p3s-ok':''}"><span class="rt-tag ${mc}">${esc(mn)} · ${dur(x.min)}</span> ${ok?'✓ ':''}${esc(s.t)}${isKnown(s.id)&&!ok?' <span class="p3s-rev" title="Marcado como já conhecido: no Roteiro só entram as revisões 7/30 dias">🔁 só revisar</span>':''}</div>`}).join('');
+      return `<div class="p3s-it ${ok?'p3s-ok':''}"><span class="rt-tag ${mc}">${esc(mn)}${ok?'':' · '+dur(x.min)}</span> ${ok?'✓ ':''}${esc(s.t)}${isKnown(s.id)&&!ok?' <span class="p3s-rev" title="Marcado como já conhecido: no Roteiro só entram as revisões 7/30 dias">🔁 só revisar</span>':''}</div>`}).join('');
     // o que você fez no dia, para a semana mostrar o real e não só o previsto
     const sg=(db.sessions||{})[d]||0,qd=((db.questoesPorDia||{})[d]||{}).n||0;totS+=sg;totQ+=qd;
     const fez=d<=T&&(sg||qd)?`<div class="p3s-fez">${sg?`<span title="Tempo estudado">${ico('tempo')} ${p3Dur(sg)}</span>`:''}${qd?`<span title="Questões feitas">${ico('alvo')} ${qd}</span>`:''}</div>`:'';
