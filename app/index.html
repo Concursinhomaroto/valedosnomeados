@@ -14161,7 +14161,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v388';
+const APP_VERSION='v389';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -17170,6 +17170,21 @@ function e3Voltar(){
   },500);
 }
 setTimeout(e3Voltar,0);
+// Seu Dário Oficial, na cidade: as novidades vêm do site, fora do arquivo do jogo (novidades/LEIA-ME.md).
+// Sem internet vale a última cópia; sem cópia, o jogo abre igual, só sem ele.
+async function e3Dario(){
+  let t=null;
+  try{
+    const c=new AbortController(),fim=setTimeout(()=>c.abort(),4000);
+    const pega=a=>fetch('../novidades/'+a,{cache:'no-cache',signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.text();});
+    const[js,nov]=await Promise.all([pega('dario.js'),pega('novidades.json')]);clearTimeout(fim);
+    t=[js,JSON.stringify(JSON.parse(nov))];
+    try{localStorage.setItem('vdn_dario',JSON.stringify(t));}catch(e){}
+  }catch(e){try{t=JSON.parse(localStorage.getItem('vdn_dario'));}catch(e2){}}
+  if(!t)return'';
+  const s='script',dados='{"cidade":"vila",'+t[1].slice(1);
+  return`<${s}>window.__vdnNovidades=${dados.replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'')};</${s}><${s}>${t[0]}</${s}>`;
+}
 async function e3Abrir(id,volta,ir){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
   const g=jogoTempoGuardado()[todayStr()],c0=g&&g.id===id?g:{seg:0,tp:{}};   // tempo de hoje que ainda não foi lançado: continua dele
@@ -17178,10 +17193,10 @@ async function e3Abrir(id,volta,ir){
   tela.innerHTML=`<div class="e3-barra"><button type="button" onclick="e3Fechar()">← Voltar</button><span class="e3-nome">${escapeHtml(x.nome)}</span><span id="e3-tempo" title="Tempo nesta aula"></span><button type="button" onclick="e3Cheia()" aria-label="Tela cheia">⛶</button></div><iframe id="e3-quadro" title="${escapeHtml(x.nome)}" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
   document.body.appendChild(tela);document.body.style.overflow='hidden';document.getElementById('e3-tempo').textContent='Abrindo…';
   try{
-    const [txt,prog]=await Promise.all([e3Texto(x),e3Prog(id)]);
+    const [txt,prog,dario]=await Promise.all([e3Texto(x),e3Prog(id),e3EhCidade(x)?e3Dario():'']);
     if(e3Aberto!==a)return;
     if(!txt)throw new Error('sem conteúdo');
-    a.lido=prog;const c=e3Calco(prog,ir),m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
+    a.lido=prog;const c=e3Calco(prog,ir)+dario,m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
     a.url=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
     const q=document.getElementById('e3-quadro');q.onload=()=>{a.leu=true;e3MandarFracos(q);bqAvisar(q);e3Soltar(a);};
     q.src=a.url;

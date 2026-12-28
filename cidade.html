@@ -201,13 +201,28 @@ try{Object.defineProperty(window,'sessionStorage',{value:L({},0),configurable:tr
 ['replaceState','pushState'].forEach(function(n){var f=history[n];history[n]=function(){try{return f.apply(history,arguments)}catch(e){}}});
 addEventListener('pagehide',function(){m({cid:'saiu'})});m({cid:'pronto'})})()<\/script>`;
 }
-let quadro=null,url='',pronto=false,jogo=null;
+// ---------- Seu Dário Oficial: as novidades vêm do site, fora do arquivo do jogo (novidades/LEIA-ME.md) ----------
+// Sem internet vale a última cópia; sem cópia, a cidade abre igual, só sem ele.
+async function novidades(){
+  let t=null;
+  try{
+    const c=new AbortController(),fim=setTimeout(()=>c.abort(),4000);
+    const pega=a=>fetch('novidades/'+a,{cache:'no-cache',signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.text();});
+    const[js,nov]=await Promise.all([pega('dario.js'),pega('novidades.json')]);clearTimeout(fim);
+    t=[js,JSON.stringify(JSON.parse(nov))];
+    try{localStorage.setItem('vdn_dario',JSON.stringify(t));}catch(e){}
+  }catch(e){try{t=JSON.parse(localStorage.getItem('vdn_dario'));}catch(e2){}}
+  if(!t)return'';
+  const dados='{"cidade":'+JSON.stringify(acesso.produto==='cidade-hu'?'hu':'conselhos')+','+t[1].slice(1);
+  return'<script>window.__vdnNovidades='+dados.replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'')+';<\/script><script>'+t[0]+'<\/script>';
+}
+let quadro=null,url='',pronto=false,jogo=null,dario='';
 async function montar(){
   pronto=false;if(url)URL.revokeObjectURL(url);if(quadro)quadro.remove();
   // acha o <head> sem carregar os 13 MB como texto
   const ini=await jogo.slice(0,4096).text(),h=ini.match(/<head[^>]*>/i);
   const corte=new Blob([ini.slice(0,h.index+h[0].length)]).size;
-  url=URL.createObjectURL(new Blob([jogo.slice(0,corte),calco(P.d),jogo.slice(corte)],{type:'text/html;charset=utf-8'}));
+  url=URL.createObjectURL(new Blob([jogo.slice(0,corte),calco(P.d)+dario,jogo.slice(corte)],{type:'text/html;charset=utf-8'}));
   quadro=document.createElement('iframe');quadro.title=acesso.titulo;
   quadro.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock');
   quadro.allow='fullscreen; autoplay; clipboard-write';
@@ -229,7 +244,7 @@ addEventListener('message',e=>{
 
 async function abrir(semNet){
   $('nome').textContent=acesso.titulo;document.title=acesso.titulo;
-  try{const[j]=await Promise.all([pegarJogo(semNet),carregarProg(semNet)]);jogo=j;await montar();}
+  try{const[j,,n]=await Promise.all([pegarJogo(semNet),carregarProg(semNet),novidades()]);jogo=j;dario=n;await montar();}
   catch(e){console.warn('cidade',e);return aviso('A cidade não terminou de carregar','Confira a internet e tente de novo.',['Tentar de novo',()=>entrar()],AJUDA);}
   $('b-conta').hidden=false;$('b-cheia').hidden=!document.documentElement.requestFullscreen;
   const falta=Math.ceil((acesso.ate-Date.now())/864e5);
