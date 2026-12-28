@@ -123,6 +123,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 ## Painel (dashboard) — layout
 - **iPad (v387):** entre 769 e 1180 px, "Para fazer hoje" usa a largura toda com os botões em coluna à direita, Tempo e Rumo ficam lado a lado e o dia de hoje ocupa duas casas na semana; até 900 px (em pé),
   a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.
+- **Celular (v390):** até 700 px o fluxograma abre em lista (`fluxoRenderLista`; "Ver o desenho" mostra o desenho), porque o desenho encolhido ficava com letra de 6 px. Em conta nova, sem revisão a fazer, o passo de
+  questões vem depois do tema (`vago`), e plano que abre em dia sem tema mostra já o primeiro dia. No iPhone, `maximum-scale=1` só impede o zoom ao tocar num campo. Regras no fim de `#visual-futuro`; teste em `test_celular_novo.py`.
 - **Previsto não é contado (v387):** dar baixa num passo nunca soma tempo; o Tempo de estudo só vem de cronômetro (ou tempo manual). Passo feito mostra "feito", sem minutos, para não confundir.
 - **v386:** Rumo à prova fica embaixo do Tempo de estudo, na coluna ao lado dos passos; o gráfico cresce para completar a altura (`p3GraficoAjusta`). Conferir sempre em 1080x810 com toque (o iPad dela).
 - **Painel v3 (v340, repaginado na v356):** `body.painel3` (`p3Ativo/p3Alternar`; link "usar o painel antigo" volta). **Nada fica fechado**
@@ -186,7 +188,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   A dos Conselhos continua com o visual antigo até a dona decidir. Fonte atual: `hospital3d/cidade-venda/hu-fgv-2026-12-28/` nos arquivos do projeto (com 816 questões a mais, 770 reais da FGV; 8.090 no total). Questão nova entra sempre no fim da lista do tema, senão o progresso de quem comprou troca de lugar. O arquivo entra por `curl` em `/cidade/enviar`, depois de publicar bytes e sha256 no editor da Cloudflare.
 - **Seu Dário Oficial (v389, 28/12/2026, pedido dela):** personagem que traz as mudanças de norma nas três cidades. Código e conteúdo em `novidades/` (`dario.js`, `novidades.json`, regras no `LEIA-ME.md` de lá),
   injetados na abertura por `cidade.html` (`novidades()`) e pelo app (`e3Dario`), fora do arquivo do jogo. **Mudou uma norma: editar o JSON e publicar o site; não remontar a cidade nem trocar arquivo na loja.** Avisa também na aula e nas questões,
-  e `corrige` troca texto velho da aula. Só o que foi conferido em fonte oficial.
+  e `corrige` troca texto velho da aula. Só o que foi conferido em fonte oficial. Também acrescenta cartão e questão no fim do tema e pode valer só para uma cidade (Portaria Anvisa 80/2026: tema 504, só na HU, 8.104 questões).
 - **Cidade no celular (28/12/2026):** segundo bloco de `novidades/dario.js`, só até 600 px (ou deitado): aula só com o texto e fluxograma em tela cheia por um botão. iPad e computador não mudam. Ver o `LEIA-ME.md` de lá.
 - **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita, contorno grosso e sombra dura. Vale também para `index.html`
   ("a cidade ficou mais bonita que a página inicial"); o relevo animado do topo saiu. Amarelo forte foi recusado.

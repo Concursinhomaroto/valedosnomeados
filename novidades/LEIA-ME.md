@@ -20,7 +20,8 @@ publicou nesta pasta, todo mundo recebe na próxima vez que abrir a cidade. Não
 
 ## Correção de texto (`corrige`)
 `[caminho, texto antigo, texto novo]`, com o caminho em `__app.T` (ex.: `52.c.3.b.1`). Só troca se o texto da cidade for exatamente o antigo.
-Antigo `null` = acrescenta no fim da lista. Nunca mudar ordem nem quantidade de questões por aqui: o progresso conta pela posição.
+Antigo `null` = acrescenta no fim da lista; serve também para cartão (`504.c.12`), questão (`504.q.20`) e pegadinha novos, sempre no fim.
+Quarto campo (opcional): lista de cidades, como `["hu"]`; sem ele, vale para todas. Usar quando o assunto só cai em uma prova. Nunca mudar ordem nem quantidade de questões por aqui: o progresso conta pela posição.
 Novidade que contraria a aula precisa das duas coisas: o item e a correção do texto velho.
 
 ## A cidade no celular (segundo bloco de `dario.js`)

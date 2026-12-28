@@ -12,7 +12,9 @@ const cena=()=>document.querySelector('#vdn-cena'),corpo=()=>cena().querySelecto
 const sai=()=>{const b=cena().querySelector('[data-x]');if(b)b.click()};
 
 /* ---- conteúdo: corrige o que ficou velho na aula e avisa nas questões ---- */
-function corrige(){(D.corrige||[]).forEach(([c,de,para])=>{const k=c.split('.'),u=k.pop(),o=k.reduce((o,x)=>o&&o[x],A.T);
+function corrige(){(D.corrige||[]).forEach(([c,de,para,onde])=>{
+  // o quarto campo, quando existe, limita às cidades da lista
+  if(onde&&!onde.includes(D.cidade))return;const k=c.split('.'),u=k.pop(),o=k.reduce((o,x)=>o&&o[x],A.T);
   // só troca se o texto de agora for exatamente o antigo: cidade já corrigida, ou outra edição, fica como está
   if(o&&(de===null?o[u]===undefined:o[u]===de))o[u]=para})}
 /* cartões de cada tema em que o aviso aparece; se a aula inteira é a norma, basta no primeiro */
