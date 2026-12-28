@@ -23,3 +23,8 @@ publicou nesta pasta, todo mundo recebe na próxima vez que abrir a cidade. Não
 Antigo `null` = acrescenta no fim da lista; serve também para cartão (`504.c.12`), questão (`504.q.20`) e pegadinha novos, sempre no fim.
 Quarto campo (opcional): lista de cidades, como `["hu"]`; sem ele, vale para todas. Usar quando o assunto só cai em uma prova. Nunca mudar ordem nem quantidade de questões por aqui: o progresso conta pela posição.
 Novidade que contraria a aula precisa das duas coisas: o item e a correção do texto velho.
+
+## A cidade no celular (segundo bloco de `dario.js`)
+Vai por aqui porque alcança as três cidades sem trocar o arquivo do jogo. Só liga com a tela até 600 px de largura, ou deitada até 480 px de altura com toque
+(classe `cel` no `<html>`); iPad e computador não mudam. A aula fica só com o texto, e o fluxograma abre em tela cheia no botão "Ver em fluxograma" (classe `cel-fig`).
+Mexeu nele: conferir em 390 px, em 320 px, deitado, e no iPad (tem de ficar igual).
