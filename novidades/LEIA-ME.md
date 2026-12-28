@@ -13,6 +13,8 @@ publicou nesta pasta, todo mundo recebe na próxima vez que abrir a cidade. Não
 - `temas`: números dos temas ligados, o principal primeiro. Tema que não existe na cidade é ignorado.
 - `busca`: expressão que acha, dentro desses temas, os cartões e as questões que recebem o aviso. Se pega mais da metade da aula, o aviso fica só no primeiro cartão.
 - `treino`: `q` (item de certo ou errado), `g` (`C` ou `E`), `e` (por que esse item está certo ou errado).
+- `soAula` (opcional): `1` põe o aviso só nos cartões. Usar quando a questão cita o assunto, mas a mudança não explica a resposta dela.
+- Ministério e sociedade médica com números diferentes: mostrar os dois, cada um com o seu nome.
 - `cidades` (opcional): `["hu","conselhos","vila"]`. Sem o campo, vale para todas.
 
 ## Correção de texto (`corrige`)
