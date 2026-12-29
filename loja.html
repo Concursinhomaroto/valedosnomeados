@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<!-- O GitHub Pages abre /pagina e /pagina.html. Quem chega por link antigo (e-mail da compra, bio, posts) vê o endereço limpo, com os parâmetros. -->
+<script>if(location.protocol==='https:'&&/\.html$/.test(location.pathname))history.replaceState(history.state,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Material de estudo em PDF — Vale dos Nomeados</title>
 <meta name="description" content="Infográficos, cadernos de questões, gabarito comentado e macetes para concursos de Enfermagem. Pague no Pix e baixe na hora.">
@@ -48,7 +50,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
 </head>
 <body>
 <main>
-  <a class="marca" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
+  <a class="marca" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
 
   <!-- Passo 1: produto + dados -->
   <section id="s-produto" hidden>
@@ -107,7 +109,7 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
 
   <section id="s-erro" hidden><h1>Ops</h1><p class="sub" id="m-erro"></p></section>
 
-  <p class="rodape"><a href="index.html">Conhecer a plataforma</a> · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></p>
+  <p class="rodape"><a href="./">Conhecer a plataforma</a> · <a href="termos">Termos</a> · <a href="privacidade">Privacidade</a></p>
 </main>
 <script>
 // Endereço do Worker da loja (ver loja/worker-vdn-loja.js). Trocar após publicar o Worker.
@@ -134,13 +136,13 @@ function vestirCidade(k, p){
 function entregarCidade(d){
   const fim = new Date(d.ate).toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'});
   $('lista').innerHTML = '';
-  $('lista').appendChild(Object.assign(document.createElement('a'), {className: 'btn', href: 'cidade.html?pedido=' + pedido, textContent: 'Entrar na minha cidade'}));
+  $('lista').appendChild(Object.assign(document.createElement('a'), {className: 'btn', href: 'cidade?pedido=' + pedido, textContent: 'Entrar na minha cidade'}));
   $('b-guarde').textContent = 'Ele é só seu: abre em até ' + d.aparelhos + ' aparelhos e vale até ' + fim + '.';
 }
 
 // Link permanente do pedido: copiar ou mandar pelo WhatsApp. O e-mail sai sozinho do servidor.
 function prepararLink(cidade){
-  const link = location.origin + (cidade ? location.pathname.replace(/[^/]*$/, 'cidade.html') : location.pathname) + '?pedido=' + pedido;
+  const link = location.origin + (cidade ? location.pathname.replace(/[^/]*$/, 'cidade') : location.pathname) + '?pedido=' + pedido;
   const txt = (cidade ? 'Minha cidade 3D do Vale dos Nomeados: ' : 'Meu acesso ao material Vale dos Nomeados: ') + link;
   $('b-zap').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
   $('b-link').onclick = () => navigator.clipboard.writeText(link).then(() => { $('b-link').textContent = 'Link copiado ✅'; }).catch(() => prompt('Copie seu link:', link));

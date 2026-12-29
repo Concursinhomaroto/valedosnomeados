@@ -1,6 +1,6 @@
 # Loja de PDFs (venda avulsa pelo Instagram)
 
-Fluxo: link da bio → `loja.html?p=cofen` (ou `?p=corensp`) → nome + e-mail → Pix (Mercado Pago) → o Worker confirma
+Fluxo: link da bio → `loja?p=cofen` (ou `?p=corensp`) → nome + e-mail → Pix (Mercado Pago) → o Worker confirma
 Pacote único COFEN + COREN-SP: os dois links vendem o mesmo conteúdo (ver `PACOTE` no Worker).
 o pagamento direto no Mercado Pago → a página libera o download dos PDFs (e manda o link por e-mail, se configurado).
 Sem login. O id do pedido (128 bits) é a chave do download; os PDFs ficam privados no R2.
@@ -22,10 +22,11 @@ Promoção hoje vai até 01/01/2027 23:59 (Brasília); depois cobra o preço che
 O link vai sempre, sem a pessoa escolher. Sem `RESEND_API_KEY`, ou se o envio falhar, o pedido fica na fila (`m:<pedido>` no KV). A fila anda a cada venda; para mandar na hora: `POST /emails-pendentes`.
 
 ## Links para o Instagram
-`https://valedosnomeados.com.br/loja.html?p=cofen` e `...?p=corensp`.
+`https://valedosnomeados.com.br/loja?p=cofen` e `...?p=corensp`.
 
 ## Cidades 3D (R$ 29,90 até 01/01/2027, depois R$ 49,90; 1 ano, 2 aparelhos)
-Página de venda: `cidades.html`. Compra: `loja.html?p=cidade-conselhos` e `loja.html?p=cidade-hu`. Quem compra recebe `cidade.html?pedido=<id>`, o link pessoal.
+Endereços sem `.html` (28/12/2026): os arquivos continuam `cidades.html`, `loja.html` e `cidade.html`, e o endereço antigo segue abrindo.
+Página de venda: `cidades`. Compra: `loja?p=cidade-conselhos` e `loja?p=cidade-hu`. Quem compra recebe `cidade?pedido=<id>`, o link pessoal.
 - Jogos no R2, na raiz do bucket: `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` (HTML único comprimido com gzip). Trocar o arquivo pelo de mesmo nome, no painel do R2, já é a atualização. Dá para enviar também por `POST /cidade/enviar?arquivo=<nome>`, que só aceita o arquivo com o `sha256` escrito em `PRODUTOS`: versão nova pede atualizar `sha256` e `bytes` lá. ZIP de PDF novo entra do mesmo jeito, com o `sha256` em `PDFS_NOVOS`.
 - O Worker guarda no R2 `acesso/<pedido>.json` (aparelhos) e `progresso/<pedido>.json`.
 - Cliente sem trocas: `GET /cidade/liberar?pedido=<id>&adminKey=...` zera os aparelhos (precisa do secret `ADMIN_KEY`, hoje não configurado).

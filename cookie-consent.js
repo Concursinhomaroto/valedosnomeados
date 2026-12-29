@@ -45,7 +45,7 @@
     el.id = 'cookie-banner';
     el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-top:1px solid #dcdde8;padding:16px 20px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;font-family:Inter,system-ui,-apple-system,sans-serif;box-shadow:0 -8px 24px rgba(60,48,10,.16);';
     el.innerHTML =
-      '<span style="font-size:13px;color:#33374f;max-width:640px;line-height:1.5">🍪 Usamos cookies pra entender como você usa o site e melhorar sua experiência. <a href="privacidade.html" style="color:#3a4bd6;text-decoration:underline">Saiba mais</a>.</span>' +
+      '<span style="font-size:13px;color:#33374f;max-width:640px;line-height:1.5">🍪 Usamos cookies pra entender como você usa o site e melhorar sua experiência. <a href="privacidade" style="color:#3a4bd6;text-decoration:underline">Saiba mais</a>.</span>' +
       '<span style="display:flex;gap:8px;flex-shrink:0">' +
       '<button id="cookie-decline" style="padding:9px 16px;border-radius:10px;border:1.5px solid #dcdde8;background:transparent;color:#15172b;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">Recusar</button>' +
       '<button id="cookie-accept" style="padding:9px 18px;border-radius:10px;border:none;background:#3a4bd6;color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">Aceitar</button>' +

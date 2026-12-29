@@ -16,6 +16,8 @@ document.addEventListener('click', function(e){
 }, true);
 </script>
 <meta charset="UTF-8">
+<!-- O GitHub Pages abre /pagina e /pagina.html. Quem chega por link antigo (e-mail da compra, bio, posts) vê o endereço limpo, com os parâmetros. -->
+<script>if(location.protocol==='https:'&&/\.html$/.test(location.pathname))history.replaceState(history.state,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vale dos Nomeados: plano de estudo pronto para concursos de enfermagem</title>
 <meta name="description" content="Você abre e já sabe o que estudar hoje. Planos dia a dia para COFEN, COREN-SP, COREN-DF, HU Brasil e concursos de enfermagem, com as revisões marcadas sozinhas. Teste 3 dias grátis.">
@@ -377,7 +379,7 @@ footer{background:var(--texto);color:#fff;padding:44px 0 96px;font-size:15px}
 
 <section class="pdf-sec"><div class="wrap pdf">
   <div><h2>Só quer o material em PDF?</h2><p>O material COFEN e COREN‑SP também é vendido separado, sem assinatura.<span id="pdf-preco"></span></p></div>
-  <a class="btn btn-ghost" href="loja.html?p=cofen">Ver o PDF</a>
+  <a class="btn btn-ghost" href="loja?p=cofen">Ver o PDF</a>
 </div></section>
 
 <section class="sec" id="duvidas"><div class="wrap">
@@ -408,11 +410,11 @@ footer{background:var(--texto);color:#fff;padding:44px 0 96px;font-size:15px}
   <div class="rod">
     <p class="assina"><svg class="ic " aria-hidden="true"><use href="#ic-vale"/></svg>Do edital à nomeação, um dia de cada vez.</p>
     <p>O Vale dos Nomeados é uma plataforma independente. Não tem vínculo com COFEN, COREN‑SP, COREN‑DF, HU Brasil (Ebserh), Gran ou bancas. Confira sempre o edital oficial.</p>
-    <nav aria-label="Outras páginas"><a href="hu.html">HU Brasil para enfermeiro</a><a href="loja.html?p=cofen">Material em PDF</a><a href="app/" onclick="return openAuthModal('login','app/')">Entrar</a></nav>
+    <nav aria-label="Outras páginas"><a href="hu">HU Brasil para enfermeiro</a><a href="loja?p=cofen">Material em PDF</a><a href="app/" onclick="return openAuthModal('login','app/')">Entrar</a></nav>
   </div>
   <div class="footer-legal">
     <p>© <span id="footer-year"></span> Vale dos Nomeados. CNPJ: 62.501.336/0001-95. Todos os direitos reservados. A propriedade intelectual desta plataforma — incluindo marca, layout, código-fonte e conteúdo — é protegida pela Lei de Propriedade Industrial (Lei nº 9.279/1996) e pela Lei de Direitos Autorais (Lei nº 9.610/1998). Reprodução, cópia ou uso não autorizado é proibido.</p>
-    <p style="margin-top:6px"><a href="privacidade.html" >Política de Privacidade</a> · <a href="termos.html" >Termos de Uso</a></p>
+    <p style="margin-top:6px"><a href="privacidade" >Política de Privacidade</a> · <a href="termos" >Termos de Uso</a></p>
   </div>
 
 </div></footer>
@@ -443,7 +445,7 @@ footer{background:var(--texto);color:#fff;padding:44px 0 96px;font-size:15px}
       <svg width="16" height="16" viewBox="0 0 48 48" style="flex-shrink:0"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34 5.1 29.3 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.2-.1-2.5-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34 5.1 29.3 3 24 3c-7.5 0-14 4.2-17.7 10.4z"/><path fill="#4CAF50" d="M24 45c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 36.4 26.8 37 24 37c-5.2 0-9.7-3.5-11.3-8.2l-6.5 5C9.9 40.6 16.4 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.3-4.1 5.7l6.2 5.2C40.5 36 44 30.6 44 24c0-1.2-.1-2.5-.4-3.5z"/></svg>
       Entrar com Google
     </button>
-    <div class="auth-terms">Ao continuar, você concorda com os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</div>
+    <div class="auth-terms">Ao continuar, você concorda com os <a href="termos" target="_blank">Termos de Uso</a> e a <a href="privacidade" target="_blank">Política de Privacidade</a>.</div>
   </div>
 </div>
 
