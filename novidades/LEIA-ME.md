@@ -27,4 +27,6 @@ Novidade que contraria a aula precisa das duas coisas: o item e a correção do 
 ## A cidade no celular (segundo bloco de `dario.js`)
 Vai por aqui porque alcança as três cidades sem trocar o arquivo do jogo. Só liga com a tela até 600 px de largura, ou deitada até 480 px de altura com toque
 (classe `cel` no `<html>`); iPad e computador não mudam. A aula fica só com o texto, e o fluxograma abre em tela cheia no botão "Ver em fluxograma" (classe `cel-fig`).
+Cada cartão abre no texto; o fluxograma vale só para o cartão em que foi aberto, e tocar em um quadro volta para o texto naquele item (29/12/2026, reclamação de cliente).
+O terceiro bloco redesenha o fluxograma com a frase inteira (o jogo cortava em uns 96 caracteres), em qualquer aparelho.
 Mexeu nele: conferir em 390 px, em 320 px, deitado, e no iPad (tem de ficar igual).

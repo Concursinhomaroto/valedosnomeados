@@ -95,7 +95,7 @@ const css=`
 .cel #aula{width:100%;top:0;border:0;padding-top:env(safe-area-inset-top)}
 .cel #aula header{padding:8px 12px 0}.cel #aula header .x{min-width:44px;min-height:44px}
 .cel .abas{gap:2px;margin-top:4px;scrollbar-width:none}.cel .abas button{padding:10px 9px;flex:1 0 auto}
-.cel #corpo{padding:14px 14px 22px}.cel #corpo .li{padding:9px 8px}
+.cel #corpo{padding:14px 14px 22px}.cel #corpo table tr:first-child>*{font-size:.84em!important;padding-left:3px!important;padding-right:3px!important;word-break:normal!important;overflow-wrap:break-word!important}.cel #corpo .li{padding:9px 8px}
 .cel #pe{padding:9px 10px calc(9px + env(safe-area-inset-bottom));gap:7px}.cel #pe .bt{padding:9px 12px;min-height:46px;line-height:1.1}
 .cel #pe .m{white-space:nowrap;flex:1 0 auto}.cel #pe [data-toca]{flex:0 1 auto;min-width:0}
 #cel-fx{display:none}.cel #cel-fx{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:0 0 14px;border-radius:12px;border:2px solid #0f5c4a;background:#fff;color:#0f5c4a;font:600 1em var(--T)}
@@ -105,7 +105,7 @@ const css=`
 .cel.cel-fig #aula{top:auto}.cel.cel-fig #aula header,.cel.cel-fig #corpo{display:none}
 .cel #vdnFx{top:${BARRA}px}.cel .fx-p h2{display:none}
 .cel .fx-n .k{font-size:29px}.cel .fx-n .s{font-size:23px;line-height:1.2}.cel .fx-n .s:first-child{font-size:24px}.cel .fx-n.nome .k{font-size:25px}.cel .fx-n .k.cp{font-size:23px}
-.cel .fx-b{left:0;bottom:10px;padding:0 10px;width:100%;box-sizing:border-box;justify-content:center}
+.cel .fx-b{left:0;bottom:0;padding:7px 10px;background:#eef2f1;border-top:1px solid #d3dcd8;width:100%;box-sizing:border-box;justify-content:center}
 .cel #vdnVer.on{top:auto;bottom:calc(${PE+12}px + env(safe-area-inset-bottom));flex-wrap:wrap}.cel #vdnVer>b{flex:1 0 100%}
 .cel #menu{left:8px;right:8px;transform:none;max-width:none;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
 .cel #menu button,.cel #menu [data-p=dia]{display:flex;flex:1 0 41px;min-width:41px;padding:7px 1px;font-size:10.5px;letter-spacing:-.01em;position:relative}.cel #menu .n{right:0;top:3px;margin:0;font-size:10px}
@@ -115,7 +115,7 @@ const css=`
 @media(max-width:370px){.cel #onde{font-size:.86em}.cel .abas button{padding:10px 6px;font-size:.86em}.cel #menu button,.cel #menu [data-p=dia]{min-width:37px;flex-basis:37px;font-size:9.5px}.cel #pe{gap:5px;padding-left:8px;padding-right:8px}.cel #vdn-miss .vm-s{display:none}}
 @media(max-height:480px){.cel #aula header .set{display:none}.cel #aula h1{font-size:1em}.cel .abas{margin-top:0}.cel .abas button{padding:7px 12px;flex:0 0 auto}.cel #aula header{padding-top:8px}
 .cel #menu{left:auto;right:10px;max-width:62vw}.cel #onde{top:10px}.cel #placar{top:auto;bottom:10px;right:170px}.cel #prox{top:72px}.cel #vdn-miss{top:72px}.cel #vdn-mudo{top:118px}.cel #joy{bottom:14px}.cel #mini{width:130px}
-.cel #vdn-cena,.cel #vdn-cena.larga{max-height:88vh}.cel #aula .l1{align-items:center}.cel .fx-b{position:fixed;left:auto;right:12px;bottom:${PE+12}px;width:auto;flex-direction:column;padding:0}.cel #vdnVer>b{flex:1 1 auto}.cel #capa{background:linear-gradient(0deg,rgba(8,66,56,.97) 60%,rgba(8,66,56,.7))}.cel #capa p{display:none}}`;
+.cel #vdn-cena,.cel #vdn-cena.larga{max-height:88vh}.cel #aula .l1{align-items:center}.cel .fx-b{position:fixed;left:auto;right:12px;bottom:${PE+12}px;width:auto;flex-direction:column;padding:0;background:none;border:0}.cel #vdnVer>b{flex:1 1 auto}.cel #capa{background:linear-gradient(0deg,rgba(8,66,56,.97) 60%,rgba(8,66,56,.7))}.cel #capa p{display:none}}`;
 let A,raiz,fig=false;const cel=()=>raiz.classList.contains('cel');
 // o jogo calcula o espaço da cena e do fluxograma por aqui; no celular ele ganha a tela menos a barra de cima e a de baixo
 function vista(){if(cel())A.A.vista={w:innerWidth,h:innerHeight,dir:0,baixo:BARRA+PE}}
@@ -133,8 +133,12 @@ function liga(){raiz=document.documentElement;
   const lic=window.__vdnLicao;window.__vdnLicao=(c,t,k)=>{if(lic)lic(c,t,k);const b=document.createElement('button');b.id='cel-fx';b.type='button';
     b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8zM3 16h7v5H3zM14 16h7v5h-7zM12 8v4M6.5 16v-4h11v4"/></svg>Ver em fluxograma';b.onclick=()=>figura(true);
     const tr=c.querySelector('.trilha');tr?tr.after(b):c.prepend(b)};
-  // fim ou começo da aula, outra aba ou saída: volta para o texto
-  const c0=A.A.cartao;A.A.cartao=(t,k)=>{c0(t,k);if(!t||typeof k!=='number'||k<0||k>=t.c.length)figura(false)};
+  // cartão novo, fim da aula, outra aba ou saída: volta para o texto. Antes o fluxograma seguia aberto de um cartão para o outro,
+  // e quem abria uma vez passava a aula inteira nele, achando que não existia texto.
+  let ct=null,ck=-1;const c0=A.A.cartao;A.A.cartao=(t,k)=>{c0(t,k);if(t!==ct||k!==ck)figura(false);ct=t;ck=k};
+  // tocou em um quadro do fluxograma: abre o texto completo, já naquele item
+  q('#vdnFx').addEventListener('click',e=>{const b=cel()&&fig&&e.target.closest('[data-l]');if(!b)return;const n=b.dataset.l;figura(false);
+    const it=q('#corpo [data-n="'+n+'"]');if(it)it.scrollIntoView({block:'center'})});
   const s0=A.A.solta;A.A.solta=()=>{figura(false);s0()};
   // com o texto cobrindo a tela, a cena de trás não precisa ser desenhada: economiza bateria
   const r0=A.R.render;A.R.render=function(c,m){if(cel()&&!fig&&c===A.A.cena&&A.modo==='aula')return;return r0.call(this,c,m)};
@@ -145,4 +149,30 @@ function liga(){raiz=document.documentElement;
   const cx=q('#cx');if(cx&&matchMedia('(pointer:coarse)').matches)new MutationObserver(()=>{cx.querySelectorAll('p').forEach(p=>{if(p.textContent.startsWith('Setas ou W'))
     p.textContent='Arraste o círculo no canto da tela para caminhar. Toque no chão, em uma pessoa ou em um prédio para ir até lá. Arraste o resto da tela para girar a câmera.'})}).observe(cx,{childList:true,subtree:true})}
 let v=0;const iv=setInterval(()=>{A=window.__app;if(A&&A.A&&A.A.vista&&q('#aula')&&window.__vdnFx){clearInterval(iv);try{liga()}catch(e){console.warn('celular',e)}}else if(++v>600)clearInterval(iv)},150);
+})();
+
+/* ==================== O fluxograma com a frase inteira ====================
+   O jogo cortava a frase de cada quadro em uns 96 caracteres, às vezes no meio ("...da União e do Estado (art."). Aqui o quadro é
+   desenhado de novo com o texto todo, antes de aparecer na tela. Vale nas três cidades e em qualquer aparelho.
+   Resumo escrito à mão (que não é pedaço da frase original) fica como está. */
+(()=>{
+const lim=s=>String(s).replace(/\*\*/g,'').replace(/\*([^*\d]{2,40})\*/g,'$1').replace(/\s+/g,' ').trim(),pt=s=>s.replace(/[\s.:;,]+$/,'');
+function inteira(o){const B=lim(o.bruto||''),s=o.s||'';if(!B||!s||o.k==='Errado'&&!/ …$/.test(s))return s;
+  if(/^•/.test(s))return document.documentElement.classList.contains('cel')?B:s;          // lista de palavras: no celular o texto não está ao lado
+  const S=pt(lim(s).replace(/ …$/,''));const f=/[.!?]$/.exec(B);
+  if(pt(B).toLowerCase().endsWith(S.toLowerCase()))return f&&S.length>20&&!/[.!?…]$/.test(s)?s+f[0]:s;   // sem o ponto final, a frase inteira parecia cortada
+  if(S.length<15)return s;
+  const i=B.toLowerCase().indexOf(S.toLowerCase());return i<0?s:s[0]+B.slice(i+1)}
+function completa(a){let m=0;a.nos=a.nos.map(o=>{if(o.gr||o.v!==undefined)return o;
+    if(o.cel){if(o.cel.length===2&&lim(o.cel[1]).length>90&&!(a.tab&&a.tab[o.n])){a.tab={...a.tab,[o.n]:['',o.cel[1]]};m=1}return o}
+    const s=inteira(o);if(s===o.s)return o;m=1;return{...o,s,k:/^•/.test(o.s)&&s.toLowerCase().startsWith((o.k||'').toLowerCase())?'':o.k}});return m}
+function liga(A){const F=window.__vdnFx,P=document.querySelector('#vdnFx .fx-p');let t=null,k=-1;
+  const c0=A.A.cartao;A.A.cartao=(a,b)=>{c0(a,b);t=a;k=b};
+  const ob=new MutationObserver(()=>{if(!t||typeof k!=='number'||k<0||k>=t.c.length||P.querySelector('[data-v]'))return;
+    try{const a=F.arvore(t,k);if(!completa(a))return;const f=P.classList.contains('foco')&&P.querySelector('.fx-n.on');F.pinta(a,P.classList.contains('monta'));
+      if(f){P.classList.remove('monta');P.classList.add('foco');P.querySelectorAll('[data-l="'+f.dataset.l+'"]').forEach(e=>e.classList.add('on'))}
+    }catch(e){console.warn('fluxograma',e)}
+    ob.takeRecords()});                                       // o desenho novo não pode chamar a si mesmo
+  ob.observe(P,{childList:true});window.__vdnFxTodo={completa,inteira}}
+let v=0;const iv=setInterval(()=>{const A=window.__app;if(A&&A.A&&A.A.cartao&&window.__vdnFx&&window.__vdnFx.pinta){clearInterval(iv);try{liga(A)}catch(e){console.warn('fluxograma',e)}}else if(++v>600)clearInterval(iv)},150);
 })();
