@@ -14221,7 +14221,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v395';
+const APP_VERSION='v396';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -16833,15 +16833,6 @@ function granPassosHTML(){
     <li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>gran-vale</b> que você extraiu.</li>
     <li><a href="https://questoes.grancursosonline.com.br/aluno/dashboard" target="_blank" rel="noopener">Abra o Gran ↗</a>, espere um minuto e recarregue esta página.</li></ol></div>`;
 }
-// Teste do Caramelo e da SUSana (pasta app/plantao), só na conta do dono: baixa ao abrir, para não pesar em ninguém
-async function plantaoAbrir(){
-  if(!isAdmin())return;
-  try{
-    if(!window.PlantaoAbrir)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='plantao/plantao.js?v='+APP_VERSION;e.onload=ok;e.onerror=no;document.head.appendChild(e);});
-    await window.PlantaoAbrir(APP_VERSION);
-  }catch(e){toast('Não consegui abrir o teste. Confira a internet e tente de novo.','var(--red)');}
-}
-function plantaoCartaoHTML(){return isAdmin()?`<section class="p3-cx q-banco"><div><h3>🐕🦜 Plantão da Confusão</h3><p class="q-m">Teste do Caramelo e da SUSana, com voz. Só você vê.</p></div><div class="q-bts"><button type="button" class="btn btn-sm btn-primary" onclick="plantaoAbrir()">Abrir o teste</button></div></section>`:'';}
 function renderQuestoesScreen(){
   const el=document.getElementById('questoes-content');if(!el)return;
   const T=todayStr(),lig=granLigado(),o30=granPeriodo(30),o45=granPeriodo(45);
@@ -16857,7 +16848,7 @@ function renderQuestoesScreen(){
   // o banco carrega à parte: a tela abre já, e o número entra quando ele chegar
   if(!ACERVO_PRONTO)acervoCarregarJa().then(()=>{if(document.getElementById('screen-questoes').classList.contains('active'))renderQuestoesScreen();}).catch(()=>{});
   const cel=innerWidth<=700;
-  el.innerHTML=`${plantaoCartaoHTML()}${lig||cel?'':granPassosHTML()}
+  el.innerHTML=`${lig||cel?'':granPassosHTML()}
     <section class="q-topo"><div class="q-nums">${num(h1,'hoje')}${num(h7,'em 7 dias')}${num(h30,'em 30 dias')}</div>
       <div class="q-ir"><a class="p3-ag-btn" href="https://questoes.grancursosonline.com.br/aluno/filtro/concursos" target="_blank" rel="noopener">▶ FAZER QUESTÕES</a>
       ${jogoDoDia(T)[0]?`<span>Hoje, ${jogoDoDia(T)[0].toLocaleString('pt-BR')} na Cidade 3D</span>`:''}
@@ -17370,6 +17361,16 @@ async function e3Dario(){
   const s='script',dados='{"cidade":"vila",'+t[1].slice(1);
   return`<${s}>window.__vdnNovidades=${dados.replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'')};</${s}><${s}>${t[0]}</${s}>`;
 }
+// Caramelo e SUSana na praça da cidade (app/plantao): só na conta da dona, por enquanto. Se não der para baixar, a cidade abre sem eles.
+async function e3Plantao(){
+  if(!isAdmin())return'';
+  try{
+    const c=new AbortController(),fim=setTimeout(()=>c.abort(),5000),v='?v='+APP_VERSION;
+    const[f3,fig,cid,d,f]=await Promise.all(['corpo3d.js','figuras.js','cidade.js','conteudo.json','falas.json'].map(a=>fetch('plantao/'+a+v,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.text();})));clearTimeout(fim);
+    const s='script',e=JSON.stringify({v:APP_VERSION,b:new URL('plantao/',location.href).href,d:JSON.parse(d),f:JSON.parse(f)}).replace(/</g,'\\u003c');
+    return[`window.__vdnPlantao=${e};`,f3,fig,cid].map(x=>`<${s}>${x}</${s}>`).join('');
+  }catch(e){console.warn('plantao',e);return'';}
+}
 async function e3Abrir(id,volta,ir){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
   const g=jogoTempoGuardado()[todayStr()],c0=g&&g.id===id?g:{seg:0,tp:{}};   // tempo de hoje que ainda não foi lançado: continua dele
@@ -17380,7 +17381,7 @@ async function e3Abrir(id,volta,ir){
   tela.innerHTML=`<div class="e3-barra"><button type="button" onclick="e3Fechar()">← Voltar</button><span class="e3-nome">${escapeHtml(x.nome)}</span><span id="e3-tempo" title="Tempo nesta aula"></span><button type="button" onclick="e3Cheia()" aria-label="Tela cheia">⛶</button></div><iframe id="e3-quadro" title="${escapeHtml(x.nome)}" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
   document.body.appendChild(tela);document.body.style.overflow='hidden';document.getElementById('e3-tempo').textContent='Abrindo…';
   try{
-    const [txt,prog,dario]=await Promise.all([e3Texto(x),e3Prog(id),e3EhCidade(x)?e3Dario():'']);
+    const [txt,prog,dario]=await Promise.all([e3Texto(x),e3Prog(id),e3EhCidade(x)?Promise.all([e3Dario(),e3Plantao()]).then(l=>l.join('')):'']);
     if(e3Aberto!==a)return;
     if(!txt)throw new Error('sem conteúdo');
     a.lido=prog;const c=e3Calco(prog,ir)+dario,m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
