@@ -52,7 +52,11 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   (`ftRunning`, `floatTimerSave`), ajuste manual (`abrirTempoManual`, `db.tempoAjustes`), pausa de cronômetro esquecido.
 - **Erros do iPad (v366):** `erroAnotar` grava os 10 primeiros erros de cada abertura em `users/{uid}/vdn_erros/<aparelho>`; o aviso vermelho só sai se `erroDoApp`.
 - **Quem não viu o servidor não grava (v392):** internet lenta em aparelho sem cópia mostra "ainda estão chegando" e espera; antes abria em branco em 12 s e esse branco subia por cima da conta. Vale para a nuvem e para a cópia
-  local (`saveFlush`), e `semEstudo` impede cópia vazia de vencer. **Falta:** dois aparelhos sem internet ao mesmo tempo ainda perdem tópicos, cartões e Roteiro de um deles (só tempo e questões se juntam). Teste: `tests/e2e/internet_lenta.cjs`.
+  local (`saveFlush`), e `semEstudo` impede cópia vazia de vencer. Teste: `tests/e2e/internet_lenta.cjs`.
+- **Dois aparelhos, um sem internet (v393):** a cópia local leva `_pend` (o que falta confirmar e o valor de ANTES). Ao voltar, `juntarComServidor(base,data)` compara base, aqui e lá: só um mudou, vale ele; os dois,
+  `juntarValor` (contador soma, lista junta, "feito" vence, mudar vence apagar). `db.syncEnv[aparelho]` vai no mesmo envio e diz o que chegou (não conta em dobro). Sem internet ou sem conferir (`syncQueda`, `syncEsperaTudo`) nada sobe.
+  Contador novo que os dois aparelhos somam precisa entrar em `JUNTA_SOMA`; número lido de fora pelos dois (Gran, cidade), em `JUNTA_MAIOR`. **Resta:** o sinal cair no meio de um envio, sem o aparelho perceber: esse envio sai de novo
+  sozinho e pode cobrir o que o outro fez na mesma matéria. Teste: `node tests/e2e/dois_aparelhos.cjs` (13 casos).
 - Firebase não aceita `undefined`: apagar a chave em vez de gravar `undefined`.
 - Acervo de questões é salvo à parte (gzip em fatias, `vdn_acervoz`) e **não entra** no registro principal nem no backup.
 - Redesenho por snapshot remoto é agrupado em 1 s (`redesenharComDadosNovos2`).

@@ -13320,6 +13320,8 @@ function gravarCacheLocal(){
 }
 function cacheLocalDescarregar(){
   clearTimeout(cacheLocalTimer);cacheLocalTimer=null;
+  // o que foi mexido e ainda não passou pelo saveFlush entra na mesma cópia, já anotado como "falta subir"
+  if(savePendente){try{saveFlush();}catch(e){}clearTimeout(cacheLocalTimer);cacheLocalTimer=null;}
   if(!cacheLocalSujo)return;
   cacheLocalSujo=false;
   try{gravarCacheLocalAgora();}catch(e){console.warn('cache local:',e);}
@@ -13330,7 +13332,7 @@ function gravarCacheLocalAgora(){
   // Mesmo motivo do payload: o banco tem a sua propria chave de cache, gravada so
   // quando ele muda. Sem isto, cada saveDB copiaria o banco inteiro de novo. Dicas idem.
   const {acervo,provasArquivo,hist,dicas,...semAcervo}=db;
-  const chave=lsKey();
+  const chave=lsKey(),falta=pendParaCopia();
   // Caminho normal: IndexedDB. Guarda o objeto direto (sem serializar), não trava a
   // tela e tem espaço de sobra. A cópia na memória é atualizada na hora pra que um
   // lerCacheLocal() logo em seguida já enxergue o valor novo.
@@ -13341,12 +13343,14 @@ function gravarCacheLocalAgora(){
     // cópia JSON, que descarta o que não serve.
     const direto={...semAcervo};
     if(currentUser&&currentUser.uid)direto._uid=currentUser.uid;
+    if(falta)direto._pend=falta;
     cacheIdbMem=direto;
     idbGravar(chave,direto).then(ok=>{
       if(ok)return true;
       const {acervo:a2,provasArquivo:p2,hist:h2,dicas:d2,...resto}=db;
       const copiaJson=sanitizeForFirebase(resto);
       if(currentUser&&currentUser.uid)copiaJson._uid=currentUser.uid;
+      if(falta)copiaJson._pend=falta;
       cacheIdbMem=copiaJson;
       return idbGravar(chave,copiaJson);
     }).then(ok=>{
@@ -13363,6 +13367,7 @@ function gravarCacheLocalAgora(){
   if(cacheLocalDesligado)return;
   const copia=sanitizeForFirebase(semAcervo);   // já é uma cópia profunda; não mexe no db
   if(currentUser&&currentUser.uid)copia._uid=currentUser.uid;
+  if(falta)copia._pend=falta;
   const txt=JSON.stringify(copia);
   try{
     localStorage.setItem(chave,txt);
@@ -13395,9 +13400,9 @@ function gravarCacheLocalAgora(){
     }
   }catch(e){}
 }
-// O carimbo é só do cache local — nunca pode vazar pro db nem pro Firebase.
+// O carimbo e a lista do que falta subir são só do cache local — nunca podem vazar pro db nem pro Firebase.
 function semCarimbo(d){
-  if(d&&typeof d==='object'&&'_uid' in d){const c={...d};delete c._uid;return c;}
+  if(d&&typeof d==='object'&&('_uid' in d||'_pend' in d)){const c={...d};delete c._uid;delete c._pend;return c;}
   return d;
 }
 // Estado da promoção de vagas vitalícias — lido de um caminho PÚBLICO (promo/lifetime),
@@ -13912,7 +13917,7 @@ async function loadDB(callback){
   if(useLocalFallback||!DB_REF){
     try{
       const saved=lerCacheLocal();
-      if(saved)Object.assign(db,semCarimbo(saved));
+      if(saved){pendAbrir(saved);Object.assign(db,semCarimbo(saved));}
     }catch(e){}
     applyDefaults();
     firebaseReady=true;
@@ -13940,7 +13945,7 @@ async function loadDB(callback){
     const limpo=semCarimbo(localCedo);
     // O retrato do que o servidor tem sai da cópia como ela foi lida, ANTES de o app mexer
     // em qualquer coisa — é contra ele que a próxima gravação descobre o que mudou.
-    try{baseLocal=syncMapaDe(limpo,false);}catch(e){baseLocal=null;}
+    try{pendAbrir(localCedo);}catch(e){baseLocal=null;}
     if(baseLocal){
       lmLocalNoBoot=localCedo.lastModified;
       Object.assign(db,limpo);
@@ -13955,6 +13960,8 @@ async function loadDB(callback){
   // Monitorar conectividade (compat)
   if(connectedRef){
     connectedRef.on('value',(snap)=>{
+      if(snap.val()===true){syncConectado=true;if(syncQueda)syncConferirVolta();}
+      else{if(syncConectado)syncAbrirQueda();syncConectado=false;}
       if(!firebaseReady&&msg){
         msg.textContent=snap.val()===true?'Conectado! Carregando dados...':'Aguardando conexão...';
       }
@@ -13998,7 +14005,7 @@ async function loadDB(callback){
   vigiasDesligar();
   DB_REF.on('value',(snapshot)=>{
     frzSnapEm=Date.now();
-    if(isSaving&&firebaseReady){
+    if(isSaving&&firebaseReady&&!syncEsperaTudo){
       // Só descarta o eco da PRÓPRIA gravação; uma atualização de outro aparelho passa.
       let vv;try{vv=snapshot.child('lastModified').val();}catch(e){}
       if(vv===undefined||vv===null||lmsEnviados.has(vv)||vv===db.lastModified){isSaving=false;return;}
@@ -14009,7 +14016,9 @@ async function loadDB(callback){
     const prevLastPayment=db.lastPaymentAt;
     const prevAccountEmail=db.accountEmail;
     const data=snapshot.val();
-    const somaLocal=firebaseReady?estatDeltas():null;   // o que ESTE aparelho estudou e ainda não subiu (antes de trocar syncBase)
+    // Os dois aparelhos podem ter mexido: com o último ponto em comum em mãos, junta em vez de escolher um (v393)
+    const baseJunta=data?(firebaseReady?(syncTemMeu()?syncBase:null):(abriuCedo&&pendConhecido?pendResolver(pendAplicadoAte(data)):null)):null;
+    const somaLocal=firebaseReady&&!baseJunta?estatDeltas():null;   // o que ESTE aparelho estudou e ainda não subiu (antes de trocar syncBase)
     syncBase=data?syncMapa(data):null;   // o que o servidor tem agora: base do próximo "só o que mudou"
     guardarPlanoDoServidor(data);   // fonte da verdade do plano, antes de db ser tocado
     // Se o celular ficou estudando OFFLINE numa sessão anterior (sem internet
@@ -14018,8 +14027,11 @@ async function loadDB(callback){
     // conectado, esse primeiro snapshot do Firebase traz o valor ANTIGO (de antes de
     // você ter ficado offline) — sem essa checagem, ele sobrescreveria e perderia o
     // tempo estudado offline. Só faz sentido comparar no primeiro load da sessão.
-    let usedLocalOverride=false;
-    if(data){
+    let usedLocalOverride=false,juntouMeu=false;
+    if(baseJunta){
+      juntouMeu=juntarComServidor(baseJunta,data);
+      pendSeg={};nuvemPendente=false;
+    }else if(data){
       if(!firebaseReady){
         try{
           const local=lerCacheLocal();
@@ -14085,6 +14097,9 @@ async function loadDB(callback){
     const primeiraLeituraVeioVazia=!data&&!wasReady;
     applyDefaults();
     applyOrigemStarterDeck();
+    if(syncQueda&&data&&!lmsEnviados.has(data.lastModified))syncQueda.viu=true;
+    syncEsperaTudo=false;
+    if(juntouMeu)saveDB();
     // A versão local venceu o conflito — empurra ela de volta pro Firebase, senão o
     // servidor continua com o dado velho até a próxima alteração qualquer.
     if(usedLocalOverride){
@@ -14132,6 +14147,7 @@ async function loadDB(callback){
     }
   },(error)=>{
     clearTimeout(safetyTimer);
+    syncEsperaTudo=false;
     console.error('Firebase error:',error);
     if(abriuCedo&&!firebaseReady){
       // A tela está aberta com a cópia local; o servidor recusou a leitura. Continua como
@@ -14193,6 +14209,7 @@ function vigiasDesligar(){
 // uma aba esquecida aberta não fica baixando o registro a cada questão respondida no celular.
 function irAoVivo(){
   if(ouvinteCompletoLigado||!ligarOuvinteCompleto)return;
+  syncEsperaTudo=true;   // até o registro chegar, nada sobe: subiria por cima do que o outro aparelho fez
   // Não envia antes: o primeiro registro do servidor entra e o que é daqui é SOMADO por cima (estatDeltas).
   if(document.hidden){aoVivoPendente=true;return;}
   aoVivoPendente=false;
@@ -14203,7 +14220,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v392';
+const APP_VERSION='v393';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -14227,7 +14244,11 @@ async function syncRevalidar(motivo){
   syncRevalidando=true;
   try{
     if(motivo==='online'||((motivo==='visivel'||motivo==='pageshow')&&Date.now()-syncEscondidoEm>15000)){
+      // Um envio que já chegou lá mas ainda não teve resposta seria mandado de novo ao reconectar: dá 3 s para a resposta.
+      syncAbrirQueda();
+      for(let i=0;i<12&&nuvemEnvios>0;i++)await new Promise(r=>setTimeout(r,250));
       try{firebaseDB.goOffline();firebaseDB.goOnline();}catch(e){}
+      setTimeout(syncConferirVolta,1500);
     }
     const r=userRef('vdn_v1/lastModified');
     const v=r?await noLerComTimeout(r,8000):undefined;
@@ -14245,9 +14266,13 @@ async function syncRevalidar(motivo){
           if(so)syncGuardarVistos(so);
           // não envia antes (enviaria os números absolutos deste aparelho por cima do que o outro estudou):
           // soma o que é daqui por cima do que veio do servidor
-          const somaLocal=estatDeltas();
-          Object.assign(db,data);syncBase=syncMapa(data);applyDefaults();applyPlanGating();
-          estatAplicarDeltas(somaLocal);
+          const base=syncTemMeu()?syncBase:null,somaLocal=base?null:estatDeltas();
+          let meu=false;
+          if(base){guardarPlanoDoServidor(data);meu=juntarComServidor(base,data);pendSeg={};nuvemPendente=false;}
+          else Object.assign(db,data);
+          syncBase=syncMapa(data);applyDefaults();applyPlanGating();
+          if(syncQueda)syncQueda.viu=true;
+          if(meu)saveDB();else estatAplicarDeltas(somaLocal);
           try{gravarCacheLocal();}catch(e){}
           redesenharComDadosNovos2();
           toast('☁️ Atualizado com o que você estudou em outro aparelho','var(--green)');
@@ -14282,15 +14307,16 @@ setInterval(()=>{if(!document.hidden)syncRevalidar('ciclo');},90000);
 function aoVerLM(v,overlay,msg){
   if(ouvinteCompletoLigado)return;
   if(!servidorVisto){
-    if(typeof v==='number'&&v===lmLocalNoBoot){
-      // O servidor tem exatamente o que esta cópia tem: nada a baixar.
+    if(typeof v==='number'&&pendSoFaltaEu(v)){
+      // O servidor tem exatamente o que esta cópia tem, ou só falta o que este aparelho fez sem internet: nada a baixar.
       servidorVisto=true;firebaseReady=true;
-      syncBase=baseLocal;baseLocal=null;
+      if(syncTemMeu()){syncAbrirQueda();setTimeout(syncConferirVolta,0);}   // antes de subir, confere se outro aparelho gravou
+      syncBase=pendConhecido?pendResolver(pendMandou(v)?v:0):baseLocal;baseLocal=null;
       lmAnotarEnviado(v);
       maybeBackupDB();
       backupCheckInicial();
       planoConferirNoServidor();
-      if(nuvemPendente||savePendente){nuvemPendente=false;savePendente=true;saveFlush();}
+      if(!syncQueda)syncSoltar();
       return;
     }
     // Diferente: o ouvinte completo baixa o registro e decide quem vence. Se o servidor é o
@@ -14697,26 +14723,32 @@ function saveFlush(){
     console.warn('Falha ao salvar a cópia local (localStorage):',e);
     warnSyncIssue('⚠️ Não consegui gravar a cópia offline deste aparelho. Seus dados continuam sendo salvos na nuvem.');
   }
-  if(useLocalFallback||!DB_REF)return;
+  if(useLocalFallback||!DB_REF){try{if(baseLocal)pendSegurar(baseLocal);}catch(e){}return;}
   // Abriu pela cópia local e o servidor ainda não respondeu: a cópia deste aparelho já foi
   // gravada aí em cima; a nuvem espera. Subir agora seria gravar por cima do servidor sem
   // saber o que ele tem (outro aparelho pode ter estudado depois).
   // Vale para toda abertura (v391): quem não viu o servidor nunca grava nele.
-  if(!servidorVisto){nuvemPendente=true;return;}
+  if(!servidorVisto){nuvemPendente=true;try{pendSegurar(baseLocal);}catch(e){}return;}
+  // Sem internet, ou ainda sem saber se outro aparelho gravou: guarda aqui e sobe depois de conferir (v393).
+  if(syncBase&&(syncQueda||syncEsperaTudo||navigator.onLine===false)){
+    if(!syncQueda&&!syncEsperaTudo)syncAbrirQueda();
+    nuvemPendente=true;isSaving=false;pendSegurar(syncBase);return;
+  }
   try{
     nuvemEnvios++;
     syncGravarDoDb().then(()=>{nuvemEnvios--;nuvemUltimoOk=Date.now();}).catch(e=>{
       nuvemEnvios=Math.max(0,nuvemEnvios-1);
       console.warn('Firebase save error:',e);
       isSaving=false;
-      syncBase=null;   // na próxima, manda tudo de novo (set), como antes
+      pendRecusado();   // volta a constar como "falta subir": vai de novo na próxima gravação
       warnSyncIssue('⚠️ Não foi possível salvar na nuvem agora. Seus dados estão seguros neste dispositivo.');
     });
   }catch(e){
     // montar o retrato (ou o .set em si) pode lançar de forma síncrona — sem esse
     // try/catch isso derrubava a página inteira com o aviso genérico de "algo deu errado".
+    nuvemEnvios=Math.max(0,nuvemEnvios-1);
     console.warn('Falha síncrona ao preparar salvamento na nuvem:',e);
-    isSaving=false;
+    isSaving=false;try{pendRecusado();}catch(x){}
     warnSyncIssue('⚠️ Não foi possível salvar na nuvem agora. Seus dados estão seguros neste dispositivo.');
   }
 }
@@ -15870,7 +15902,7 @@ async function syncPainelBaixar(){
   let antes=null,ids=tmIdsAjustes();
   try{antes=JSON.parse(JSON.stringify(estatRetratoParaJuntar()));}catch(e){}
   const minAntes=+db.lifetimeSeconds||0;
-  Object.assign(db,data);syncBase=syncMapa(data);
+  Object.assign(db,data);syncBase=syncMapa(data);pendSeg={};nuvemPendente=false;
   // só mescla pelo maior se a nuvem não tiver ajuste manual que este aparelho ainda não viu
   if(antes&&!tmAjustesNovos(ids,data)){try{estatJuntar(antes);}catch(e){}}
   applyDefaults();applyPlanGating();
@@ -15882,7 +15914,7 @@ async function syncPainelBaixar(){
 }
 function syncPainelEnviar(){
   if(!confirm('Enviar os dados DESTE aparelho para a nuvem? O que a nuvem tem agora será substituído (o outro aparelho passa a receber isto).'))return;
-  syncBase=null;saveDB();saveFlush();closeModal();
+  syncBase=null;pendEnv={};pendSeg={};saveDB();saveFlush();closeModal();
   toast('☁️ Enviando os dados deste aparelho para a nuvem…','var(--green)');
 }
 
@@ -19069,6 +19101,9 @@ function syncSomaOuValor(k,c,antesJson,novoJson){
   }catch(e){return JSON.parse(novoJson);}
 }
 function syncGravarDoDb(){
+  // Junto com o estudo vai "este aparelho já mandou até aqui": se a resposta se perder, na volta dá para saber o que chegou.
+  const lm=+db.lastModified||0;
+  if(lm&&syncBase)db.syncEnv=Object.assign({},db.syncEnv,{[SYNC_DEVICE_ID]:lm});
   const novo=syncMapaDoDb();
   if(novo.lastModified&&!novo.lastModified.o){try{lmAnotarEnviado(JSON.parse(novo.lastModified.s));}catch(e){}}
   if(!syncBase){
@@ -19087,9 +19122,279 @@ function syncGravarDoDb(){
     }else if(n.o!==b.o||n.s!==b.s)up[k]=(!n.o&&!b.o)?syncSomaOuValor(k,null,b.s,n.s):syncValorDe(n);
   });
   Object.keys(base).forEach(k=>{if(!(k in novo))up[k]=null;});
-  syncBase=novo;
+  syncBase=novo;pendSeg={};
   if(!Object.keys(up).length){isSaving=false;return Promise.resolve();}   // nada mudou: nada sobe
-  return DB_REF.update(up).then(syncCarimbar);
+  pendEnviado(Object.keys(up),base,novo,lm);
+  return DB_REF.update(up).then(()=>{pendConfirmado(lm);syncCarimbar();});
+}
+
+// ===== DOIS APARELHOS, UM DELES SEM INTERNET (v393) =====
+// Antes, quem voltava da falta de internet ou trocava tudo pelo que estava na nuvem, ou gravava a matéria inteira
+// por cima dela: tópicos, revisões, cartões e Roteiro de um dos dois sumiam. Agora a cópia local guarda, para cada
+// pedaço ainda não confirmado, o que havia ANTES dele (o último ponto em comum). Com isso dá para saber o que cada
+// aparelho mudou e juntar os dois.
+//  pendEnv  {caminho:{b:antes, e:[[lastModified, valor],...]}}  mandado, sem resposta ainda
+//  pendSeg  {caminho:{b:antes}}                                 nem mandado (sem internet)
+// Caminho é 'campo' ou 'campo/filho', os mesmos do syncGravarDoDb; o valor é o texto (ou a entrada inteira, em 'campo').
+var pendEnv={},pendSeg={},pendConhecido=false,pendCheio=null;
+var syncConectado=false,syncQueda=null,syncEsperaTudo=false,syncConferindo=false;
+function pendTem(o){for(const k in o)return true;return false;}
+function pendValor(m,p){
+  const i=p.indexOf('/');if(i<0)return m[p]||null;
+  const e=m[p.slice(0,i)],v=e&&e.o?e.ch[p.slice(i+1)]:undefined;return v===undefined?null:v;
+}
+// devolve um retrato novo com os valores de lista trocados; o original não muda
+function pendTrocar(m,lista){
+  const r={...m},soltos=new Set();
+  Object.keys(lista).sort((a,b)=>a.includes('/')-b.includes('/')).forEach(p=>{
+    const v=lista[p],i=p.indexOf('/');
+    if(i<0){soltos.delete(p);if(v===null)delete r[p];else r[p]=v;return;}
+    const k=p.slice(0,i),c=p.slice(i+1);
+    if(!r[k]||!r[k].o){if(v===null)return;r[k]={o:1,ch:{}};soltos.add(k);}
+    if(!soltos.has(k)){r[k]={o:1,ch:{...r[k].ch}};soltos.add(k);}
+    if(v===null)delete r[k].ch[c];else r[k].ch[c]=v;
+  });
+  return r;
+}
+function pendParaCopia(){
+  if(!pendConhecido&&!servidorVisto)return null;   // cópia de versão antiga: ainda não se sabe o que falta
+  return {v:1,env:{...pendEnv},seg:{...pendSeg}};
+}
+// Ao abrir pela cópia local: baseLocal = o que este aparelho já tinha mandado (o que falta fica de fora).
+function pendAbrir(copia){
+  const pe=copia&&copia._pend;
+  pendConhecido=!!(pe&&pe.v);pendEnv=pendConhecido&&pe.env||{};pendSeg=pendConhecido&&pe.seg||{};
+  pendCheio=syncMapaDe(semCarimbo(copia),false);
+  const l={};Object.keys(pendSeg).forEach(p=>{l[p]=pendSeg[p].b;});
+  baseLocal=pendTrocar(pendCheio,l);
+}
+function pendSegurar(base){
+  if(!base)return;
+  const novo=syncMapaDoDb(),seg={},por=p=>{seg[p]={b:pendValor(base,p)};};
+  new Set([...Object.keys(novo),...Object.keys(base)]).forEach(k=>{
+    const b=base[k],n=novo[k];
+    if(b&&n&&b.o&&n.o){
+      Object.keys(n.ch).forEach(c=>{if(b.ch[c]!==n.ch[c])por(k+'/'+c);});
+      Object.keys(b.ch).forEach(c=>{if(!(c in n.ch))por(k+'/'+c);});
+    }else if(!b||!n||b.o!==n.o||b.s!==n.s)por(k);
+  });
+  pendSeg=seg;
+}
+function pendEnviado(caminhos,base,novo,lm){
+  caminhos.forEach(p=>{
+    const i=p.indexOf('/'),pai=i>0?p.slice(0,i):'';
+    if(pai&&pendEnv[pai])p=pai;   // o campo inteiro já está a caminho: o filho vai anotado nele
+    const x=pendEnv[p]=pendEnv[p]||{b:pendValor(base,p),e:[]};
+    if(!x.e.length||x.e[x.e.length-1][0]!==lm)x.e.push([lm,pendValor(novo,p)]);
+  });
+}
+// tudo o que foi mandado até 'lm' está no servidor
+function pendConfirmado(lm){
+  Object.keys(pendEnv).forEach(p=>{
+    const x=pendEnv[p];let i=0;
+    while(i<x.e.length&&x.e[i][0]<=lm){x.b=x.e[i][1];i++;}
+    if(i)x.e.splice(0,i);
+    if(!x.e.length)delete pendEnv[p];
+  });
+}
+function pendRecusado(){
+  if(!syncBase)return;
+  const l={};Object.keys(pendEnv).forEach(p=>{l[p]=pendEnv[p].b;});
+  syncBase=pendTrocar(syncBase,l);pendEnv={};
+  pendSegurar(syncBase);nuvemPendente=true;cacheLocalSujo=true;
+}
+// O que o servidor tinha deste aparelho, sabendo até qual envio (aplicado) chegou lá.
+function pendResolver(aplicado){
+  let r;
+  if(aplicado>=lmLocalNoBoot)r=pendCheio;
+  else{
+    pendConfirmado(aplicado);
+    const l={};Object.keys(pendEnv).forEach(p=>{l[p]=pendEnv[p].b;});
+    r=pendTrocar(baseLocal,l);
+    // confirmado, mas remexido depois sem internet: a base é o valor confirmado, que baseLocal já traz
+  }
+  pendEnv={};pendCheio=null;
+  return r;
+}
+function pendMandou(v){
+  if(v===lmLocalNoBoot)return true;
+  const x=pendEnv.lastModified;
+  return !!(x&&x.e.some(e=>e[0]===v));
+}
+function pendAplicadoAte(data){
+  const s=+((data.syncEnv||{})[SYNC_DEVICE_ID])||0,v=+data.lastModified||0;
+  return Math.max(s,pendMandou(v)?v:0);
+}
+// v é o lastModified do servidor. Se é um que este aparelho mandou, ou o último que ele tinha visto, ninguém gravou depois.
+function pendSoFaltaEu(v){
+  if(pendMandou(v))return true;
+  if(!pendConhecido)return false;
+  const x=pendEnv.lastModified||pendSeg.lastModified;
+  return !!(x&&x.b&&x.b.s===String(v));
+}
+function syncTemMeu(){return savePendente||nuvemPendente||pendTem(pendSeg)||(!servidorVisto&&pendTem(pendEnv));}
+
+// ----- Segurar o envio até conferir -----
+// Cada matéria sobe inteira. Quem ficou sem internet precisa ver o que o outro fez antes de mandar a sua.
+function syncAbrirQueda(){
+  if(!syncQueda)syncQueda={car:syncLerVistos(),em:0,viu:false};
+}
+async function syncConferirVolta(){
+  if(!syncQueda||syncConferindo||!servidorVisto||useLocalFallback)return;
+  syncConferindo=true;
+  const q=syncQueda;let depois=0;
+  try{
+    // Nó que ninguém ouve: a resposta só pode vir do servidor (o que já é ouvido sairia da memória, mesmo sem internet)
+    const r=userRef('vdn_ping');
+    if(!r||(await noLerComTimeout(r,8000))===undefined){depois=syncConectado?5000:0;return;}
+    if(syncEsperaTudo){depois=2000;return;}
+    if(!q.em)q.em=Date.now();
+    const o=syncCarimbosAtuais;
+    const outro=!o||Object.keys(o).some(id=>id!==SYNC_DEVICE_ID&&o[id]!==q.car[id]);
+    if(outro&&!q.viu){
+      if(!ouvinteCompletoLigado){irAoVivo();depois=2000;return;}
+      if(Date.now()-q.em<30000){depois=1000;return;}   // o ouvinte está trazendo; passados 30 s, não há novidade a caminho
+    }
+    if(navigator.onLine===false)return;
+    syncQueda=null;syncSoltar();
+  }catch(e){depois=5000;}
+  finally{syncConferindo=false;if(depois)setTimeout(syncConferirVolta,depois);}
+}
+function syncSoltar(){
+  if(!(nuvemPendente||savePendente||pendTem(pendSeg)))return;
+  nuvemPendente=false;savePendente=true;saveFlush();
+}
+window.addEventListener('offline',()=>{if(servidorVisto)syncAbrirQueda();});
+window.addEventListener('online',()=>setTimeout(syncConferirVolta,6000));
+setInterval(()=>{if(syncQueda&&!document.hidden)syncConferirVolta();},20000);
+
+// ----- Juntar: o que era, o que mudou aqui, o que mudou lá -----
+// Só um lado mudou: vale ele. Os dois mudaram: contador soma as duas partes, lista junta, "feito" vence "não feito",
+// apagar perde para mudar. O que não dá para juntar (um texto reescrito nos dois) fica com quem mexeu por último.
+const JUNTA_SOMA=new Set(['lifetimeSeconds','xp','totalSessionsCount','kingdomSeconds','subTotalSeconds','sessions','topicSeconds','times','revsCompletedPerDay','redacoesPerDay',
+  'fcCreatedTotal','fcAIGeneratedTotal','redacoesCreatedTotal','subtopicsCreatedTotal','simSessionsCount','simGeralSessionsCount']);
+const JUNTA_MAIOR=new Set(['longestStreak','longestSingleSessionSec','fcCurrentStreak','fcLongestStreak','statLog','granDias','jogoQ','jogoDias','granMao','jogo','fcXpToday','provaSeq','streakXpMilestone']);
+// O Firebase não guarda vazio nem null, muda a ordem das chaves e devolve {0:..,1:..} como lista: para comparar, tudo no mesmo formato.
+function jCanon(v){
+  if(v===undefined||v===null)return undefined;
+  if(typeof v!=='object')return JSON.stringify(v);
+  const p=[];Object.keys(v).sort().forEach(k=>{const t=jCanon(v[k]);if(t!==undefined)p.push(JSON.stringify(k)+':'+t);});
+  return p.length?'{'+p.join(',')+'}':undefined;
+}
+const jIgual=(a,b)=>a===b||jCanon(a)===jCanon(b);
+const jLer=t=>t===undefined?undefined:JSON.parse(t);
+const jTxtIgual=(a,b)=>a===b||jIgual(jLer(a),jLer(b));
+const jObj=v=>!!v&&typeof v==='object';
+function jSoma(c){
+  const r=c[0],u=c[c.length-1];
+  return JUNTA_SOMA.has(r)||(r==='roteiro'&&c[1]==='g')||(r==='gran'&&c[1]==='m')||(r==='flashcards'&&(u==='acertos'||u==='erros'));
+}
+function juntarValor(c,b,m,s,pref){
+  if(m===null)m=undefined;if(s===null)s=undefined;if(b===null)b=undefined;
+  if(jIgual(m,b))return s;
+  if(jIgual(s,b))return m;
+  if(jSoma(c)&&(typeof m==='number'||typeof s==='number')){
+    const n=x=>+x||0;return Math.max(0,n(m)+n(s)-n(b));
+  }
+  if(m===undefined)return s;
+  if(s===undefined)return m;
+  if(!jObj(m)&&!jObj(s)){
+    if(m===s)return m;
+    if(typeof m==='boolean'||typeof s==='boolean')return m===true||s===true?true:(pref==='m'?m:s);
+    if(typeof m==='number'&&typeof s==='number'&&(JUNTA_MAIOR.has(c[0])||(m>1e11&&s>1e11)))return Math.max(m,s);
+    return pref==='m'?m:s;
+  }
+  if(!jObj(m)||!jObj(s))return pref==='m'?m:s;
+  if(c[0]==='flashcards'&&c.length===2)pref=String(m.ultimaRevisao||'')>=String(s.ultimaRevisao||'')?'m':'s';
+  const u=c[c.length-1];
+  if(u==='sm2')return pref==='m'?m:s;   // as contas da revisão só valem juntas
+  if(!jSoma(c)&&c[0]!=='fcReviewLog'&&jIgual(m,s))return m;   // no diário dos cartões, duas linhas iguais são dois cartões
+  if(c[0]==='revisions'&&c.length===2)return juntarRevisoes(b,m,s,pref);
+  if(Array.isArray(m)&&Array.isArray(s))return juntarLista(c,Array.isArray(b)?b:[],m,s,pref);
+  const r={},bb=jObj(b)?b:{};
+  new Set([...Object.keys(s),...Object.keys(m)]).forEach(k=>{
+    const v=juntarValor([...c,k],bb[k],m[k],s[k],pref);if(v!==undefined)r[k]=v;
+  });
+  return r;
+}
+// Escada de revisões do mesmo tópico: vale a que andou mais.
+function juntarRevisoes(b,m,s,pref){
+  const L=x=>(Array.isArray(x)?x:Object.values(x)).filter(Boolean),f=x=>L(x).filter(r=>r.completed).length;
+  const d=f(m)-f(s)||L(m).length-L(s).length;
+  return d>0?m:d<0?s:pref==='m'?m:s;
+}
+function juntarLista(c,b,m,s,pref){
+  const ids=l=>{const o=new Map();for(const x of l){if(!jObj(x)||x.id===undefined||x.id===null||o.has(x.id))return null;o.set(x.id,x);}return o;};
+  const B=ids(b.filter(Boolean)),M=ids(m.filter(Boolean)),S=ids(s.filter(Boolean));
+  if(B&&M&&S){
+    const ordem=(X,Y)=>{const comum=[...X.keys()].filter(i=>Y.has(i));return comum.join('|')!==[...Y.keys()].filter(i=>X.has(i)).join('|');};
+    const [P,O]=ordem(M,B)&&!ordem(S,B)?[M,S]:[S,M],lista=[...P.keys()];
+    let ant=null;[...O.keys()].forEach(i=>{if(!P.has(i))lista.splice(ant===null?0:lista.indexOf(ant)+1,0,i);ant=i;});
+    return lista.map(i=>juntarValor([...c,i],B.get(i),M.get(i),S.get(i),pref)).filter(x=>x!==undefined);
+  }
+  if([b,m,s].every(l=>l.every(x=>typeof x==='number'))&&m.length===s.length)
+    return m.map((x,i)=>juntarValor([...c,i],b[i],x,s[i],pref));
+  // sem id (diários, textos soltos): o que está lá, mais o que entrou aqui, menos o que saiu daqui
+  const conta=l=>{const o=new Map();l.forEach(x=>{const t=jCanon(x);o.set(t,(o.get(t)||0)+1);});return o;};
+  const cb=conta(b),cm=conta(m),r=[],sai=new Map();
+  cb.forEach((n,t)=>{const d=n-(cm.get(t)||0);if(d>0)sai.set(t,d);});
+  s.forEach(x=>{const t=jCanon(x),d=sai.get(t)||0;if(d>0){sai.set(t,d-1);return;}r.push(x);});
+  const texto=[...m,...s].every(x=>typeof x==='string'),ja=new Set(texto?r:[]);
+  m.forEach(x=>{const t=jCanon(x),n=cb.get(t)||0;if(n>0){cb.set(t,n-1);return;}if(!texto||!ja.has(x))r.push(x);});
+  return r;
+}
+// Questões do dia = lançadas à mão + Gran + cidade. O Gran e a cidade são lidos pelos dois aparelhos (vale o maior);
+// só a parte lançada à mão se soma.
+function juntarQuestoes(b,m,s){
+  const de=x=>{const L=k=>{const e=x[k];return e?syncValorDe(e):{};};const q=L('questoesPorDia'),g=(L('gran')||{}).c||{},j=L('jogoQ');
+    return d=>{const y=q[d]||{},G=g[d]||[0,0],J=j[d]||{};return[(y.n||0)-(G[0]||0)-(J.n||0),(y.c||0)-(G[1]||0)-(J.c||0),y.x||0];};};
+  const dias=x=>x.questoesPorDia&&x.questoesPorDia.o?x.questoesPorDia.ch:{};
+  const B=dias(b),M=dias(m),S=dias(s),l=Object.keys(M).filter(d=>S[d]!==undefined&&!jTxtIgual(M[d],B[d])&&!jTxtIgual(S[d],B[d]));
+  if(!l.length)return ()=>{};
+  const fb=de(b),fm=de(m),fs=de(s),mao={};
+  l.forEach(d=>{const x=fb(d),y=fm(d),z=fs(d);mao[d]=[0,1,2].map(i=>y[i]+z[i]-x[i]);});
+  return ()=>l.forEach(d=>{
+    const J=(db.jogoQ||{})[d]||{},G=((db.gran||{}).c||{})[d]||[0,0],h=mao[d];
+    const n=Math.max(0,h[0]+(G[0]||0)+(J.n||0)),c=Math.min(n,Math.max(0,h[1]+(G[1]||0)+(J.c||0)));
+    db.questoesPorDia[d]={n,c,x:(J.n||G[0])?n-c:Math.max(0,h[2])};
+    try{if(granLigado())granCreditar(d);}catch(e){}
+  });
+}
+// Põe no db o que veio do servidor junto com o que é deste aparelho. Devolve true se sobrou algo daqui para subir.
+function juntarComServidor(base,data){
+  const meu=syncMapaDe(db,false),serv=syncMapa(data);
+  const pref=(+db.lastModified||0)>=(+data.lastModified||0)?'m':'s';
+  const questoes=juntarQuestoes(base,meu,serv);let ficou=false;
+  const um=(c,bt,mt,st,vs)=>{   // devolve [mexer?, valor]
+    if(jTxtIgual(mt,bt))return st===undefined&&jCanon(jLer(bt))===undefined?[false]:[true,vs];
+    if(jTxtIgual(st,bt)){ficou=true;return[false];}
+    const v=juntarValor(c,jLer(bt),jLer(mt),jLer(st),pref);
+    if(!jIgual(v,vs))ficou=true;
+    return[true,v];
+  };
+  const mapa=e=>!e||e.o||e.s==='[]'||e.s==='null',ch=e=>e&&e.o?e.ch:{},txt=e=>!e?undefined:e.o?JSON.stringify(syncValorDe(e)):e.s;
+  new Set([...Object.keys(meu),...Object.keys(data)]).forEach(k=>{
+    if(SYNC_FORA.has(k)||CAMPOS_PLANO.includes(k)||k==='lastModified'||k==='syncEnv'){if(k in data)db[k]=data[k];return;}
+    const b=base[k],m=meu[k],s=serv[k];
+    if(((m&&m.o)||(s&&s.o))&&mapa(b)&&mapa(m)&&mapa(s)){
+      const cb=ch(b),cm=ch(m),cs=ch(s);
+      if(!jObj(db[k])||Array.isArray(db[k]))db[k]={};
+      new Set([...Object.keys(cm),...Object.keys(cs),...Object.keys(cb)]).forEach(c=>{
+        const [mexe,v]=um([k,c],cb[c],cm[c],cs[c],s&&s.o?data[k][c]:undefined);
+        if(mexe){if(v===undefined)delete db[k][c];else db[k][c]=v;}
+      });
+      return;
+    }
+    const [mexe,v]=um([k],txt(b),txt(m),txt(s),data[k]);
+    if(mexe&&v!==undefined)db[k]=v;
+    else if(mexe&&Array.isArray(db[k]))db[k]=[];   // o outro aparelho esvaziou a lista (no Firebase, lista vazia não existe)
+  });
+  Object.values(db.jogoQ||{}).forEach(r=>{   // total do dia da cidade = soma dos temas já juntos
+    if(!r||(!r.t&&!r.b))return;let n=0,c=0;
+    ['t','b'].forEach(p=>Object.values(r[p]||{}).forEach(x=>{if(x){n+=x[0]||0;c+=x[1]||0;}}));r.n=n;r.c=c;
+  });
+  questoes();
+  return ficou;
 }
 // Carimbo POR APARELHO. O lastModified do registro é sobrescrito por quem gravou por último,
 // então se o iPad gravava depois do PC, o carimbo do servidor virava o do iPad e escondia o
