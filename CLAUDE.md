@@ -219,6 +219,11 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
 - Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.
 
+## Caramelo do Plantão e SUSana (v395, teste)
+- Personagens com voz em `app/plantao/`: `figuras.js` (desenho em SVG, com a boca separada), `conteudo.json` (casos, itens e falas), `audio/` e `falas.json` (duração e abertura da boca, 25 por segundo).
+  Botão no topo de Questões, só com `isAdmin()`. Baixa ao abrir e não entra nas estatísticas. Fala mudou: regravar o áudio e refazer o `falas.json` (roteiro e vozes em `personagens/vozes/`, nos arquivos do projeto).
+- Sem logotipo do SUS e sem lembrar o Tenente Brutus (boina, farda). Item novo só com lei conferida.
+
 ## Desempenho (medido, iPad ≈ 4x mais lento)
 - Maiores custos: `renderFlashcardsScreen` (~530 ms com 6000 cards), `renderDashboard` (~250 ms), `structuredClone` do banco.
 - Contagem de flashcards vencidos é memoizada (`fcVencidosContagemCalc`).

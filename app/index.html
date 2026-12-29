@@ -14221,7 +14221,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v394';
+const APP_VERSION='v395';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -16833,6 +16833,15 @@ function granPassosHTML(){
     <li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>gran-vale</b> que você extraiu.</li>
     <li><a href="https://questoes.grancursosonline.com.br/aluno/dashboard" target="_blank" rel="noopener">Abra o Gran ↗</a>, espere um minuto e recarregue esta página.</li></ol></div>`;
 }
+// Teste do Caramelo e da SUSana (pasta app/plantao), só na conta do dono: baixa ao abrir, para não pesar em ninguém
+async function plantaoAbrir(){
+  if(!isAdmin())return;
+  try{
+    if(!window.PlantaoAbrir)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='plantao/plantao.js?v='+APP_VERSION;e.onload=ok;e.onerror=no;document.head.appendChild(e);});
+    await window.PlantaoAbrir(APP_VERSION);
+  }catch(e){toast('Não consegui abrir o teste. Confira a internet e tente de novo.','var(--red)');}
+}
+function plantaoCartaoHTML(){return isAdmin()?`<section class="p3-cx q-banco"><div><h3>🐕🦜 Plantão da Confusão</h3><p class="q-m">Teste do Caramelo e da SUSana, com voz. Só você vê.</p></div><div class="q-bts"><button type="button" class="btn btn-sm btn-primary" onclick="plantaoAbrir()">Abrir o teste</button></div></section>`:'';}
 function renderQuestoesScreen(){
   const el=document.getElementById('questoes-content');if(!el)return;
   const T=todayStr(),lig=granLigado(),o30=granPeriodo(30),o45=granPeriodo(45);
@@ -16848,7 +16857,7 @@ function renderQuestoesScreen(){
   // o banco carrega à parte: a tela abre já, e o número entra quando ele chegar
   if(!ACERVO_PRONTO)acervoCarregarJa().then(()=>{if(document.getElementById('screen-questoes').classList.contains('active'))renderQuestoesScreen();}).catch(()=>{});
   const cel=innerWidth<=700;
-  el.innerHTML=`${lig||cel?'':granPassosHTML()}
+  el.innerHTML=`${plantaoCartaoHTML()}${lig||cel?'':granPassosHTML()}
     <section class="q-topo"><div class="q-nums">${num(h1,'hoje')}${num(h7,'em 7 dias')}${num(h30,'em 30 dias')}</div>
       <div class="q-ir"><a class="p3-ag-btn" href="https://questoes.grancursosonline.com.br/aluno/filtro/concursos" target="_blank" rel="noopener">▶ FAZER QUESTÕES</a>
       ${jogoDoDia(T)[0]?`<span>Hoje, ${jogoDoDia(T)[0].toLocaleString('pt-BR')} na Cidade 3D</span>`:''}
