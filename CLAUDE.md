@@ -206,6 +206,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   injetados na abertura por `cidade.html` (`novidades()`) e pelo app (`e3Dario`), fora do arquivo do jogo. **Mudou uma norma: editar o JSON e publicar o site; não remontar a cidade nem trocar arquivo na loja.** Avisa também na aula e nas questões,
   e `corrige` troca texto velho da aula. Só o que foi conferido em fonte oficial. Também acrescenta cartão e questão no fim do tema e pode valer só para uma cidade (Portaria Anvisa 80/2026: tema 504, só na HU, 8.104 questões).
 - **Cidade no celular (28/12/2026):** segundo bloco de `novidades/dario.js`, só até 600 px (ou deitado): aula só com o texto e fluxograma em tela cheia por um botão. iPad e computador não mudam. Ver o `LEIA-ME.md` de lá.
+  Cartão novo abre sempre no texto, e o terceiro bloco mostra a frase inteira nos quadros do fluxograma (29/12/2026): o jogo cortava um terço dos cartões.
 - **Visual de `cidades.html` (27/12/2026, aprovado):** cartaz de rua em tons calmos (creme `--sol`, rosa, verde, azul), letra Archivo estreita, contorno grosso e sombra dura. Vale também para `index.html`
   ("a cidade ficou mais bonita que a página inicial"); o relevo animado do topo saiu. Amarelo forte foi recusado.
   **Site claro (pedido dela no mesmo dia):** as outras páginas públicas usam as mesmas cores (creme, branco, azul, verde), com letra Oxanium. Os nomes das variáveis ficaram os antigos (`--ambar` = azul de destaque, `--gelo` = verde).
