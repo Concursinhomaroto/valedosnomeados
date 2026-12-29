@@ -219,9 +219,11 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
 - Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.
 
-## Caramelo do Plantão e SUSana (v395, teste)
-- Personagens com voz em `app/plantao/`: `figuras.js` (desenho em SVG, com a boca separada), `conteudo.json` (casos, itens e falas), `audio/` e `falas.json` (duração e abertura da boca, 25 por segundo).
-  Botão no topo de Questões, só com `isAdmin()`. Baixa ao abrir e não entra nas estatísticas. Fala mudou: regravar o áudio e refazer o `falas.json` (roteiro e vozes em `personagens/vozes/`, nos arquivos do projeto).
+## Caramelo do Plantão e SUSana (v396, teste)
+- Moram **dentro da cidade 3D** (pedido dela): banco na praça, "Plantão da Confusão". `e3Plantao()` põe `app/plantao/` junto ao abrir a Vila Cidadã, fora do arquivo do jogo, como o Dário; só com `isAdmin()`. Nada disso está nas cidades à venda.
+- `corpo3d.js` esculpe os dois na hora (sem modelo para baixar); `cidade.js` = conversa, voz, câmera e movimento; `figuras.js` = rosto no painel; `conteudo.json` (casos e falas; `tema` é o título exato da aula na cidade); `audio/` e `falas.json` (abertura da boca, 25 por segundo).
+- Só a primeira resposta de cada caso conta como questão do tema (`__vdnDia`). A câmera da conversa entra envolvendo `A.R.render`.
+- **Voz: português do Brasil.** A primeira saiu com sotaque de Portugal e ela reclamou. Fala nova: gravar e conferir com o classificador de sotaque e com a transcrição (roteiro em `personagens/vozes/`, nos arquivos do projeto), depois refazer o `falas.json`.
 - Sem logotipo do SUS e sem lembrar o Tenente Brutus (boina, farda). Item novo só com lei conferida.
 
 ## Desempenho (medido, iPad ≈ 4x mais lento)
