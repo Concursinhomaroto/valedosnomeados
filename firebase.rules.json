@@ -17,6 +17,9 @@
           },
           "trialStartedAt": {
             ".validate": "auth.token.email === 'leonardobrunotlc@gmail.com' || newData.val() === data.val() || !data.exists()"
+          },
+          "syncVez": {
+            ".validate": "newData.val() === data.parent().child('lastModified').val()"
           }
         }
       }
