@@ -4,6 +4,8 @@
 <!-- Abre a cidade 3D de quem comprou: cidade.html?pedido=ID. O pedido no endereço é a chave da pessoa,
      por isso esta página não tem Analytics e não manda o endereço para nenhum outro site. -->
 <meta charset="UTF-8">
+<!-- O GitHub Pages abre /pagina e /pagina.html. Quem chega por link antigo (e-mail da compra, bio, posts) vê o endereço limpo, com os parâmetros. -->
+<script>if(location.protocol==='https:'&&/\.html$/.test(location.pathname))history.replaceState(history.state,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -113,7 +115,7 @@ async function entrar(trocar){
   }
   if(r.ok){acesso=d;await guardar('acesso_'+pedido,d);try{localStorage.setItem('vdn_cid_pedido',pedido);}catch(e){}return abrir(false);}
   if(r.status===402)return aviso('Pagamento ainda não confirmado','Se você acabou de pagar, espere um minuto e toque em conferir.',['Conferir de novo',()=>entrar()],AJUDA);
-  if(r.status===410)return aviso('Seu acesso terminou em '+dia(d.ate),'O seu progresso continua guardado. Para voltar a estudar, renove por mais um ano e avise no WhatsApp, que juntamos os dois.',['Renovar','loja.html?p='+d.produto],AJUDA);
+  if(r.status===410)return aviso('Seu acesso terminou em '+dia(d.ate),'O seu progresso continua guardado. Para voltar a estudar, renove por mais um ano e avise no WhatsApp, que juntamos os dois.',['Renovar','loja?p='+d.produto],AJUDA);
   if(r.status===409&&d.error==='aparelhos'){
     const m=aviso('Este link já está em '+d.limite+' aparelhos',d.resta?'Você pode trocar um deles por este. O progresso não se perde.':'As trocas deste mês acabaram. Chame no WhatsApp que a gente resolve.',AJUDA);
     m.insertBefore(listaAparelhos(d.aparelhos,d.resta>0),m.lastChild);return;
@@ -327,7 +329,7 @@ addEventListener('online',()=>mandar());
 
 (async()=>{
   if(!pedido)try{pedido=localStorage.getItem('vdn_cid_pedido')||'';}catch(e){}
-  if(!/^[a-f0-9]{32}$/.test(pedido))return aviso('Esta página abre a cidade de quem comprou','Use o link que você recebeu depois do pagamento.',['Conhecer as cidades','cidades.html'],AJUDA);
+  if(!/^[a-f0-9]{32}$/.test(pedido))return aviso('Esta página abre a cidade de quem comprou','Use o link que você recebeu depois do pagamento.',['Conhecer as cidades','cidades'],AJUDA);
   ap=await meuAparelho();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   entrar();

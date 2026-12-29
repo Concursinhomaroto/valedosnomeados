@@ -5,11 +5,13 @@
      funcionando para quem chega por um link antigo, mas não promete mais o que não existe. -->
 <script src="cookie-consent.js"></script>
 <meta charset="UTF-8">
+<!-- O GitHub Pages abre /pagina e /pagina.html. Quem chega por link antigo (e-mail da compra, bio, posts) vê o endereço limpo, com os parâmetros. -->
+<script>if(location.protocol==='https:'&&/\.html$/.test(location.pathname))history.replaceState(history.state,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vale dos Nomeados: agora com foco na enfermagem</title>
 <meta name="description" content="Os planos prontos do Vale dos Nomeados são para concursos de enfermagem: COFEN, COREN-SP, COREN-DF e HU Brasil.">
 <meta name="robots" content="noindex, follow">
-<link rel="canonical" href="https://valedosnomeados.com.br/inss.html">
+<link rel="canonical" href="https://valedosnomeados.com.br/inss">
 <meta name="theme-color" content="#ffe6ae">
 <link rel="icon" href="icons/favicon32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/appletouchicon.png">
@@ -20,20 +22,20 @@
 </head>
 <body>
 <header class="topo"><div class="wrap">
-  <a class="marca" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
-  <a class="volta" href="index.html">Página inicial</a>
+  <a class="marca" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
+  <a class="volta" href="./">Página inicial</a>
 </div></header>
 
 <main><section class="aviso"><div class="fino">
   <h1>O Vale agora é da <em>enfermagem.</em></h1>
   <p class="intro">Você chegou pela página de concurso do INSS. Hoje, os planos prontos são só para concursos de enfermagem: COFEN, COREN‑SP, COREN‑DF e HU Brasil. Para outras áreas, não temos plano pronto no momento.</p>
   <p class="intro">Já tem conta? Nada muda: suas matérias e seu progresso continuam lá.</p>
-  <div class="acoes"><a class="btn btn-primary" href="index.html">Ver os planos de enfermagem</a><a class="btn btn-ghost" href="app/">Entrar na minha conta</a></div>
+  <div class="acoes"><a class="btn btn-primary" href="./">Ver os planos de enfermagem</a><a class="btn btn-ghost" href="app/">Entrar na minha conta</a></div>
 </div></section></main>
 
 <footer><div class="wrap">
   <p>Plataforma independente, sem vínculo com órgãos públicos ou bancas.</p>
-  <p>© <span id="ano"></span> Vale dos Nomeados. CNPJ: 62.501.336/0001-95. <a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a></p>
+  <p>© <span id="ano"></span> Vale dos Nomeados. CNPJ: 62.501.336/0001-95. <a href="termos">Termos de Uso</a> · <a href="privacidade">Política de Privacidade</a></p>
 </div></footer>
 <script>document.getElementById('ano').textContent=new Date().getFullYear();</script>
 </body>

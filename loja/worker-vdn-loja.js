@@ -151,7 +151,7 @@ async function enviarPendentes(env, limite) {
   return { ligado: true, enviados };
 }
 
-const linkDo = p => `https://valedosnomeados.com.br/${PRODUTOS[p.produto].jogo ? 'cidade' : 'loja'}.html?pedido=${p.id}`;
+const linkDo = p => `https://valedosnomeados.com.br/${PRODUTOS[p.produto].jogo ? 'cidade' : 'loja'}?pedido=${p.id}`;
 
 // O primeiro e-mail caiu no lixo eletrônico do Hotmail (26/12/2026) com o domínio todo autenticado. O texto era só uma
 // frase e um link, com assunto de propaganda, que é o jeito de golpe. Agora diz o que foi comprado, quando e por que

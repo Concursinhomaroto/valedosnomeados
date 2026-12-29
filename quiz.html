@@ -3,6 +3,8 @@
 <head>
 <script src="cookie-consent.js"></script>
 <meta charset="UTF-8">
+<!-- O GitHub Pages abre /pagina e /pagina.html. Quem chega por link antigo (e-mail da compra, bio, posts) vê o endereço limpo, com os parâmetros. -->
+<script>if(location.protocol==='https:'&&/\.html$/.test(location.pathname))history.replaceState(history.state,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Qual plano de estudo é o seu? | Vale dos Nomeados</title>
 <meta name="description" content="Responda 3 perguntas e veja qual plano de estudo de enfermagem combina com a sua prova e com o seu tempo.">
@@ -34,8 +36,8 @@ main{display:grid;place-items:center;padding:36px 0 56px}
 </head>
 <body>
 <header class="topo"><div class="wrap">
-  <a class="marca" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
-  <a class="volta" href="index.html">Página inicial</a>
+  <a class="marca" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 4.2h5.7L12 14.3v7.3z" fill="#4cc4f7"/><path d="M22.2 4.2h-5.7L12 14.3v7.3z" fill="#1b86c4"/><circle cx="12" cy="5.9" r="2.7" fill="#ffb84d"/></svg>Vale dos Nomeados</a>
+  <a class="volta" href="./">Página inicial</a>
 </div></header>
 
 <main><div class="quiz">
@@ -95,7 +97,7 @@ main{display:grid;place-items:center;padding:36px 0 56px}
 
 <footer><div class="wrap">
   <p>Plataforma independente, sem vínculo com COFEN, COREN‑SP, COREN‑DF, HU Brasil (Ebserh) ou bancas. Confira sempre o edital oficial.</p>
-  <p>© <span id="ano"></span> Vale dos Nomeados. CNPJ: 62.501.336/0001-95. <a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a></p>
+  <p>© <span id="ano"></span> Vale dos Nomeados. CNPJ: 62.501.336/0001-95. <a href="termos">Termos de Uso</a> · <a href="privacidade">Política de Privacidade</a></p>
 </div></footer>
 <script>document.getElementById('ano').textContent=new Date().getFullYear();</script>
 <script>
@@ -153,7 +155,7 @@ function quizFillReveal(){
 }
 function quizGoToApp(){
   gtag('event','quiz_cta_click',quizAnswers);
-  location.href='index.html?'+new URLSearchParams({abrirCadastro:'1',origem:'quiz',prova:PLANOS[quizAnswers.concurso].prova});
+  location.href='./?'+new URLSearchParams({abrirCadastro:'1',origem:'quiz',prova:PLANOS[quizAnswers.concurso].prova});
 }
 </script>
 </body>

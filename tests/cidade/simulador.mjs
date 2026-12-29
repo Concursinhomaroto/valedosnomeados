@@ -31,7 +31,7 @@ async function aparelho(){const c=await br.newContext();
    const x=await W.fetch(new Request(q.url(),{method:q.method(),headers:{Origin:'https://valedosnomeados.com.br'},body:q.method()==='POST'?q.postDataBuffer():undefined}),env);
    if(corta==='resposta'&&u.pathname.endsWith('progresso')&&q.method()==='POST')return r.abort();
    const h=Object.fromEntries(x.headers);delete h['content-encoding'];return r.fulfill({status:x.status,headers:h,body:Buffer.from(await x.arrayBuffer())});}
-  if(u.pathname==='/cidade.html')return r.fulfill({contentType:'text/html',body:html});
+  if(/^\/cidade(\.html)?$/.test(u.pathname))return r.fulfill({contentType:'text/html',body:html});
   if(u.pathname.startsWith('/novidades/'))return r.fulfill({status:404,body:''});
   const f=R+u.pathname.slice(1);return fs.existsSync(f)&&u.pathname!=='/'?r.fulfill({path:f}):r.abort();});
  return c;}
