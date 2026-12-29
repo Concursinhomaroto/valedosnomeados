@@ -66,7 +66,7 @@ async def main():
 
         print('=== B4) questões extras: guarda por tema, o jogo pede só o que usa, outro aparelho baixa da nuvem ===')
         await page.evaluate("""()=>{window.N={};window.GR=[];window.LE=[];const pega=c=>c.split('/').reduce((o,k)=>o==null?null:o[k]??null,N);window.UR=userRef;
-          userRef=c=>({set:async v=>{GR.push(c);const l=c.split('/'),u=l.pop();l.reduce((o,k)=>o[k]=o[k]||{},N)[u]=JSON.parse(JSON.stringify(v));},once:async()=>{LE.push(c);if(window.CAIU)throw 1;const v=pega(c);return{val:()=>v,exists:()=>v!=null};},on(){},off(){},remove:async()=>{}});}""")
+          userRef=c=>({set:async v=>{GR.push(c);const l=c.split('/'),u=l.pop();l.reduce((o,k)=>o[k]=o[k]||{},N)[u]=JSON.parse(JSON.stringify(v));},once:async()=>{LE.push(c);if(window.CAIU)throw 1;const v=pega(c);return{val:()=>v,exists:()=>v!=null};},on(){},off(){},remove:async()=>{},transaction:async f=>{const v=f(pega(c));const l=c.split('/'),u=l.pop();l.reduce((o,k)=>o[k]=o[k]||{},N)[u]=JSON.parse(JSON.stringify(v));return{committed:true};}});}""")
         q=lambda i,s:{'id':i,'s':s,'g':1,'a':['a','b'],'e':'x','f':'FGV','c':0}
         poe="async o=>{GR.length=0;const n=await bqGuardar(o.map(x=>new File([JSON.stringify(x)],'q.json')));return [n,GR.filter(x=>x.includes('/d/')).length,db.jogoBanco]}"
         assert await page.evaluate(poe,[{'372':[q('a1','um'),q('a2','dois'),q('a1','um de novo')],'201':[q('b1','três')]}])==[2,2,3]
