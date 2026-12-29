@@ -67,8 +67,8 @@ const PACOTE = {
 const CIDADE = { tipo: 'cidade', preco: 29.90, precoDe: 49.90, promoAte: PROMO_ATE, dias: 365, aparelhos: 2, trocas: 4 };
 const PRODUTOS = {
   cofen: PACOTE, corensp: PACOTE,
-  'cidade-conselhos': { ...CIDADE, titulo: 'Cidade 3D Conselhos: COFEN e COREN', jogo: 'cidade-conselhos.html.gz', bytes: 13417299,
-    sha256: 'ddc35a469d6d293cf7418bfefd8457c39835f38d2a357018e69b515428198c58' },
+  'cidade-conselhos': { ...CIDADE, titulo: 'Cidade 3D Conselhos: COFEN e COREN', jogo: 'cidade-conselhos.html.gz', bytes: 15878444,
+    sha256: '3c0068ffbb75365cc417258a3aa2d86132ead6da3fcd1a431fefd6abc8f62840' },
   'cidade-hu': { ...CIDADE, titulo: 'Cidade 3D HU Brasil (Ebserh)', jogo: 'cidade-hu-brasil.html.gz', bytes: 16041857,
     sha256: 'fe2b2ef9b09c65afce6a49cfa5c2ff5cf77c968ce00440f7eeecf1d84446f974' },
 };
