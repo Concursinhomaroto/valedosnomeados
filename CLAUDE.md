@@ -211,6 +211,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   **Site claro (pedido dela no mesmo dia):** as outras páginas públicas usam as mesmas cores (creme, branco, azul, verde), com letra Oxanium. Os nomes das variáveis ficaram os antigos (`--ambar` = azul de destaque, `--gelo` = verde).
   As fotos `landing-assets/tela-*.webp` são do app no tema claro com conta de exemplo; roteiro para refazer em `/mnt/project-files/site-venda/fonte-telas/`.
   **Faixa "Atualizações 2026":** lista única em `landing-assets/faixa-2026.js` para as duas páginas; só entra o que foi conferido em fonte oficial, e item com `ate` some sozinho depois da data.
+- **Fotos de `cidades.html` (29/12/2026):** são da cidade dos Conselhos atual (Vila Cidadã). Scripts em `site-venda/fonte-cartaz/2026-12-29/` e as fotos antigas em `site-venda/fotos-antigas-2026-12-29/`, nos arquivos do projeto. Mudou o visual do jogo ou o número de questões: refazer.
 - **Endereços sem `.html` (28/12/2026, pedido dela):** o GitHub Pages abre `/cidades` a partir de `cidades.html`. Links entre páginas, `canonical`, sitemap e e-mail da loja usam a forma
   curta, e um script no topo de cada página tira o `.html` de quem chega por link antigo. **Os arquivos não mudam de nome** (há `cidade.html?pedido=` no e-mail de quem comprou). Página nova: copiar esse script.
 - O mapa da página (`mapa()`) liga as partes do app; ligação nova só entra se existir de verdade.
