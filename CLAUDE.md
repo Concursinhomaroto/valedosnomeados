@@ -129,6 +129,10 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   passo não feito. O card antigo (`#p3-pn-rot`) fica escondido no Painel novo.
 - "Aula na cidade": `e3Abrir(id,null,[temas])` → o calço clica em `#ent` e chama `__vdnAbre` no primeiro tema não concluído. Depende desses dois nomes no jogo. Temas em `naCidade` (`> roteiro` da `#jogo-vinculos`).
 
+- **Meu dia na cidade (v399, pedido dela: levar à plataforma o que a HU ganhou):** `app/cidade-dia.js` entra junto ao abrir a cidade (`e3MeuDia`) e recebe `{vdnDia}` de `e3DiaDados`: os passos de `p3Dia()` (a mesma conta do Painel)
+  e `roteiroGet().agenda()` até a prova. **Nada é calculado na cidade**, para não haver dois planos; horas só se mudam na aba Cronograma. Teste: `test_meu_dia.py`. A Vila Cidadã v23 traz 816 questões (770 da FGV) e 2 cartões a mais, no fim das
+  listas; `nv` e `q0` impedem que tema já concluído reabra. Fonte e regras: `hospital3d/cidade/` nos arquivos do projeto.
+
 ## Painel (dashboard) — layout
 - **iPad (v387):** entre 769 e 1180 px, "Para fazer hoje" usa a largura toda com os botões em coluna à direita, Tempo e Rumo ficam lado a lado e o dia de hoje ocupa duas casas na semana; até 900 px (em pé),
   a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.
