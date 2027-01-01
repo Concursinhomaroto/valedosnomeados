@@ -5,6 +5,7 @@
 <!-- O GitHub Pages abre /pagina e /pagina.html. Quem chega por link antigo (e-mail da compra, bio, posts) vê o endereço limpo, com os parâmetros. -->
 <script>if(location.protocol==='https:'&&/\.html$/.test(location.pathname))history.replaceState(history.state,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="landing-assets/origem.js"></script>
 <title>Material de estudo em PDF — Vale dos Nomeados</title>
 <meta name="description" content="Infográficos, cadernos de questões, gabarito comentado e macetes para concursos de Enfermagem. Pague no Pix e baixe na hora.">
 <meta property="og:title" content="Material completo de estudo — Vale dos Nomeados">
@@ -87,7 +88,17 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
       <textarea id="copia" readonly onclick="this.select()"></textarea>
       <button id="b-copiar" type="button">Copiar código Pix</button>
       <div class="msg" id="aviso-link">Dica: já deixe esta página nos favoritos. O link dela é o seu acesso ao material depois do pagamento.</div>
-      <div class="msg" id="aguardando">Aguardando o pagamento… esta página atualiza sozinha.</div>
+      <div class="msg" id="aguardando" aria-live="polite">Aguardando o pagamento… esta página atualiza sozinha.</div>
+    </div>
+  </section>
+
+  <!-- Passo 2b: o pagamento ainda não caiu e este aparelho não tem mais o código (outro navegador, ou o Pix venceu) -->
+  <section id="s-espera" hidden>
+    <h1>Esperando o pagamento</h1>
+    <p class="sub">Já pagou? Não pague de novo. Deixe esta página aberta: ela confere sozinha e libera o acesso assim que o banco confirmar.</p>
+    <div class="card">
+      <div class="msg" id="e-venceu">Ainda não pagou? O código do Pix vale por 30 minutos. Você pode gerar outro.</div>
+      <a class="btn sec" id="e-novo" href="#">Gerar outro Pix</a>
     </div>
   </section>
 
@@ -116,9 +127,26 @@ textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px
 const LOJA_URL = 'https://vdn-loja.nomeadodescomplicado.workers.dev';
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const mostrar = id => ['s-produto','s-pagar','s-baixar','s-erro'].forEach(s => $(s).hidden = s !== id);
+const mostrar = id => ['s-produto','s-pagar','s-espera','s-baixar','s-erro'].forEach(s => $(s).hidden = s !== id);
 const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
 let pedido = null, timer = null;
+
+// O código do Pix fica guardado neste aparelho até vencer. No celular, a pessoa sai para o app do banco e a página muitas vezes
+// recarrega na volta; antes disso aparecia "Ops" e o código sumia. O servidor não devolve o código de novo, por isso fica aqui.
+const PIX_MS = 30 * 60 * 1000; // igual ao date_of_expiration do Worker
+const guardaPix = d => { try { localStorage.setItem('vdn_pix', JSON.stringify(d)); } catch(e){} };
+const lePix = () => { try { const d = JSON.parse(localStorage.getItem('vdn_pix')); return d && d.pedido === pedido ? d : null; } catch(e){ return null; } };
+const apagaPix = () => { if(lePix()) try { localStorage.removeItem('vdn_pix'); } catch(e){} };
+function telaPix(d){
+  $('qr').src = 'data:image/png;base64,' + d.qr;
+  $('copia').value = d.copia;
+  mostrar('s-pagar');
+}
+function telaEspera(produto){
+  $('e-novo').href = 'loja?p=' + encodeURIComponent(produto || 'cofen'); // o status só não diz o produto nos PDFs, que são um pacote só
+  mostrar('s-espera');
+}
+const origem = () => { try { return JSON.parse(sessionStorage.getItem('vdn_origem')) || undefined; } catch(e){ return undefined; } };
 
 // Cidade 3D: não tem download. O link pessoal abre cidade.html, e o texto da página muda.
 const CIDADES = {
@@ -155,7 +183,7 @@ async function checar(){
     const r = await fetch(LOJA_URL + '/status?pedido=' + pedido);
     const d = await r.json();
     if(d.pago){
-      clearInterval(timer);
+      clearInterval(timer); timer = null; apagaPix();
       $('b-titulo').textContent = d.titulo;
       $('lista').innerHTML = '';
       d.arquivos.forEach(a => {
@@ -173,17 +201,23 @@ async function checar(){
       mostrar('s-baixar');
       if(window.gtag) gtag('event', 'purchase_pix');
     }
+    // Venceu com a página aberta: tira da tela um código que o banco já recusa, mas segue conferindo.
+    else if(!$('s-pagar').hidden){ const g = lePix(); if(g && Date.now() > g.ate) telaEspera(g.produto); }
   }catch(e){ /* tenta de novo no próximo ciclo */ }
 }
 function aguardar(){ clearInterval(timer); timer = setInterval(checar, 5000); checar(); }
+// Voltou do app do banco: confere na hora, porque o navegador segura o relógio da página em segundo plano.
+document.addEventListener('visibilitychange', () => { if(!document.hidden && timer) checar(); });
 
 async function iniciar(){
   // Volta pelo link do e-mail (?pedido=): mostra pagamento ou download.
   if(q.get('pedido')){
     pedido = q.get('pedido');
     const r = await fetch(LOJA_URL + '/status?pedido=' + pedido).then(x => x.json()).catch(() => null);
-    if(!r || r.error) return erro('Pedido não encontrado.');
-    if(r.pago){ checar(); } else { erro('Pagamento ainda não confirmado. Se você já pagou, aguarde um minuto e recarregue.'); }
+    if(r && r.error) return erro('Pedido não encontrado.');
+    // Sem resposta (r vazio) é internet falhando: também espera, em vez de dizer que o pedido não existe.
+    if(!r || !r.pago){ const g = lePix(); g && Date.now() < g.ate ? telaPix(g) : telaEspera((r && r.produto) || (g && g.produto)); }
+    aguardar();
     return;
   }
   const cat = await fetch(LOJA_URL + '/produtos').then(x => x.json()).catch(() => null);
@@ -205,14 +239,13 @@ async function iniciar(){
     const b = $('b-gerar'); b.disabled = true; b.textContent = 'Gerando Pix…'; $('e-form').hidden = true;
     try{
       const r = await fetch(LOJA_URL + '/criar', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({produto: q.get('p'), nome: $('nome').value, email: $('email').value})});
+        body: JSON.stringify({produto: q.get('p'), nome: $('nome').value, email: $('email').value, origem: origem()})});
       const d = await r.json();
       if(!r.ok) throw new Error(d.error || 'Falha ao gerar o Pix');
       pedido = d.pedido;
       history.replaceState(null, '', '?pedido=' + pedido); // se recarregar, não perde o pedido
-      $('qr').src = 'data:image/png;base64,' + d.qrBase64;
-      $('copia').value = d.copiaCola;
-      mostrar('s-pagar'); aguardar();
+      const g = {pedido, produto: q.get('p'), copia: d.copiaCola, qr: d.qrBase64, ate: Date.now() + PIX_MS};
+      guardaPix(g); telaPix(g); aguardar();
       if(window.gtag) gtag('event', 'pix_generated', {item_id: q.get('p')});
     }catch(e){
       $('e-form').textContent = e.message; $('e-form').hidden = false;

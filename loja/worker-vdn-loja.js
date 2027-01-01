@@ -17,11 +17,11 @@
  *
  * Endpoints:
  *   GET  /produtos                 -> catálogo público (sem as chaves dos arquivos)
- *   POST /criar    {produto,nome,email}      -> {pedido, copiaCola, qrBase64, valor}
+ *   POST /criar    {produto,nome,email,origem?}      -> {pedido, copiaCola, qrBase64, valor}
  *   GET  /status?pedido=ID         -> {pago, arquivos:[{i,nome}]}  (confere no MP se ainda pendente)
  *   GET  /baixar?pedido=ID&i=0     -> o PDF (só se pago)
  *   POST /webhook                  -> aviso do Mercado Pago
- *   GET  /vendas?adminKey=...      -> lista de pedidos pagos (com o link de cada comprador)
+ *   GET  /vendas?adminKey=...      -> lista de pedidos pagos (com o link de cada comprador e de onde ele veio)
  *
  * Cidades 3D (tipo 'cidade'): não têm download. O link pessoal é cidade.html?pedido=ID, que usa:
  *   POST /cidade/entrar     {pedido,aparelho,tipo,trocar?} -> libera o aparelho (até N por compra)
@@ -100,6 +100,16 @@ function novoId() {
 }
 const idValido = s => /^[a-f0-9]{32}$/.test(s || '');
 const emailValido = s => typeof s === 'string' && s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+
+// De onde veio a compra (landing-assets/origem.js). Vem do navegador, então só entra o que for texto curto e conhecido.
+function origemDe(o) {
+  const r = {};
+  for (const k of ['source', 'medium', 'campaign', 'content']) {
+    const v = o && typeof o[k] === 'string' ? o[k].replace(/[^\p{L}\p{N} ._:|-]/gu, '').trim().slice(0, 80) : '';
+    if (v) r[k] = v;
+  }
+  return Object.keys(r).length ? r : null;
+}
 
 async function mp(env, caminho, opts = {}) {
   const r = await fetch('https://api.mercadopago.com' + caminho, {
@@ -368,7 +378,8 @@ export default {
       });
       const td = corpo && corpo.point_of_interaction && corpo.point_of_interaction.transaction_data;
       if (!ok || !td) return json(req, { error: 'Não foi possível gerar o Pix' }, 502);
-      const pedido = { id, produto: b.produto, nome, email: b.email, valor, paymentId: corpo.id, pago: false, ...(prod.jogo && { dias: prod.dias }), criadoEm: new Date().toISOString() };
+      const origem = origemDe(b.origem);
+      const pedido = { id, produto: b.produto, nome, email: b.email, valor, paymentId: corpo.id, pago: false, ...(prod.jogo && { dias: prod.dias }), ...(origem && { origem }), criadoEm: new Date().toISOString() };
       await env.PEDIDOS.put('p:' + id, JSON.stringify(pedido));
       return json(req, { pedido: id, copiaCola: td.qr_code, qrBase64: td.qr_code_base64, valor });
     }
@@ -424,7 +435,7 @@ export default {
       const vendas = [];
       for (const k of lista.keys) {
         const p = await pegarPedido(env, k.name.split(':').pop());
-        if (p) vendas.push({ data: p.pagoEm, produto: p.produto, valor: p.valor, nome: p.nome, email: p.email, link: linkDo(p) });
+        if (p) vendas.push({ data: p.pagoEm, produto: p.produto, valor: p.valor, nome: p.nome, email: p.email, origem: p.origem || null, link: linkDo(p) });
       }
       return json(req, vendas);
     }
