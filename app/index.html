@@ -14221,7 +14221,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v398';
+const APP_VERSION='v399';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -16090,6 +16090,20 @@ const p3Min=m=>m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'')
 function p3Crono(){showScreen('roteiro');roteiroGet().aba('crono');}
 function p3Marcar(id){roteiroGet().alternar(id);renderDashboard();}
 // Um passo do dia: título, onde fazer, para onde o botão leva e a linha do cartão. A mesma informação alimenta o AGORA.
+// Os passos de hoje, já com revisões e flashcards. Uma conta só para o Painel e para o "Meu dia" da cidade 3D: os dois nunca podem discordar
+function p3Dia(){
+  const hoje=p3Hoje(),n=numerosDoDia(),teto=revPorDia(),T=todayStr();
+  const rr=p3RevRoteiro(teto),filaRev=n.fila.length+rr.lista.length;
+  const feitasRev=Math.min(((db.revsCompletedPerDay&&db.revsCompletedPerDay[T])||0)+rr.feitas,teto);
+  const qh=(db.questoesPorDia||{})[T]||{},cid=e3Lista().find(e3EhCidade);
+  // revisões do passo: umas 10 questões cada, então 30 minutos dão conta de 3. O resto da fila espera, sem sumir.
+  const ps=hoje.l.map(x=>{if(x.tipo!=='rev')return x;const alvo=Math.min(teto,Math.max(1,Math.round(x.min/10))),q=Math.min(alvo,feitasRev+filaRev);return q?{...x,q,ok:feitasRev>=q}:{tipo:'fraco',min:x.min,vago:1};});
+  // sem nada para revisar, esse tempo vira questões, e elas vêm DEPOIS do tema: conta nova abria mandando treinar ponto fraco sem ter estudado nada
+  const iv=ps.findIndex(x=>x.vago);if(iv>=0&&ps.some(x=>x.tipo==='tema')){const [vg]=ps.splice(iv,1);let u=ps.length;while(u&&ps[u-1].tipo!=='tema')u--;ps.splice(u,0,vg);}
+  if(!ps.some(x=>x.tipo==='rev')&&filaRev&&!ps.some(x=>x.k==='p')){const q=Math.min(3,feitasRev+filaRev);ps.push({tipo:'rev',min:q*10,q,ok:feitasRev>=q,extra:true});}
+  if(n.cardsVencidos)ps.push({tipo:'cards',min:10,extra:true});
+  return{hoje,n,teto,T,rr,filaRev,feitasRev,qh,cid,ps};
+}
 function p3Passo(x,c){
   let t,onde,ir,bt='COMEÇAR',det='',bts='',marca='';
   const b=(r,f,p)=>`<button type="button" class="btn btn-sm ${p?'btn-primary':'btn-ghost'}" onclick="${f}">${r}</button>`;
@@ -16160,17 +16174,7 @@ function p3Render(){
   if(!p3Montado)return;
   p3SemanaRender();
   try{
-    const hoje=p3Hoje(),n=numerosDoDia(),teto=revPorDia(),T=todayStr();
-    const rr=p3RevRoteiro(teto),filaRev=n.fila.length+rr.lista.length;
-    const feitasRev=Math.min(((db.revsCompletedPerDay&&db.revsCompletedPerDay[T])||0)+rr.feitas,teto);
-    const totRev=Math.min(teto,feitasRev+filaRev);
-    const qh=(db.questoesPorDia||{})[T]||{},ab=p3AbaGet()==='rev',cid=e3Lista().find(e3EhCidade);
-    // revisões do passo: umas 10 questões cada, então 30 minutos dão conta de 3. O resto da fila espera, sem sumir.
-    const ps=hoje.l.map(x=>{if(x.tipo!=='rev')return x;const alvo=Math.min(teto,Math.max(1,Math.round(x.min/10))),q=Math.min(alvo,feitasRev+filaRev);return q?{...x,q,ok:feitasRev>=q}:{tipo:'fraco',min:x.min,vago:1};});
-    // sem nada para revisar, esse tempo vira questões, e elas vêm DEPOIS do tema: conta nova abria mandando treinar ponto fraco sem ter estudado nada
-    const iv=ps.findIndex(x=>x.vago);if(iv>=0&&ps.some(x=>x.tipo==='tema')){const [vg]=ps.splice(iv,1);let u=ps.length;while(u&&ps[u-1].tipo!=='tema')u--;ps.splice(u,0,vg);}
-    if(!ps.some(x=>x.tipo==='rev')&&filaRev&&!ps.some(x=>x.k==='p')){const q=Math.min(3,feitasRev+filaRev);ps.push({tipo:'rev',min:q*10,q,ok:feitasRev>=q,extra:true});}
-    if(n.cardsVencidos)ps.push({tipo:'cards',min:10,extra:true});
+    const {hoje,n,teto,T,rr,filaRev,feitasRev,qh,cid,ps}=p3Dia(),ab=p3AbaGet()==='rev';
     const conta=ps.filter(x=>!x.extra&&x.tipo!=='fraco'),total=conta.length,feitas=conta.filter(x=>x.ok).length,pct=total?Math.round(feitas/total*100):0;
     const v=ps.map(x=>p3Passo(x,{n,rr,teto,feitasRev,filaRev,cid,ab,T,qh}));
     // AGORA é o primeiro passo ainda não feito
@@ -16944,7 +16948,7 @@ let e3Aberto=null,e3Subindo='';
 function e3Lista(){return Object.keys(db.estudo3d||{}).map(id=>({id,...db.estudo3d[id]})).filter(x=>x.f).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));}
 function e3Chave(x){return lsKey()+'_3d_'+x;}
 const E3_CIDADE='<svg viewBox="0 -90 320 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="252" cy="34" r="17" fill="#ffd27a" opacity=".9"/><path d="M0 120V84q42-34 92-12t88-8 78 10 62-12v58z" fill="#0b4a5c"/><g fill="#0c2f42"><path d="M18 120V70h26v50zM50 120V56h22v64zM232 120V60h24v60zM262 120V74h30v46z"/><path d="M104 120V44h84v76zM88 120V92h116v28z" fill="#123f56"/></g><g fill="#8fe3ff" opacity=".75"><path d="M112 54h8v7h-8zM126 54h8v7h-8zM158 54h8v7h-8zM172 54h8v7h-8zM112 68h8v7h-8zM126 68h8v7h-8zM158 68h8v7h-8zM172 68h8v7h-8zM56 64h4v5h-4zM63 64h4v5h-4zM56 76h4v5h-4zM63 88h4v5h-4zM24 78h5v5h-5zM33 90h5v5h-5zM238 68h4v5h-4zM246 80h4v5h-4zM268 82h5v5h-5zM280 94h5v5h-5z"/></g><path d="M143 52h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="#fff"/><path d="M136 120V98h20v22z" fill="#ffd27a"/></svg>';
-function e3EhCidade(x){return !!x.p||/tropic|cidade|hospital/i.test(x.nome||'');}
+function e3EhCidade(x){return !!x.p||/tropic|cidad|hospital/i.test(x.nome||'');}
 // O resumo do que foi estudado na cidade (x.p) é gravado por jogoLer, que tem a lista de temas do jogo; aqui só se mostra
 function e3CidadeHTML(x){
   const p=x.p;if(!p||!p.t)return '';
@@ -17371,6 +17375,27 @@ async function e3Plantao(){
     return[`window.__vdnPlantao=${e};`,f3,fig,cid].map(x=>`<${s}>${x}</${s}>`).join('');
   }catch(e){console.warn('plantao',e);return'';}
 }
+// "Meu dia" dentro da cidade (app/cidade-dia.js): mostra lá o Para fazer hoje e o cronograma daqui. Um plano só, calculado só aqui.
+async function e3MeuDia(){
+  try{
+    const c=new AbortController(),fim=setTimeout(()=>c.abort(),5000);
+    const t=await fetch('cidade-dia.js?v='+APP_VERSION,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.text();});clearTimeout(fim);
+    return`<${'script'}>${t}</${'script'}>`;
+  }catch(e){console.warn('meu dia',e);return'';}
+}
+function e3DiaDados(){
+  const d=p3Dia(),g=roteiroGet().agenda(),nc=l=>[...new Set((l||[]).map(Number))].slice(0,6);
+  // as revisões na mesma ordem do Painel: primeiro as do Roteiro, depois a fila dos tópicos
+  const fila=d.rr.lista.map(x=>[x.t,nc(roteiroGet().naCidade(x.id))]).concat(d.n.fila.slice(0,20).map(f=>[f.sub.name,nc(jogoTemasDe(f.sub,f.topic))]));
+  const p=d.ps.map(x=>{const b={k:x.tipo,ok:!!x.ok,min:x.min||0};
+    if(x.tipo==='esc')return{...b,t:'Treino de escrita'};
+    if(x.tipo==='cards')return{...b,t:`Flashcards: ${d.n.cardsVencidos.toLocaleString('pt-BR')} para hoje`};
+    if(x.tipo==='rev'){const falta=Math.max(0,x.q-d.feitasRev);return{...b,t:x.q>1?`${x.q} revisões`:'1 revisão',falta,r:x.ok?[]:fila.slice(0,falta)};}
+    if(x.tipo==='fraco')return{...b,t:x.vago?'Questões do que você estudou hoje':'Questões dos pontos fracos'};
+    return{...b,t:x.t,m:x.mn,g:(x.cid||[]).map(z=>z[0]),kn:!!x.kn,f:x.k||'',d:x.como?x.como.charAt(0).toUpperCase()+x.como.slice(1):''};});
+  return{p,min:d.hoje.total||0,folga:!!d.hoje.folga,rq:granRevMin(),rp:granRevPct(),s:g.s,pv:g.prova,nota:g.nota};
+}
+function e3MandarDia(q){if(!q||!granPronto())return;try{q.contentWindow.postMessage({vdnDia:e3DiaDados()},'*');}catch(e){console.warn('meu dia',e);}}
 async function e3Abrir(id,volta,ir){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
   const g=jogoTempoGuardado()[todayStr()],c0=g&&g.id===id?g:{seg:0,tp:{}};   // tempo de hoje que ainda não foi lançado: continua dele
@@ -17381,12 +17406,12 @@ async function e3Abrir(id,volta,ir){
   tela.innerHTML=`<div class="e3-barra"><button type="button" onclick="e3Fechar()">← Voltar</button><span class="e3-nome">${escapeHtml(x.nome)}</span><span id="e3-tempo" title="Tempo nesta aula"></span><button type="button" onclick="e3Cheia()" aria-label="Tela cheia">⛶</button></div><iframe id="e3-quadro" title="${escapeHtml(x.nome)}" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
   document.body.appendChild(tela);document.body.style.overflow='hidden';document.getElementById('e3-tempo').textContent='Abrindo…';
   try{
-    const [txt,prog,dario]=await Promise.all([e3Texto(x),e3Prog(id),e3EhCidade(x)?Promise.all([e3Dario(),e3Plantao()]).then(l=>l.join('')):'']);
+    const [txt,prog,dario]=await Promise.all([e3Texto(x),e3Prog(id),e3EhCidade(x)?Promise.all([e3Dario(),e3Plantao(),e3MeuDia()]).then(l=>l.join('')):'']);
     if(e3Aberto!==a)return;
     if(!txt)throw new Error('sem conteúdo');
     a.lido=prog;const c=e3Calco(prog,ir)+dario,m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
     a.url=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
-    const q=document.getElementById('e3-quadro');q.onload=()=>{a.leu=true;e3MandarFracos(q);bqAvisar(q);e3Soltar(a);};
+    const q=document.getElementById('e3-quadro');q.onload=()=>{a.leu=true;e3MandarFracos(q);bqAvisar(q);e3MandarDia(q);e3Soltar(a);};
     q.src=a.url;
     // algum navegador pode recusar o endereço blob dentro do quadro isolado: aí vai pelo srcdoc
     setTimeout(()=>{if(e3Aberto===a&&!a.ok){q.removeAttribute('src');q.srcdoc=h;}},6000);
@@ -17408,12 +17433,12 @@ window.addEventListener('message',e=>{
   if(e.data.vdn3d==='pronto'){a.ok=true;e3Soltar(a);return;}
   if(e.data.vdn3d==='aula'){a.espera=0;a.ult=undefined;a.aula=Number.isInteger(e.data.i)?e.data.i:-1;return;}   // o que ficou em espera foi caminhada
   if(e.data.vdn3d==='fez'&&Array.isArray(e.data.l)){jogoTempoFez(a,e.data.l);return;}
-  if(e.data.vdn3d==='temas'&&Array.isArray(e.data.l)){a.temas=e.data.l.slice(0,3000).filter(t=>Array.isArray(t)&&typeof t[1]==='string');jogoLer(a);return;}
+  if(e.data.vdn3d==='temas'&&Array.isArray(e.data.l)){a.temas=e.data.l.slice(0,3000).filter(t=>Array.isArray(t)&&typeof t[1]==='string');jogoLer(a);e3MandarDia(q);return;}
   if(e.data.vdn3d==='set'&&e.data.d&&typeof e.data.d==='object'){
     let s='';try{s=JSON.stringify(e.data.d);}catch(x){return;}
     if(s.length>9e6)return;   // o limite do Firebase é 10 MB por texto
     // neste aparelho grava na hora (se a página cair agora, o ponto não se perde); só a nuvem espera
-    e3Mudou(a,e.data.d,s);clearTimeout(a.g);a.g=setTimeout(()=>{e3GravarProg(a);jogoLer(a);},1500);
+    e3Mudou(a,e.data.d,s);clearTimeout(a.g);a.g=setTimeout(()=>{e3GravarProg(a);jogoLer(a);e3MandarDia(document.getElementById('e3-quadro'));},1500);
   }
 });
 // ---- O QUE ELE ESTUDA NO JOGO VALE NA PLATAFORMA
@@ -18766,10 +18791,19 @@ ROOT.addEventListener('change',e=>{const t=e.target;rtSync();
  else if(t.id==='wsel'){ui.week=+t.value;render()}
  else if(t.dataset.qa){setQA(t.dataset.qa,t.dataset.f,t.value,t.dataset.n);render()}});
 // Revisões do Roteiro para a fila do Painel: até um terço do teto do dia, para não tomar o lugar das outras.
+// o que está previsto de amanhã até a prova, para o "Meu dia" da cidade 3D
+function agenda(){
+  rtSync();if(planoVelho())loadPlan();compute();const T=today(),s=[];
+  for(let d=addD(T<START?addD(START,-1):T,1),n=0;d<=END&&n<400;d=addD(d,1),n++){const it=itensDoDia(d);
+    s.push({d,f:!!st.h&&!it.length,l:it.map(x=>x.s?[x.s.t,MAT[x.s.m][0],naCidade(x.s.id).map(z=>z[0]),x.s.k]:['Questões dos pontos fracos','Treino',[],'l'])});}
+  const c=st.h?cabe():null;
+  return{s,prova:FIXED.filter(x=>x.k==='p'&&x.d>=T).map(x=>[x.d,x.t.split(':')[0].split(' (')[0].replace(/^prova\s+(d[ao]\s+)?/i,'')]),
+    nota:!c||!c.falta?'':c.fora?`Neste ritmo, ${c.fora} ${c.fora>1?'temas ficam':'tema fica'} de fora até a prova. Para caber, aumente as horas no Roteiro, aba Cronograma.`:`No seu ritmo cabe tudo. O último tema fica para ${fmt(c.fim)}.`};
+}
 function revsHoje(teto){rtSync();if(planoVelho())loadPlan();const T=today(),due=revDue(T),max=Math.max(1,Math.round(teto/3));
  let feitas=0;Object.values(st.r).forEach(r=>Object.values(r||{}).forEach(x=>{if(x&&x.d===T)feitas++}));
  return{total:due.length,feitas,lista:due.slice(0,Math.max(0,max-feitas)).map(x=>({id:x.s.id,n:x.n,t:x.s.t,mn:(MAT[x.s.m]||[''])[0],atraso:Math.max(0,daysDiff(x.due,T))}))}}
-return{render,cardHTML,revsHoje,barraHTML,semanaHTML,atrasadas,fecharDia,estudarAgora,gran,granLancar,auditoria,audOp,chefaoModal,hojeResumo,passos,rumo,rede,
+return{render,cardHTML,revsHoje,agenda,barraHTML,semanaHTML,atrasadas,fecharDia,estudarAgora,gran,granLancar,auditoria,audOp,chefaoModal,hojeResumo,passos,naCidade,rumo,rede,
   aba(t){ui.tab=t;render()},escritaFeita(){rtSync();if(st.escd===today())delete st.escd;else st.escd=today();save()},
   alternar(id){rtSync();if(planoVelho())loadPlan();toggle(id)},
   alternarRev(id,n){rtSync();toggleRev(id,n)}};

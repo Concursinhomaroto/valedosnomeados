@@ -1,0 +1,41 @@
+"""O "Meu dia" da cidade 3D mostra exatamente o Para fazer hoje do Painel, e o que é estudado lá vira feito nos dois lados."""
+import asyncio,sys,os,json
+sys.path.insert(0,os.path.dirname(__file__))
+from test_sala import async_playwright, setup_page, real_errors
+from test_jogo_marca import seed
+# jogo de mentira com 600 temas: o do dia fica na posição que a tabela #jogo-vinculos diz
+HTML="""<!doctype html><html><head><title>Cidade</title></head><body><nav id="menu"><button data-p="busca">Assuntos</button></nav><div id="vdn-miss"><div class="vm-t">Plantão do dia</div><div class="vm-t">Missões 0 de 9</div></div><div id="m"></div><script>
+const c=Array(10).fill({t:'x'}),q=Array(20).fill({s:'x'}),S={t:{},rev:{}};const T=[...Array(600)].map((_,i)=>({i,t:'Tema '+i,c,q}));T[12].t='Lei 5.905/1973: Cofen e Corens';
+window.__vdnAbre=i=>{window.aberto=i};window.__app={T,S,modo:'mundo',est:t=>{const v=((S.t[t.i]||{}).v||[]).length;return{v,n:10,r:0,ok:0,pronto:false,ini:v>0}},vaiAba(){},
+ modal:(t,f)=>{const m=document.getElementById('m');m.innerHTML='';f(m)},X:{nP:{},ie:s=>s,ze:s=>s,qi(){}}};
+window.poe=()=>localStorage.setItem('hospital3d.v1',JSON.stringify(S));</script></body></html>"""
+async def main():
+    async with async_playwright() as p:
+        s=seed();s['roteiro']['h']=[120]*7
+        b,page,errs=await setup_page(p,s)
+        # um dia com tema que existe na cidade, seja qual for a data do teste
+        await page.evaluate("()=>{db.roteiro.hd=todayStr();db.roteiro.adi={fenf01:todayStr()}}")
+        i=await page.evaluate("async h=>{showScreen('estudo3d');await e3Adicionar([new File([h],'Cidade.html',{type:'text/html'})]);return e3Lista()[0].id}",HTML)
+        await page.evaluate("i=>e3Abrir(i)",i);await page.wait_for_function("()=>e3Aberto&&e3Aberto.ok&&e3Aberto.temas",timeout=9000)
+        f=next(f for f in page.frames if f!=page.main_frame and f.url.startswith('blob:'))
+        await f.wait_for_function("()=>window.__vdnMeuDia&&__vdnMeuDia.dados&&document.querySelector('.vd-q')",timeout=9000)
+        print('=== A) a mesma lista dos dois lados ===')
+        # o que o Painel manda fazer, na mesma ordem
+        a=await page.evaluate("()=>p3Dia().ps.map(x=>[x.tipo,!!x.ok])");c=await f.evaluate("()=>__vdnMeuDia.passos().map(x=>[x.k,x.ok])")
+        assert a==c and a,(a,c)
+        assert await f.evaluate("()=>document.querySelector('#menu').firstChild.dataset.p")=='dia'
+        print('=== B) o botão volta quando o jogo redesenha o menu ===')
+        await f.evaluate("()=>{document.querySelector('#menu').innerHTML='<button>x</button>'}");await page.wait_for_timeout(100)
+        assert await f.evaluate("()=>!!document.querySelector('#menu [data-p=dia]')")
+        print('=== C) estudar o tema na cidade marca nos dois ===')
+        g=await f.evaluate("()=>{const p=__vdnMeuDia.passos().find(p=>p.k==='tema'&&p.g.includes(12));if(!p)return [0,__vdnMeuDia.passos().map(p=>[p.t,p.g])];__vdnMeuDia.acao(p)[1]();return [p.t,window.aberto]}")
+        assert g and g[1]==12,g
+        await f.evaluate("()=>{__app.S.t[12]={v:[0,1,2,3,4,5,6,7,8,9]};poe()}");await page.wait_for_timeout(2500)
+        r=await page.evaluate("t=>p3Dia().ps.find(x=>x.t===t).ok",g[0]);assert r
+        assert await f.evaluate("t=>__vdnMeuDia.passos().find(x=>x.t===t).ok",g[0])
+        print('=== D) as telas abrem ===')
+        await f.evaluate("()=>document.querySelector('.vd-q button').click()");assert 'passos feitos' in await f.inner_text('#m')
+        await f.evaluate("()=>document.querySelector('[data-ab=s]').click()");assert await f.evaluate("()=>document.querySelectorAll('.vd-s').length")>0
+        assert not real_errors(errs),errs
+        print('TUDO OK');await b.close()
+asyncio.run(main())
