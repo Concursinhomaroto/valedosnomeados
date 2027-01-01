@@ -219,6 +219,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Fotos de `cidades.html` (29/12/2026):** são da cidade dos Conselhos atual (Vila Cidadã). Scripts em `site-venda/fonte-cartaz/2026-12-29/` e as fotos antigas em `site-venda/fotos-antigas-2026-12-29/`, nos arquivos do projeto. Mudou o visual do jogo ou o número de questões: refazer.
 - **Endereços sem `.html` (28/12/2026, pedido dela):** o GitHub Pages abre `/cidades` a partir de `cidades.html`. Links entre páginas, `canonical`, sitemap e e-mail da loja usam a forma
   curta, e um script no topo de cada página tira o `.html` de quem chega por link antigo. **Os arquivos não mudam de nome** (há `cidade.html?pedido=` no e-mail de quem comprou). Página nova: copiar esse script.
+- **Cronograma grátis da HU Brasil (01/01/2027, isca do Instagram):** `cronograma-ebserh.html` entrega `landing-assets/cronograma/` (PDF de 28 páginas e as páginas em `.webp` para ler ali mesmo), sem cadastro nem pagamento. Quem comenta EU QUERO
+  recebe esse endereço no direct: **não mudar o endereço nem exigir cadastro**. Gerado do plano `ebserh` do Roteiro; fonte e como refazer em `instagram/cronograma-ebserh/fonte/` nos arquivos do projeto. Saiu o edital novo: refazer o PDF e as imagens.
 - O mapa da página (`mapa()`) liga as partes do app; ligação nova só entra se existir de verdade.
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
 - Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.
