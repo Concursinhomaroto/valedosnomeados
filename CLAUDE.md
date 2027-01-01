@@ -222,6 +222,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   curta, e um script no topo de cada página tira o `.html` de quem chega por link antigo. **Os arquivos não mudam de nome** (há `cidade.html?pedido=` no e-mail de quem comprou). Página nova: copiar esse script.
 - **Cronograma grátis da HU Brasil (01/01/2027, isca do Instagram):** `cronograma-ebserh.html` entrega `landing-assets/cronograma/` (PDF de 28 páginas e as páginas em `.webp` para ler ali mesmo), sem cadastro nem pagamento. Quem comenta EU QUERO
   recebe esse endereço no direct: **não mudar o endereço nem exigir cadastro**. Gerado do plano `ebserh` do Roteiro; fonte e como refazer em `instagram/cronograma-ebserh/fonte/` nos arquivos do projeto. Saiu o edital novo: refazer o PDF e as imagens.
+- **Loja: Pix e origem da venda (01/01/2027):** o código do Pix fica em `localStorage vdn_pix` até vencer (30 min), porque no celular a página recarrega na volta do banco. `landing-assets/origem.js` (em toda página pública que
+  leva à loja; página nova também) guarda `utm_*` ou o site de origem na aba, e `/criar` grava em `pedido.origem`, que sai em `/vendas`. **Nunca pôr Analytics, Clarity ou pixel na `loja.html` ou `cidade.html` mandando o endereço da página:**
+  o `?pedido=` é a chave de acesso do comprador. Teste: `node tests/e2e/loja_pix_recarrega.cjs`.
 - O mapa da página (`mapa()`) liga as partes do app; ligação nova só entra se existir de verdade.
 - Marca: V em duas faces com um ponto âmbar (`#ic-vale`, `icons/`), slogan "Do edital à nomeação, um dia de cada vez". O nome continua.
 - Teste vencido: Roteiro, Questões e Estudo 3D também entram em `LOCKED_SCREENS`; no Painel e na matéria qualquer botão abre o pagamento, menos sincronizar, backup e abas do gráfico.
