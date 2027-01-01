@@ -187,7 +187,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 
 ## Site e venda (v380)
 - `index.html` = página de venda, só enfermagem por enquanto (pedido do Leonardo). Não prometer o que o app não faz: sem redação por IA, sem depoimentos (os antigos não eram reais),
-  sem "poucas vagas" fixo (o vitalício só aparece com `promo/lifetime` ativo). **A cidade 3D não aparece ali**: será vendida à parte, por concurso.
+  sem "poucas vagas" fixo (o vitalício só aparece com `promo/lifetime` ativo). **As cidades são o produto principal da página e a plataforma é o complemento** (pedido dela em 01/01/2027: "a plataforma hoje é só um anexo"); continuam vendidas à parte.
+  Em `#precos` vêm primeiro as duas cidades (texto e números iguais aos de `cidades.html`: mudou lá, mudar aqui; preço lido de `/produtos`) e depois os planos.
   Os números de "Qual é a sua prova?" (`PLANOS`) são copiados do `#roteiro-dados`: mudou lá, mudar aqui.
 - **Conta nova (v381):** o site manda `?prova=` (plano do Roteiro) e `?plano=` (preço escolhido). `db.roteiro.ini` = dia do cadastro: `loadPlan` anda as datas dos planos `ebserh` e `geral`
   em semanas inteiras para a pessoa começar na semana dela; o `fiscal` não anda (prova marcada) e sai do site depois de 07/03/2027. Conta sem `ini` fica como sempre foi.
@@ -198,7 +199,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   enfermagem, `noindex`). `loja.html` tem o CSS dentro dela. Os números dos planos também estão em `quiz.html` (`PLANOS`) e `hu.html`. O diagnóstico manda `?prova=` pela página inicial.
 - **Cidades à venda (27/12/2026):** `cidades.html` (venda) → `loja.html?p=cidade-conselhos|cidade-hu` (Pix) → `cidade.html?pedido=` (o link pessoal, onde se joga). Tudo no Worker `vdn-loja`: R$ 29,90 até 01/01/2027 e depois R$ 49,90, 1 ano,
   2 aparelhos. Os jogos são `cidade-conselhos.html.gz` e `cidade-hu-brasil.html.gz` na raiz do R2 da loja, **nunca no repositório**; trocar o arquivo lá atualiza todo mundo. Aparelhos em `acesso/`, progresso em `progresso/`.
-  Mexeu no Worker aqui: colar também no editor da Cloudflare (não publica sozinho). A página inicial não cita a cidade.
+  Mexeu no Worker aqui: colar também no editor da Cloudflare (não publica sozinho). A página inicial também vende as duas.
 - **Progresso do comprador (28/12/2026):** `juntar(a,b,base)` em `cidade.html` só escolhe onde os DOIS aparelhos mudaram; lista nova no jogo cujo valor depende da posição já cai no maior por posição, lista de "já vistos"
   que deva somar precisa entrar na regra (`v`, `cr.dia.t`). O Worker guarda cópias em `copia/<pedido>/` (uma por dia da semana e `antes-de-encolher`), devolvidas por `/cidade/voltar`. Mexeu em qualquer um: `node tests/cidade/progresso.mjs`.
 - **HU Brasil nova (28/12/2026):** a cidade da HU traz o visual da Vila Cidadã (gente real, cores vivas) e o "Meu dia": cronograma por horas da semana, 1ª volta (o que mais cai na FGV) e 2ª volta (o resto do edital 3/2024), sem data de prova.
