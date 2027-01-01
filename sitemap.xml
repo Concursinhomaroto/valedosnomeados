@@ -9,4 +9,8 @@
     <loc>https://valedosnomeados.com.br/cidades</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://valedosnomeados.com.br/cronograma-ebserh</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>
