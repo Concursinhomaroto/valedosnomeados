@@ -732,6 +732,17 @@ nav{
 .ed-vinc{flex-shrink:0;opacity:.45;}
 .ed-assunto:hover .ed-vinc{opacity:1;}
 .ed-manual{color:var(--accent);font-weight:900;margin-left:5px;}
+.ed-qual{display:block;font-size:11px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;}
+.ed-solto,.ed-mat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--text2);}
+.ed-solto{padding:9px 12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);}
+.ed-solto span{flex:1;min-width:180px;}
+.ed-mat select{width:auto;max-width:100%;}
+.ed-conf p{font-size:13px;line-height:1.5;color:var(--text2);margin:0 0 10px;}
+.ed-conf-lin{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border);font-size:13px;}
+.ed-conf-lin small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
+.ed-conf-lin select{min-width:0;width:100%;}
+.ed-conf-pe{position:sticky;bottom:-30px;background:var(--panel);padding:10px 0 30px;margin-bottom:-30px;text-align:right;}
+@media(max-width:620px){.ed-conf-lin{grid-template-columns:1fr;gap:6px;}}
 /* ---- modal de vínculo ---- */
 .ed-vinc-modal{font-size:12px;}
 .ed-vinc-alvo{font-size:13.5px;font-weight:900;color:var(--text);padding:10px 12px;
@@ -16489,7 +16500,7 @@ function exportarModeloEstudo(){
     disciplinas:(e.disciplinas||[]).map(d=>({
       id:d.id,nome:d.nome,questoes:d.questoes||0,kingdomId:d.kingdomId||null,
       // subId aponta pro miniboss: sobrevive porque os ids do miniboss vão junto.
-      assuntos:(d.assuntos||[]).map(a=>({id:a.id,nome:a.nome,subId:a.subId||null,prev:a.prev||0}))
+      assuntos:(d.assuntos||[]).map(a=>({id:a.id,nome:a.nome,subId:a.subId||null,topicId:a.topicId||null,...(a.mais?{mais:a.mais}:{}),...(a.manual?{manual:true}:{}),...(a.fixo?{fixo:true}:{}),prev:a.prev||0}))
     }))
   }));
   const modelo={formato:MODELO_FORMATO,exportadoEm:new Date().toISOString(),
@@ -42141,8 +42152,8 @@ function agFonte(pl,inicio,fases){
     g.subs=[];g.nSem=0;g.nExcl=0;g.total=g.itens.length;
     g.itens.forEach(({e,a})=>{
       rec[e.id].total++;
-      const alvo=(a.subId&&subs.has(a.subId))?[subs.get(a.subId)]
-        :(a.topicId&&tops.has(a.topicId))?(tops.get(a.topicId).t.subtopics||[]).map(s=>({s,t:tops.get(a.topicId).t,k:tops.get(a.topicId).k})):[];
+      const alvo=edRefs(a).flatMap(r=>{const i=r.slice(2),tp=tops.get(i);
+        return r[0]==='s'?(subs.has(i)?[subs.get(i)]:[]):tp?(tp.t.subtopics||[]).map(s=>({s,t:tp.t,k:tp.k})):[];});
       const ex=pl.excluidos[a.id]||(a.subId&&pl.excluidos[a.subId]);
       if(ex){rec[e.id].excl.push({a,disc:g.nome,motivo:String(ex)});g.nExcl++;exclLista.push({e,a,disc:g.nome,motivo:String(ex)});return;}
       if(!alvo.length){rec[e.id].sem.push({a,disc:g.nome});g.nSem++;sem.push({e,a,disc:g.nome});return;}
@@ -43435,31 +43446,192 @@ function edFind(id){return (db.editais||[]).map(edMigrar).find(e=>e.id===id);}
 function edChaveNome(nome){
   return normalizeForDedup(String(nome||'').replace(/^\s*\d+(\.\d+)*\s*[.)\-–—]?\s*/,''));
 }
-// Dois indices, porque um item do edital tanto pode ser um miniboss seu quanto um
-// CHEFAO inteiro: o edital diz "Vacinação" e voce organizou isso como chefao, com
-// os minibosses dentro. O de miniboss tem precedencia — e o casamento mais
-// especifico.
-function edIndiceMinibosses(){
-  const idx={};
-  db.kingdoms.forEach(k=>{
-    (db.topics[k.id]||[]).forEach(t=>{
-      (t.subtopics||[]).forEach(s=>{
-        const chave=edChaveNome(s.name);
-        if(chave&&!idx[chave])idx[chave]={sub:s,topic:t,kingdom:k};
-      });
-    });
-  });
-  return idx;
+// ===== VÍNCULO AUTOMÁTICO (v404) =====
+// Antes só ligava nome idêntico, e o edital quase nunca escreve como a pessoa escreveu ("Uso da crase" x "Crase", "PNAB" x "Política
+// Nacional de Atenção Básica", "Lei nº 8.112/1990" x "8112"). Agora liga sozinho quando é o MESMO assunto escrito de outro jeito:
+//   1) o que a pessoa já ligou à mão em qualquer edital;  2) nome igual;  3) a mesma norma (número e ano);
+//   4) as mesmas palavras, sem ordem, plural, numeração e palavras vazias, com siglas e sinônimos de ED_SIN.
+// Parecido não liga: vira sugestão em "Conferir e ligar" (edSugestoes), porque um palpite errado mostraria "estudado" sem ser.
+const ED_SIN=[
+  ['','(?:assistencia|cuidados?) de enfermagem (?=a |ao |aos |em |no |na |nos |nas )|regras basicas|conhecimentos basicos(?: sobre)?'],['sus','sistema unico de saude(?: sus)?'],['gestao','gerenciamento'],
+  // enfermagem e saúde
+  ['pnab','politica nacional d[ea] atencao basica|politica nacional d[ea] atencao primaria'],['pnh','politica nacional de humanizacao|humanizasus|humaniza sus|humanizacao no atendimento'],
+  ['pnps','politica (?:nacional )?de promocao da saude'],['pnaism','politica nacional de atencao integral a saude da mulher|saude integral da mulher'],['pnaisc','politica nacional de atencao integral a saude da crianca'],
+  ['pnaish','politica nacional de atencao integral a saude do homem'],['pnsipn','politica nacional de saude integral da populacao negra'],['pnpic','politica nacional de praticas integrativas(?: e complementares)?|praticas integrativas e complementares'],
+  ['pnvs','politica nacional de vigilancia em saude'],['pneps','politica nacional de educacao permanente(?: em saude)?|educacao permanente em saude'],['pnhosp','politica nacional de atencao hospitalar'],
+  ['pnsp','programa nacional de seguranca do paciente'],['pni','programa nacional de imunizac(?:ao|oes)'],['vacinacao','imunizac(?:ao|oes)|vacinas?'],
+  ['raps','rede de atencao psicossocial'],['ras','redes? de atencao a saude'],['rue','redes? de atencao as? (?:urgencias?(?: e emergencias?)?|ues?)|redes? de urgencia e emergencia'],['caps','centros? de atencao psicossocial'],
+  ['siss','sistemas? de informac(?:ao|oes) em saude'],['esf','estrategia (?:de )?saude da familia'],['acs','agentes? comunitarios? de saude'],
+  ['psae','sistematizacao da assistencia(?: de enfermagem)? e processo de enfermagem|sistematizacao da assistencia de enfermagem|processo de enfermagem|sae'],
+  ['rcp','parada cardio ?rr?espiratoria|reanimacao cardio ?pulmonar|ressuscitacao cardio ?pulmonar|pcr'],['dea','desf?r?ibr?ilador(?:es)? automaticos? externos?(?: dea)?'],
+  ['manchester','(?:acolhimento com )?classificacao de risco(?: e protocolo de manchester)?|protocolo de manchester'],['uti','unidades? de terapia intensiva|terapia intensiva'],
+  ['cme','centra(?:l|is) de materia(?:l|is)(?: e| de)? esterilizacao'],['centrocirurgico','centro cirurgico|enfermagem (?:perioperatoria|cirurgica)|assistencia de enfermagem perioperatoria'],
+  ['iras','infecc(?:ao|oes) relacionadas? a assistencia(?: a saude)?|infecc(?:ao|oes) hospitalar(?:es)?|controle de infec(?:cao|coes)(?: hospitalar(?:es)?)?|servico de controle de infecc?ao hospitalar'],
+  ['residuo','(?:gerenciamento|gestao) de residuos(?: de servicos? de saude)?|residuos (?:de|dos) servicos? de saude'],['hasistemica','hipertensao arterial(?: sistemica)?'],['diabetes','diabetes? (?:mellitus|melito|melitus)|diabetico'],
+  ['ist','infecc(?:ao|oes) sexualmente transmissive(?:l|is)|doencas? sexualmente transmissive(?:l|is)|dst'],['hiv','hiv ?(?:e |\\/)?aids|aids'],['avc','acidente vascular cerebral|acidente vascular encefalico'],
+  ['idoso','saude d[oa] (?:pessoa )?idos[oa]|(?:assistencia de enfermagem em )?gerontologia|programa do idoso'],['mulher','saude da mulher|programa da mulher'],['crianca','saude da crianca|programa da crianca'],['homem','saude do homem'],['trabalhador','saude do trabalhador'],
+  ['saudemental','saude mental(?: e psicossocial)?'],['notificacaoc','(?:doencas de )?notificac(?:ao|oes) compulsorias?'],['urgencia','urgencias? e emergencias?|emergencias? e urgencias?'],['exame','exame fisico e semiologia|semiologia'],
+  ['responstec','anotacao de responsabilidade tecnica'],
+  ['quimio','quimioterapia(?: antineoplasica)?'],['oncologia','enfermagem oncologica|assistencia ao paciente oncologico'],['lpp','lesao por pressao|lesoes por pressao|ulceras? por pressao'],['ferida','feridas e curativos'],
+  ['doacaoorgao','doacao(?: captacao)?(?: e transplantes?)? de orgaos(?: e tecidos)?'],['epi','equipamentos? de protecao individual'],['cfsaude','constituicao.*\\b19[46]\\b.*\\b200\\b|artigos? 19[46] (?:a|ao) 200'],['controlesocial','controle social(?: no sus)?|participacao (?:social|da comunidade)(?: no sus)?'],
+  ['dimensionamento','dimensionamento (?:de|do) pessoal(?: de enfermagem)?'],['aleitamento','aleitamento materno|amamentacao'],['alimcompl','alimentacao complementar'],['vigilancia em saude','vigilancia epidemiologica (?:e )?sanitaria (?:e )?ambiental(?: e (?:do trabalhador|saude do trabalhador))?'],['ve','vigilancia epidemiologica'],['vs','vigilancia sanitaria'],['va','vigilancia ambiental(?: em saude)?'],['doencainfecto','doencas (?:infectocontagiosas|infecciosas(?: e parasitarias)?|transmissiveis)'],
+  // português
+  ['interpretacao','(?:leitura )?(?:compreensao|interpretacao)(?: e (?:compreensao|interpretacao))?(?: textual|(?: de)? textos?)(?: variados| de generos variados)?|interpretacao textual'],['crase','(?:sinal )?indicativo de crase'],['pontuacao','sinais de pontuacao(?: e suas? func(?:ao|oes)(?: no texto)?)?'],['regencia','regencia (?:nominal e verbal|verbal e nominal)'],
+  ['classepalavra','classes? (?:de|das|gramaticais) ?palavras?(?: variaveis e invariaveis)?|classes gramaticais'],['morfologia','emprego das classepalavra|classepalavra'],['formacaopalavra','(?:estrutura e )?(?:processos? de )?formacao (?:de|das) palavras'],['tipologia','tipologias? textua(?:l|is)|tipos textuais|tipos de textos?'],
+  ['signifpal','significac(?:ao|oes) (?:contextual )?(?:de|das) palavras(?: e expressoes)?|sinonimos antonimos homonimos e paronimos|homonimos paronimos sinonimos e antonimos|relacoes de sinonimia e de antonimia|sinonimia e antonimia|significado das palavras(?: sinonimos antonimos homonimos e paronimos)?'],
+  ['coesao','(?:elementos|mecanismos) de coesao|coesao (?:textual )?e coerencia(?: textua(?:l|is))?'],['ortografia','ortografia(?: oficial)?'],['reescrita','(?:reescrita|reescritura) (?:de|das) (?:frases|textos)(?: e (?:paragrafos|textos|partes do texto))?'],['denotacao','denotacao e conotacao|denotacao conotacao e polissemia|sentido (?:proprio e figurado|denotativo e conotativo)'],
+  ['colocacaopron','colocacao pronominal|colocacao d[oe]s? pronomes(?: atonos)?'],['redoficial','redac(?:ao|oes) (?:oficia(?:l|is)|de correspondencias oficiais)(?: e correspondencia)?'],['vozverbal','vozes verbais|vozes do verbo'],
+  ['fonologia','fonetica e fonologia'],
+  // raciocínio lógico
+  ['tabelaverdade','tabelas?[ -]?(?:da )?verdades?'],['equivalencia','equivalencias?(?: logicas?)?'],['contagem','(?:principios? (?:fundamental )?d[ea] contagem)|analise combinatoria|arranjos combinacoes e permutacoes'],['conjunto','(?:operacoes com|teoria dos) conjuntos'],['morgan','leis de (?:de )?morgan'],['logicaprop','logica (?:sentencial(?: ou proposicional)?|proposicional)'],
+  // direito
+  ['lai','lei de acesso a informacao|acesso a informacao'],['lgpd','lei geral de protecao de dados(?: pessoais)?|protecao de dados pessoais'],['improbidade','(?:lei de )?improbidade administrativa'],['licitacao','licitac(?:ao|oes)(?: e contratos)?(?: administrativos)?|nova lei de licitacoes'],
+  ['rju','regime juridico(?: unico)?(?: dos servidores(?: publicos)?(?: civis)?(?: federais| da uniao)?)?'],['principioadm','principios (?:(?:basicos|constitucionais) )?da administracao publica'],['atoadm','atos? administrativos?'],['poderadm','poder(?:es)? administrativos?'],
+  ['dirgarantia','direitos e garantias fundamentais(?: na constituicao federal)?'],['respcivil','responsabilidade civil (?:do estado|da administracao(?: publica)?)'],
+  // informática
+  ['planilha','planilhas? eletronicas?|(?:microsoft )?excel|calc'],['editortexto','editor(?:es)? de textos?|processador(?:es)? de textos?|(?:microsoft )?word|writer'],['correio','correio eletronico|e ?mail|webmail'],['nuvem','computacao (?:em|na) nuvem'],['so','sistemas? operaciona(?:l|is)'],['malware','virus|malwares?|codigos? maliciosos?'],['seginfo','seguranca da informacao'],
+].map(([c,r])=>[new RegExp('(?<= )(?:'+r+')(?= )','g'),c]);
+// Palavras que não mudam o assunto ("uso da crase" = "crase").
+const ED_VAZIAS=new Set(('a o e as os de da do das dos d em na no nas nos ao aos com para por pelo pela um uma ou sua seu suas seus sobre entre como uso emprego nocoes nocao basica basicas basico basicos geral gerais aspectos principais aplicada aplicado aplicacao relacionada estudo topicos tema resumo completo atualizacao atualizacoes atualizado parte lei n numero programa').split(' '));
+function edRadical(w){
+  w=w.replace(/oes$|aes$/,'ao').replace(/ais$/,'al').replace(/eis$/,'el').replace(/ns$/,'m').replace(/s$/,'');
+  return w.length>4?w.replace(/[aeo]$/,''):w;
 }
-function edIndiceChefoes(){
-  const idx={};
-  db.kingdoms.forEach(k=>{
+function edLimpo(nome){
+  return ' '+String(nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^\s*\d+(\.\d+)*\s*[.)\-–—]?\s+/,'')
+    .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()+' ';
+}
+const _edPal=new Map();   // nome -> radicais; os nomes se repetem a cada redesenho
+function edPalavras(nome){
+  let r=_edPal.get(nome);if(r)return r;
+  let s=edLimpo(nome);
+  ED_SIN.forEach(([re,c])=>{re.lastIndex=0;s=s.replace(re,c);});
+  const todas=s.trim().split(' ').filter(Boolean);
+  let u=todas.filter(w=>!ED_VAZIAS.has(w)&&!/^(19|20)\d\d$/.test(w));
+  r=[...new Set(u.map(edRadical))];
+  if(_edPal.size>6000)_edPal.clear();
+  _edPal.set(nome,r);return r;
+}
+const edAssinatura=nome=>edPalavras(nome).slice().sort().join(' ');
+const _edNor=new Map();
+function edNormas(nome){let r=_edNor.get(nome);if(!r){if(_edNor.size>6000)_edNor.clear();_edNor.set(nome,r=edNormasLer(nome));}return r;}
+// Leis que o edital cita pelo apelido, sem número.
+const ED_LEIS=[[/lei d[oe] exercicio profissional/,'lei',7498,'86'],[/lei organica d[ae] saude/,'lei',8080,'90'],[/codigo de etica dos profissionais d[ea] enfermagem/,'resolucao',564,'17','cofen'],
+  [/lei de acesso a informacao|\blai\b/,'lei',12527,'11'],[/lei geral de protecao de dados|\blgpd\b/,'lei',13709,'18'],[/improbidade administrativa/,'lei',8429,'92'],[/nova lei de licitacoes/,'lei',14133,'21'],
+  [/estatuto d[oa] (?:pessoa )?idos[oa]/,'lei',10741,'03'],[/estatuto da crianca e do adolescente/,'lei',8069,'90'],[/lei maria da penha/,'lei',11340,'06']];
+// Normas citadas: [{t,n,a,o}] = tipo, número, ano (2 dígitos), órgão. Número pequeno só vale com tipo e ano (453 do CNS não é 453 do Cofen).
+function edNormasLer(nome){
+  const s=' '+String(nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)\.(?=\d{3}\b)/g,'$1')+' ',r=[];
+  const re=/(lei complementar|lc|decreto[- ]lei|lei|leis|decreto|resolucao|res|rdc|portaria de consolidacao|portaria|nr|emenda constitucional|ec|decisao|parecer(?: normativo| tecnico)?)?[\s.\-–]*((?:(?:federal|gm\/ms|gm|ms\/gm|ms|cm\/ms|cofen|coren|cns|cfm|anvisa|normativa)[\s\/\-–]*)*)(?:n\s*[º°o.]*\s*)?0*(\d{1,5})\b(?:\s*\/\s*([a-z]{2,6}\b\s*)?(\d{4}|\d{2})\b|,?\s*(?:de\s+)?(?:\d{1,2}[º°o]?\s+de\s+[a-z]+\s+)?de\s+((?:19|20)\d\d)\b)?/g;
+  let m;
+  while((m=re.exec(s))){
+    if(!m[0].trim()){re.lastIndex++;continue;}
+    const n=+m[3],a=m[5]||m[6]||'';let t=(m[1]||'').replace('leis','lei').replace(/^res$/,'resolucao').replace('lc','lei complementar').replace('ec','emenda constitucional').replace(/[- ]lei$/,'-lei');
+    const antes=s.slice(0,m.index),o=((m[2]+' '+(/(cofen|cns|cfm|anvisa)[^.;]*$/.exec(antes)||[''])[0]).match(/cofen|cns|cfm|anvisa/)||[''])[0];
+    if(!t&&o==='cofen'&&a)t='resolucao';   // "Cofen 736/2024"
+    if(!t&&r.length&&n<1000)t=/ e\s*$|,\s*$/.test(antes)?r[r.length-1].t:'';
+    if(n<1000?!(t&&(a||t==='nr')):(!t&&!a&&n>=1900&&n<=2100))continue;   // ano solto, artigo, "5 momentos"
+    if(t==='lei'&&!a&&n<1000)continue;
+    r.push({t,n,a:a.slice(-2),o});
+  }
+  if(!r.length)ED_LEIS.forEach(l=>{if(l[0].test(s))r.push({t:l[1],n:l[2],a:l[3],o:l[4]||''});});
+  return r;
+}
+function edMesmaNorma(x,y){
+  if(x.n!==y.n||(x.a&&y.a&&x.a!==y.a))return false;
+  if(x.o&&y.o&&x.o!==y.o)return false;
+  if(x.n<1000)return x.t===y.t&&(x.t==='nr'||(!!x.a&&x.a===y.a));
+  return x.t===y.t||!x.t||!y.t||(!!x.a&&x.a===y.a);   // "Decreto 8142/90" é a Lei 8.142 com o tipo trocado
+}
+// Índice de tudo que pode receber um vínculo. Montado uma vez por redesenho.
+function edIndice(){
+  const alvos=[],ass=new Map(),cabos=new Map(),aprendido=new Map(),exato=new Map();
+  const poe=(k,nivel,x)=>{if(!k)return;let l=ass.get(k);if(!l)ass.set(k,l=[]);l.push({nivel,x});};
+  (db.kingdoms||[]).forEach(k=>{
+    const prova=/\b(coren|cofen|ebserh|hu brasil|fiscal)/i.test(k.name||'');
     (db.topics[k.id]||[]).forEach(t=>{
-      const chave=edChaveNome(t.name);
-      if(chave&&!idx[chave])idx[chave]={topic:t,kingdom:k};
+      const add=(ref,nome,obj,tipo)=>{
+        const x={ref,nome,tipo,topic:t,kingdom:k,sub:tipo==='sub'?obj:null,prova,pal:edPalavras(nome),nor:edNormas(nome)};
+        alvos.push(x);
+        const e=edChaveNome(nome);if(e){if(!exato.has(e))exato.set(e,[]);exato.get(e).push(x);}
+        const limpo=String(nome).replace(/^[^\p{L}\p{N}]+/u,''),cheio=edAssinatura(limpo);poe(cheio,0,x);
+        const semP=limpo.replace(/\([^)]*\)/g,' ');
+        if(semP!==limpo){const a=edAssinatura(semP);if(a!==cheio)poe(a,1,x);
+          (limpo.match(/\(([^)]*)\)/g)||[]).forEach(p=>{const a=edAssinatura(p);if(a&&a!==cheio&&!/\d/.test(a)&&!/^(sp|cofen|sp cofen|cofen sp)$/.test(a))poe(a,1,x);});}
+        const cab=semP.split(/\s*[:–—]\s*|\s+-\s+/);
+        if(cab.length>1&&cab[0].trim()){const a=edAssinatura(cab[0]);if(a&&a!==cheio){const c=k.id+'|'+a;cabos.set(c,(cabos.get(c)||0)+1);poe(a,2,{...x,cab:c});}}
+      };
+      add('t:'+t.id,t.name,t,'topic');
+      (t.subtopics||[]).forEach(s=>add('s:'+s.id,s.name,s,'sub'));
     });
   });
-  return idx;
+  // começo repetido ("PNAB: ...", "UTI - ...") não identifica tópico nenhum
+  ass.forEach((l,k)=>{const n=l.filter(c=>c.nivel<2||cabos.get(c.x.cab)===1);if(n.length)ass.set(k,n);else ass.delete(k);});
+  const porRef=new Map(alvos.map(x=>[x.ref,x]));
+  (db.editais||[]).forEach(e=>(e.disciplinas||[]).forEach(d=>(d.assuntos||[]).forEach(a=>{
+    if(!a.manual||a.fixo)return;const k=edAssinatura(a.nome),refs=edRefs(a).filter(r=>porRef.has(r));
+    if(k&&refs.length)aprendido.set(k,refs);
+  })));
+  const df=new Map();alvos.forEach(x=>x.pal.forEach(w=>df.set(w,(df.get(w)||0)+1)));
+  return{alvos,ass,exato,aprendido,porRef,peso:w=>Math.log(1+alvos.length/(1+(df.get(w)||0)))};
+}
+function edRefs(a){return[a.subId?'s:'+a.subId:'',a.topicId?'t:'+a.topicId:'',...(Array.isArray(a.mais)?a.mais:[])].filter(Boolean);}
+// A matéria feita para uma prova (Fiscal, Ebserh) só tem preferência no edital dela; nos outros, vale a matéria geral.
+function edDaProva(e,x){
+  if(!x.prova)return 1;
+  const t=`${e.nome||''} ${e.orgao||''} ${e.cargo||''}`.toLowerCase(),k=(x.kingdom.name||'').toLowerCase();
+  return(/coren|cofen|fiscal/.test(k)&&/coren|cofen|fiscal/.test(t))||(/ebserh|hu brasil/.test(k)&&/ebserh|hu brasil/.test(t))?0:2;
+}
+function edEscolher(e,lista){   // lista de {nivel,x}; empate entre assuntos diferentes = não decide
+  if(!lista||!lista.length)return null;
+  const o=lista.map(c=>({x:c.x,p:c.nivel*10+edDaProva(e,c.x)*12})).sort((a,b)=>a.p-b.p),m=o.filter(c=>c.p===o[0].p).map(c=>c.x);
+  if(m.length===1)return m[0];
+  const t=m.filter(x=>x.tipo==='topic');
+  if(t.length===1&&m.every(x=>x.topic===t[0].topic)){const s=m.filter(x=>x.tipo==='sub');return s.length===1&&(t[0].topic.subtopics||[]).length===1?s[0]:t[0];}
+  return null;
+}
+function edPorNorma(e,nome,ix){   // {refs,certo}: certo só quando TODAS as normas do item existem
+  const ns=edNormas(nome);if(!ns.length)return null;
+  const refs=[];let falta=0,duvida=0;const pal=edPalavras(nome);
+  ns.forEach(n=>{
+    const c=ix.alvos.map(x=>{const i=x.nor.findIndex(y=>edMesmaNorma(n,y));return i<0?null:{x,i};}).filter(Boolean);
+    if(!c.length){falta++;return;}
+    const comum=x=>x.pal.filter(w=>pal.includes(w)&&!/^\d+$/.test(w)).length;
+    c.sort((a,b)=>(a.i>0)-(b.i>0)||edDaProva(e,a.x)-edDaProva(e,b.x)||(b.x.tipo==='topic')-(a.x.tipo==='topic')||comum(b.x)-comum(a.x)||a.x.nome.length-b.x.nome.length);
+    if(c[0].i>0||(n.n<1000&&n.t==='portaria de consolidacao'))duvida++;
+    refs.push(c[0].x.ref);
+  });
+  return refs.length?{refs:[...new Set(refs)],certo:!falta&&!duvida}:null;
+}
+function edAchar(e,nome,ix){   // refs do vínculo certo, ou null
+  const k=edAssinatura(nome);
+  if(k&&ix.aprendido.has(k))return ix.aprendido.get(k);
+  const ex=ix.exato.get(edChaveNome(nome));
+  if(ex&&ex.length){const o=ex.slice().sort((a,b)=>edDaProva(e,a)-edDaProva(e,b)||(a.tipo==='topic')-(b.tipo==='topic'));return[o[0].ref];}
+  const no=edPorNorma(e,nome,ix);
+  if(no)return no.certo?no.refs:null;
+  let x=edEscolher(e,ix.ass.get(k));
+  if(x)return[x.ref];
+  const semP=String(nome).replace(/\([^)]*\)/g,' '),cab=semP.split(/:\s/);
+  if(semP!==nome){x=edEscolher(e,ix.ass.get(edAssinatura(semP)));if(x)return[x.ref];}
+  if(cab.length>1){x=edEscolher(e,ix.ass.get(edAssinatura(cab[0])));if(x)return[x.ref];}
+  return null;
+}
+// Parecidos, do mais provável para o menos. Não liga nada: só ordena.
+function edParecidos(e,nome,disc,ix,n){
+  const no=edPorNorma(e,nome,ix),pal=edPalavras(nome),tot=pal.reduce((s,w)=>s+ix.peso(w),0)||1;
+  const cab=edPalavras(String(nome).split(/:\s/)[0]),dp=edPalavras(disc||'');
+  const r=ix.alvos.map(x=>{
+    let c=0,cx=0;x.pal.forEach(w=>{const p=ix.peso(w);cx+=p;if(pal.includes(w))c+=p*(cab.includes(w)?1:.7);});
+    if(!c&&!(no&&no.refs.includes(x.ref)))return null;
+    let s=c/Math.sqrt(tot*(cx||1));
+    if(x.tipo==='sub'&&edPalavras(x.topic.name).some(w=>pal.includes(w)))s+=.06;
+    if(edPalavras(x.kingdom.name).concat(edPalavras(x.topic.name)).some(w=>dp.includes(w)))s+=.15;
+    if(edDaProva(e,x)===2)s-=.12;
+    if(no&&no.refs.includes(x.ref))s+=1;
+    return{x,s,forte:s>=.5&&c/tot>=.75};   // forte = cobre quase tudo que o item pede
+  }).filter(Boolean).sort((a,b)=>b.s-a.s||a.x.nome.length-b.x.nome.length);
+  return r.slice(0,n||5);
 }
 // O alvo de um assunto: um miniboss, um chefao inteiro, ou nada.
 function edAlvoDe(a){
@@ -43477,52 +43649,43 @@ function edAlvoDe(a){
 }
 // Minibosses cobertos por um assunto: um, se ele aponta pra um miniboss; todos os
 // do chefao, se aponta pra um chefao. E o que o foco e o simulado usam.
+// Um item pode cobrar mais de uma coisa ("Leis 8.080 e 8.142"): o resto vai em a.mais, e conta tudo junto.
 function edSubsDe(a){
-  const alvo=edAlvoDe(a);
-  if(!alvo)return [];
-  return alvo.tipo==='sub'?[alvo.sub]:(alvo.topic.subtopics||[]);
+  const r=new Map();
+  edRefs(a).forEach(ref=>{const x=edPorRef(ref);if(x)(x.tipo==='sub'?[x.sub]:(x.topic.subtopics||[])).forEach(s=>r.set(s.id,s));});
+  return[...r.values()];
 }
-// Recasa os assuntos. Roda a cada renderizacao, entao miniboss novo passa a contar
-// sozinho. Casa APENAS no nome exato (ja sem numeracao): um palpite errado aqui
-// mostraria "estudado" pra quem nao estudou, que e pior do que nao achar. O que
-// nao casa fica pro vinculo manual, que sugere os parecidos.
-// Vinculo feito a mao (a.manual) nunca e desfeito por aqui — so se o miniboss
-// tiver sido apagado.
-function edVincular(e){
-  const idxSub=edIndiceMinibosses();
-  const idxTop=edIndiceChefoes();
+function edPorRef(ref){return ref[0]==='s'?edAlvoDe({subId:ref.slice(2)}):edAlvoDe({topicId:ref.slice(2)});}
+function edAlvoNome(a){
+  return edRefs(a).map(edPorRef).filter(Boolean).map(x=>x.tipo==='sub'?x.sub.name:x.topic.name).join(' + ');
+}
+function edPorRefs(a,refs){   // grava as ligações no item
+  const s=refs.find(r=>r[0]==='s'),t=s?null:refs[0]||null,um=s||t;
+  a.subId=s?s.slice(2):null;a.topicId=t?t.slice(2):null;
+  const resto=refs.filter(r=>r!==um);if(resto.length)a.mais=resto;else delete a.mais;
+}
+// Recasa os assuntos a cada desenho: topico novo passa a contar sozinho. Ligacao feita a mao (a.manual) nunca e desfeita por aqui, so se
+// o alvo foi apagado. a.nao = a pessoa desligou de proposito, e o automatico respeita.
+function edVincular(e,ix){
+  ix=ix||edIndice();
   e.disciplinas.forEach(d=>d.assuntos.forEach(a=>{
     if(a.manual){
-      if(!edAlvoDe(a)){a.subId=null;a.topicId=null;a.manual=false;}   // alvo apagado
-      return;
+      if(edAlvoDe(a))return;
+      a.manual=false;delete a.fixo;   // alvo apagado: volta ao automatico
     }
-    const chave=edChaveNome(a.nome);
-    const sub=idxSub[chave];
-    const top=sub?null:idxTop[chave];
-    a.subId=sub?sub.sub.id:null;
-    a.topicId=top?top.topic.id:null;
+    edPorRefs(a,a.nao?[]:edAchar(e,a.nome,ix)||[]);
   }));
   return e;
 }
-// Sugestoes pro vinculo manual: pontua por palavras em comum entre o nome do
-// assunto e o do miniboss. Nao vincula nada sozinho — so ordena a lista.
-function edSugestoes(nomeAssunto){
-  const alvo=edChaveNome(nomeAssunto).split(' ').filter(w=>w.length>3);
-  const pontuar=nome=>{
-    const palavras=edChaveNome(nome).split(' ').filter(w=>w.length>3);
-    return alvo.filter(w=>palavras.includes(w)).length;
-  };
-  const todos=[];
-  db.kingdoms.forEach(k=>(db.topics[k.id]||[]).forEach(t=>{
-    // o chefao inteiro tambem e um alvo possivel
-    const subs=t.subtopics||[];
-    todos.push({tipo:'topic',topic:t,kingdom:k,nome:t.name,
-                score:pontuar(t.name),
-                info:`${subs.filter(x=>x.studied).length}/${subs.length} estudados`});
-    subs.forEach(sh=>todos.push({tipo:'sub',sub:sh,topic:t,kingdom:k,nome:sh.name,
-                score:pontuar(sh.name),info:sh.studied?'estudado':'não estudado'}));
-  }));
-  return todos.sort((a,b)=>b.score-a.score||a.nome.localeCompare(b.nome));
+// Lista do vinculo a mao: tudo, com os parecidos primeiro. Nao vincula nada sozinho, so ordena.
+function edSugestoes(nomeAssunto,e,disc,ix){
+  ix=ix||edIndice();e=e||{};
+  const par=new Map(edParecidos(e,nomeAssunto,disc,ix,40).map(c=>[c.x.ref,c.s]));
+  return ix.alvos.map(x=>{
+    const subs=x.topic.subtopics||[];
+    return{tipo:x.tipo,topic:x.topic,sub:x.sub,kingdom:x.kingdom,nome:x.nome,score:par.get(x.ref)||0,
+      info:x.tipo==='topic'?`${subs.filter(s=>s.studied).length}/${subs.length} estudados`:x.sub.studied?'estudado':'não estudado'};
+  }).sort((a,b)=>b.score-a.score||a.nome.localeCompare(b.nome));
 }
 function edSubDe(a){
   if(!a.subId)return null;
@@ -43538,19 +43701,18 @@ function edSubDe(a){
 function edEstado(a){
   const alvo=edAlvoDe(a);
   if(!alvo)return 'falta';
-  if(alvo.tipo==='sub')return alvo.sub.studied?'estudado':'cadastrado';
   // Chefao so conta como estudado quando TODOS os minibosses dele estao — senao
   // um chefao de 8 assuntos com 1 estudado apareceria como assunto vencido.
-  const subs=alvo.topic.subtopics||[];
+  const subs=edSubsDe(a);
   if(!subs.length)return 'cadastrado';
   return subs.every(x=>x.studied)?'estudado':'cadastrado';
 }
-// Progresso de um assunto ligado a chefao ("3/8"), pra a linha nao mentir por
+// Progresso de um item ligado a mais de um topico ("3/8"), pra a linha nao mentir por
 // omissao: "cadastrado" nao diz se falta tudo ou falta um.
 function edProgresso(a){
   const alvo=edAlvoDe(a);
-  if(!alvo||alvo.tipo!=='topic')return null;
-  const subs=alvo.topic.subtopics||[];
+  if(!alvo||(alvo.tipo!=='topic'&&!(a.mais||[]).length))return null;
+  const subs=edSubsDe(a);
   return{feitos:subs.filter(x=>x.studied).length,total:subs.length};
 }
 // Quantas questoes da prova UM assunto responde sozinho: a fatia de questoes da
@@ -43709,15 +43871,14 @@ function edCriarFaltantes(id,discId){
     const nomeLimpo=String(a.nome).replace(/^\s*\d+(\.\d+)*\s*[.)\-–—]?\s*/,'').trim()||a.nome;
     const novo={id:genId(),name:nomeLimpo,priority,createdAt:todayStr(),studied:false,note:''};
     topic.subtopics.push(novo);
-    a.subId=novo.id;a.topicId=null;a.manual=true;
+    edFixar(a,['s:'+novo.id]);
   });
   saveDB();
   renderEditais();
   toast(`✅ ${faltantes.length} tópico(s) criado(s) em ${k.icon||''} ${k.name} › ${d.nome}`,'var(--green)');
 }
 
-// ---- Vínculo manual: o casamento automático só acerta o nome idêntico, e o
-// edital raramente usa o mesmo nome que você deu ao miniboss. Aqui você resolve
+// ---- Vínculo manual: o automático só liga quando tem certeza. Aqui você resolve
 // caso a caso: vincular ao que já existe (com sugestões por palavras em comum),
 // desvincular, ou criar o miniboss na hora.
 let edVincAlvo=null;
@@ -43733,11 +43894,11 @@ function edVincHTML(a){
   const alvo=edAlvoDe(a);
   const prog=edProgresso(a);
   const atual=!alvo?null:(alvo.tipo==='sub'
-    ?{tipo:'sub',nome:alvo.sub.name,info:alvo.sub.studied?'já estudado':'ainda não estudado',
+    ?{tipo:'sub',nome:edAlvoNome(a),info:alvo.sub.studied?'já estudado':'ainda não estudado',
       cor:alvo.sub.studied?'var(--green)':'var(--orange)'}
-    :{tipo:'topic',nome:alvo.topic.name,info:`${prog.feitos} de ${prog.total} tópicos estudados`,
+    :{tipo:'topic',nome:edAlvoNome(a),info:`${prog.feitos} de ${prog.total} tópicos estudados`,
       cor:prog.total&&prog.feitos===prog.total?'var(--green)':'var(--orange)'});
-  const sugestoes=edSugestoes(a.nome);
+  const cur=edVincAtual(),sugestoes=edSugestoes(a.nome,cur&&cur.e,cur&&cur.d.nome);
   const reinos=db.kingdoms.map(k=>`<option value="${k.id}">${escapeHtml(k.icon||'📚')} ${escapeHtml(k.name)}</option>`).join('');
   return`
   <div class="ed-vinc-modal">
@@ -43745,7 +43906,7 @@ function edVincHTML(a){
     ${atual?`<div class="ed-vinc-atual">
       Hoje está vinculado ${atual.tipo==='topic'?'ao assunto':'ao tópico'} <b>${escapeHtml(atual.nome)}</b> <span style="color:${atual.cor}">· ${escapeHtml(atual.info)}</span>
       <button class="btn btn-xs btn-danger" onclick="edDesvincular()"><i class="fa fa-link-slash"></i> Desvincular</button>
-    </div>`:`<div class="ed-vinc-atual" style="color:var(--muted)">Ainda não está vinculado a nada.</div>`}
+    </div>`:`<div class="ed-vinc-atual" style="color:var(--muted)">Ainda não está vinculado a nada.${a.nao?' <button class="btn btn-xs btn-ghost" onclick="edVoltarAuto()">Deixar no automático</button>':''}</div>`}
 
     <div class="ed-vinc-secao">Já existe no Vale? Escolha — pode ser um assunto inteiro ou um tópico:</div>
     <input class="inp" id="ed-vinc-busca" placeholder="Filtrar pelo nome…" oninput="edVincFiltrar(this.value)" autocomplete="off">
@@ -43783,9 +43944,7 @@ function edVincAtual(){
 }
 function edVincularEm(id,tipo){
   const alvo=edVincAtual();if(!alvo)return;
-  alvo.a.subId=(tipo==='topic')?null:id;
-  alvo.a.topicId=(tipo==='topic')?id:null;
-  alvo.a.manual=true;   // decisão sua: o casamento automático não desfaz mais
+  edFixar(alvo.a,[(tipo==='topic'?'t:':'s:')+id]);   // decisão sua: o automático não desfaz mais
   saveDB();closeModal();renderEditais();
   const novo=edAlvoDe(alvo.a);
   const prog=edProgresso(alvo.a);
@@ -43795,9 +43954,62 @@ function edVincularEm(id,tipo){
 }
 function edDesvincular(){
   const alvo=edVincAtual();if(!alvo)return;
-  alvo.a.subId=null;alvo.a.topicId=null;alvo.a.manual=false;
+  edPorRefs(alvo.a,[]);alvo.a.manual=false;delete alvo.a.fixo;
+  alvo.a.nao=true;   // sem isto o automático religava na hora
   saveDB();closeModal();renderEditais();
-  toast('Desvinculado — volta a valer o casamento automático pelo nome.','var(--accent)');
+  toast('Desvinculado. O automático não liga mais este item; para voltar, escolha um tópico ou "deixar no automático".','var(--accent)');
+}
+function edVoltarAuto(){
+  const alvo=edVincAtual();if(!alvo)return;
+  delete alvo.a.nao;saveDB();closeModal();renderEditais();
+}
+function edFixar(a,refs){edPorRefs(a,refs);a.manual=true;delete a.nao;delete a.fixo;}
+
+// ---- Conferir e ligar: tudo que o automático não teve certeza, numa tela só, com o palpite já escolhido.
+function edConferir(id){
+  const e=edFind(id);if(!e)return;
+  const ix=edIndice(),linhas=[],resto=[];let fortes=0;
+  e.disciplinas.forEach(d=>d.assuntos.forEach(a=>{
+    if(edEstado(a)!=='falta')return;
+    const p=edParecidos(e,a.nome,d.nome,ix,6),forte=p[0]&&p[0].forte;if(forte)fortes++;
+    (forte?linhas:resto).push(`<div class="ed-conf-lin"><div><b>${escapeHtml(a.nome)}</b><small>${escapeHtml(d.nome)}</small></div>
+      <select class="inp" data-d="${d.id}" data-a="${a.id}" aria-label="Ligar ${escapeHtml(a.nome)} a" onchange="edConfConta()">
+        <option value="">Sem ligação${p.length?` (ver ${p.length} ${p.length===1?'parecido':'parecidos'})`:''}</option>
+        ${p.map((c,i)=>`<option value="${c.x.ref}"${i===0&&forte?' selected':''}>${c.x.tipo==='topic'?'Assunto inteiro: ':''}${escapeHtml(c.x.nome)} (${escapeHtml(c.x.kingdom.name)})</option>`).join('')}
+      </select></div>`);
+  }));
+  openModal('🔗 Conferir e ligar',`<div class="ed-conf" id="ed-conf" data-e="${id}">
+    <p>Estes itens do edital não têm um tópico com o mesmo assunto escrito de um jeito que dê certeza. ${fortes?`Em <b>${fortes}</b> já deixei escolhido o mais parecido: confira antes de ligar.`:'Escolha o tópico onde houver.'} O que ficar sem ligação continua como "não existe", e você pode criar depois.</p>
+    ${linhas.concat(resto).join('')}
+    <div class="ed-conf-pe"><button class="btn btn-primary" id="ed-conf-ok" onclick="edConfSalvar()">Ligar</button></div></div>`);
+  edConfConta();
+}
+function edConfConta(){
+  const n=[...document.querySelectorAll('#ed-conf select')].filter(s=>s.value).length,b=document.getElementById('ed-conf-ok');
+  if(b){b.textContent=n?`Ligar ${n} ${n===1?'item':'itens'}`:'Nada escolhido';b.disabled=!n;}
+}
+function edConfSalvar(){
+  const cx=document.getElementById('ed-conf'),e=cx&&edFind(cx.dataset.e);if(!e)return;let n=0;
+  cx.querySelectorAll('select').forEach(s=>{
+    if(!s.value)return;
+    const d=e.disciplinas.find(x=>x.id===s.dataset.d),a=d&&d.assuntos.find(x=>x.id===s.dataset.a);
+    if(a){edFixar(a,[s.value]);n++;}
+  });
+  saveDB();closeModal();renderEditais();
+  toast(`🔗 ${n} ${n===1?'item ligado':'itens ligados'}. O próximo edital com esses nomes já vem ligado.`,'var(--green)');
+}
+
+// ---- Edital sem conteúdo que já existe como matéria (COFEN e COREN-SP): cada assunto vira disciplina, já ligado tópico a tópico.
+// "(SP)" ou "(COFEN)" no nome diz de qual das duas provas é; o que é só da outra fica de fora.
+function edDaMateria(id){
+  const e=edFind(id),k=db.kingdoms.find(x=>x.id===document.getElementById('ed-mat-'+id)?.value);if(!e||!k)return;
+  const t=`${e.nome} ${e.orgao}`.toUpperCase(),outra=/COREN/.test(t)?/\(COFEN\)\s*$/i:/COFEN/.test(t)?/\(SP\)\s*$/i:null;
+  const limpa=s=>String(s).replace(/^[^\p{L}\p{N}]+/u,'').replace(/\s*\((?:SP|COFEN|SP e COFEN)\)\s*$/i,'').trim();
+  e.disciplinas=(db.topics[k.id]||[]).filter(x=>!(outra&&outra.test(x.name))).map(x=>({id:genId(),nome:limpa(x.name),questoes:0,
+    assuntos:(x.subtopics||[]).filter(s=>!(outra&&outra.test(s.name))).map(s=>({id:genId(),nome:limpa(s.name),subId:s.id,topicId:null,prev:0,manual:true,fixo:true}))})).filter(d=>d.assuntos.length);
+  if(!e.disciplinas.length){toast('Essa matéria ainda não tem tópicos.','var(--orange)');return;}
+  edAbertos.add(id);edSalvar();
+  toast(`📚 ${e.disciplinas.reduce((n,d)=>n+d.assuntos.length,0)} tópicos de ${k.name} agora são o conteúdo deste edital.`,'var(--green)');
 }
 // Cria UM miniboss a partir do assunto, sem precisar do botão em lote.
 function edCriarUm(){
@@ -43815,7 +44027,7 @@ function edCriarUm(){
   const novo={id:genId(),name:nomeLimpo,priority:alvo.a.prev>=3?100:alvo.a.prev===1?30:70,
               createdAt:todayStr(),studied:false,note:''};
   topic.subtopics.push(novo);
-  alvo.a.subId=novo.id;alvo.a.topicId=null;alvo.a.manual=true;
+  edFixar(alvo.a,['s:'+novo.id]);
   saveDB();closeModal();renderEditais();
   toast(`✅ "${nomeLimpo}" criado em ${k.icon||''} ${k.name} › ${topic.name}`,'var(--green)');
 }
@@ -44056,7 +44268,7 @@ function edCCBox(){
 }
 function renderEditais(){
   edCCBox();
-  (db.editais||[]).forEach(e=>edVincular(edMigrar(e)));
+  {const ix=(db.editais||[]).length?edIndice():null;(db.editais||[]).forEach(e=>edVincular(edMigrar(e),ix));}
   const today=todayStr();
   const all=db.editais||[];
   const ativos=all.filter(e=>!edFeito(e,today)).sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999'));
@@ -44183,10 +44395,15 @@ function edConteudoCorpo(e){
         <button class="btn btn-sm btn-ghost" onclick="edAddDisciplina('${e.id}')"><i class="fa fa-plus"></i> Adicionar à mão</button>
       </div>
       <p class="ed-pdf-status" id="ed-pdf-st-${e.id}" hidden></p>
+      ${db.kingdoms.length?`<div class="ed-mat"><span>Ou use uma matéria que você já tem como conteúdo:</span>
+        <select class="inp" id="ed-mat-${e.id}" aria-label="Matéria">${db.kingdoms.map(k=>`<option value="${k.id}"${/coren|cofen/i.test(k.name)&&/coren|cofen/i.test(e.nome+e.orgao)?' selected':''}>${escapeHtml(k.name)}</option>`).join('')}</select>
+        <button class="btn btn-sm btn-primary" onclick="edDaMateria('${e.id}')">Usar esta matéria</button></div>`:''}
     </div>`;
   }
   const reinos=db.kingdoms.map(k=>`<option value="${k.id}">${escapeHtml(k.icon||'📚')} ${escapeHtml(k.name)}</option>`).join('');
-  return`${edTopHTML(e)}<div class="ed-discs">
+  const soltos=e.disciplinas.reduce((n,d)=>n+d.assuntos.filter(a=>edEstado(a)==='falta').length,0);
+  return`${soltos?`<div class="ed-solto"><span><b>${soltos} ${soltos===1?'item':'itens'} sem ligação.</b> O resto já está ligado aos seus tópicos.</span>
+    <button class="btn btn-sm btn-primary" onclick="edConferir('${e.id}')">Conferir e ligar</button></div>`:''}${edTopHTML(e)}<div class="ed-discs">
     ${e.disciplinas.map(d=>{
       const cd=edCoberturaDisc(d);
       const faltam=d.assuntos.filter(a=>edEstado(a)==='falta').length;
@@ -44215,14 +44432,14 @@ function edConteudoCorpo(e){
                          cadastrado:{i:'◐',c:'var(--orange)',t:'Cadastrado, não estudado'},
                          falta:{i:'✗',c:'var(--red)',t:'Não existe no Vale'}}[st];
             const alvo=edAlvoDe(a);
-            const prog=edProgresso(a);
+            const prog=edProgresso(a),qual=alvo?edAlvoNome(a):'';
             const dica=!alvo?'Este item já existe nas suas matérias com outro nome? Vincule aqui. Ou crie o tópico.'
               :alvo.tipo==='topic'?`Vinculado ao assunto «${escapeHtml(alvo.topic.name)}» (${prog.feitos}/${prog.total} estudados) — clique para trocar`
-              :`Vinculado ao tópico «${escapeHtml(alvo.sub.name)}» — clique para trocar ou desvincular`;
+              :`Vinculado ao tópico «${escapeHtml(qual)}» — clique para trocar ou desvincular`;
             return`<div class="ed-assunto ed-${st}">
               <span class="ed-marca" style="color:${marca.c}" title="${marca.t}${a.manual?' · vinculado por você':''}">${marca.i}</span>
-              <span class="ed-assunto-nome"${alvo&&alvo.tipo==='sub'?` onclick="goToSubtopic('${a.subId}')" style="cursor:pointer" title="Abrir o tópico"`:''}>${escapeHtml(a.nome)}${a.manual?'<span class="ed-manual" title="Você vinculou este à mão">·</span>':''}</span>
-              ${prog?`<span class="ed-prog" title="Este item do edital está ligado ao assunto «${escapeHtml(alvo.topic.name)}»">📘 ${prog.feitos}/${prog.total}</span>`:''}
+              <span class="ed-assunto-nome"${alvo&&alvo.tipo==='sub'?` onclick="goToSubtopic('${a.subId}')" style="cursor:pointer" title="Abrir o tópico"`:''}>${escapeHtml(a.nome)}${a.manual?'<span class="ed-manual" title="Você vinculou este à mão">·</span>':''}${qual&&edChaveNome(qual)!==edChaveNome(a.nome)?`<small class="ed-qual">ligado a ${escapeHtml(qual)}</small>`:''}</span>
+              ${prog?`<span class="ed-prog" title="Este item do edital está ligado a «${escapeHtml(qual)}»">📘 ${prog.feitos}/${prog.total}</span>`:''}
               <button class="btn btn-xs btn-ghost ed-vinc" onclick="edAbrirVinculo('${e.id}','${d.id}','${a.id}')" title="${dica}">
                 <i class="fa fa-${alvo?'link':'link-slash'}"></i>
               </button>
