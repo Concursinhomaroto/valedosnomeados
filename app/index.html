@@ -14237,7 +14237,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v403';
+const APP_VERSION='v404';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -42056,7 +42056,7 @@ function edFind(id){return (db.editais||[]).map(edMigrar).find(e=>e.id===id);}
 function edChaveNome(nome){
   return normalizeForDedup(String(nome||'').replace(/^\s*\d+(\.\d+)*\s*[.)\-–—]?\s*/,''));
 }
-// ===== VÍNCULO AUTOMÁTICO (v403) =====
+// ===== VÍNCULO AUTOMÁTICO (v404) =====
 // Antes só ligava nome idêntico, e o edital quase nunca escreve como a pessoa escreveu ("Uso da crase" x "Crase", "PNAB" x "Política
 // Nacional de Atenção Básica", "Lei nº 8.112/1990" x "8112"). Agora liga sozinho quando é o MESMO assunto escrito de outro jeito:
 //   1) o que a pessoa já ligou à mão em qualquer edital;  2) nome igual;  3) a mesma norma (número e ano);

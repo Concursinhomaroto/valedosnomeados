@@ -1,4 +1,4 @@
-# v403: o edital se liga sozinho ao mesmo assunto escrito de outro jeito, e só a ele.
+# v404: o edital se liga sozinho ao mesmo assunto escrito de outro jeito, e só a ele.
 # O que não dá certeza vira sugestão em "Conferir e ligar"; o que foi desligado à mão não volta.
 import asyncio, sys
 sys.path.insert(0,'.')

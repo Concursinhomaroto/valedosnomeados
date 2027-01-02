@@ -138,7 +138,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Revisões do Roteiro e gerais (v403, pedido dela):** duas listas separadas na tela Revisões, no Painel e no "Meu dia" (`rv.o` e `rv.l`). `revSeparar()` decide: tópico com todas as aulas dentro de um tema do Roteiro que também venceu fica só na do Roteiro ("vale também para"),
   e sai junto na baixa (`revBaixarJunto`, com "desfazer" em `db.granBaixas`, campo `rt`). Tema com 1 e 7 dias vencidos é uma linha e uma baixa só. A aba do Roteiro não mudou; "Feita" na cidade volta por `{vdn3d:'revRot',id}`.
 
-## Editais: vínculo automático (v403)
+## Editais: vínculo automático (v404)
 - `edVincular(e,ix)` roda a cada desenho da tela Editais. `edAchar` só liga com certeza, nesta ordem: o que já foi ligado à mão em outro edital (`a.manual`), nome igual, mesma norma (número e ano, `edNormas`; apelido de lei em `ED_LEIS`)
   e mesmas palavras sem ordem, plural e palavra vazia (`ED_VAZIAS`), com siglas e sinônimos em `ED_SIN`. **Semelhança nunca liga**, vira palpite em "Conferir e ligar" (`edConferir`). Faltou um nome comum? Acrescentar em `ED_SIN`, não afrouxar a regra.
 - Item que cobra duas leis guarda a segunda em `a.mais`; use sempre `edSubsDe(a)`/`edRefs(a)`, nunca só `a.subId`. `a.nao` = desligado de propósito. A matéria feita para uma prova (Fiscal, Ebserh) só tem preferência no edital dela (`edDaProva`).
