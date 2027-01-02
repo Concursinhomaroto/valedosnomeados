@@ -103,10 +103,10 @@ async def main():
         print('=== H) o link abre o assunto do tópico, com a palavra dele; nunca o nome mais parecido ===')
         r=await page.evaluate("""()=>{const L=granLkTabela(),ruim=[];[...Object.values(L.ex),...L.pre.map(x=>x[1]),...Object.values(L.tema)].forEach(o=>o.ids.forEach(i=>{if(!/^\\d+$/.test(i)||/^Assunto /.test(granAssuntoNome(i))&&!GRAN_RAIZ[i])ruim.push(i)}));
           const D=granAppDisc('Enfermagem'),t={name:'Saúde da mulher'},u=n=>{const o=granAbre({id:'z',name:n},t,'Enfermagem',D);return granFiltroUrl(o.ids.map(i=>'x-'+i),o.q).split('assunto=')[1]};
-          const a=[u('Partograma'),u('Puerpério'),u('Cuidados com bomba de infusão')];db.granVinc={z:'413331'};a.push(u('Partograma'));delete db.granVinc;
+          const a=[u('Partograma'),u('Puerpério'),u('Cuidados com bomba de infusão'),u('Res. Cofen 645/2020 (COFEN)')];db.granVinc={z:'413331'};a.push(u('Partograma'));delete db.granVinc;
           granAppDeSub('cra');const c=[...document.querySelectorAll('a[href*="filtro/concursos"]')].some(x=>x.href.includes('assunto=403682,409297'));return [ruim,a,c];}""")
         f='&desatualizada=0&anulada=0'
-        assert r==[[],['405752'+f+'&query=partograma','433741'+f,'405752'+f+'&query=infus%C3%A3o%20bomba','413331'+f],True],r
+        assert r==[[],['405752'+f+'&query=partograma','433741'+f,'405752'+f+'&query=infus%C3%A3o%20bomba','405860,428159,394857'+f+'&query=645','413331'+f],True],r
         await page.evaluate("()=>closeModal()")
         await page.screenshot(path='/tmp/an/gr_dark.png',full_page=False)
         await page.set_viewport_size({'width':390,'height':844});await page.evaluate("()=>{document.documentElement.setAttribute('data-theme','light');renderRevisions()}")

@@ -15578,7 +15578,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v404';
+const APP_VERSION='v405';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -18023,8 +18023,8 @@ function granLkAchar(nome,ctx){const T=granLkTabela(),n=granNomeLimpo(nome),c=gr
   return T.ex[c]||T.ex[n]||(T.pre.find(x=>c.startsWith(x[0])||n.startsWith(x[0]))||[])[1]||null;}
 // Palavras do nome que servem para procurar dentro da matéria, com acento, as mais compridas primeiro
 function granPalavras(nome){
-  const v=new Set(),fora=/^(enfermagem|paciente|cuidados?|assistencia|conceitos?|principais|principios|resumo|parte|sobre|entre|saude|sistema|resolucao|cofen|portaria|decreto|politica|nacional|atualizac\w+|legislacao|noco\w+|tipos?|questoes)$/;
-  return String(nome||'').split(/[^\p{L}\p{N}.-]+/u).map(w=>w.replace(/^[.-]+|[.-]+$/g,'')).filter(w=>{const t=granAppNorm(w);
+  const v=new Set(),fora=/^(enfermagem|paciente|cuidados?|assistencia|conceitos?|principais|principios|resumo|parte|sobre|entre|saude|sistema|resolucao|cofen|portaria|decreto|politica|nacional|atualizac\w+|legislacao|noco\w+|tipos?|questoes|pel[ao]s?|anexo|edicao|trabalho|enfermeiros?|sp|regulamenta)$/;
+  return String(nome||'').normalize('NFC').split(/[^\p{L}\p{N}.-]+/u).map(w=>w.replace(/^[.-]+|[.-]+$/g,'')).filter(w=>{const t=granAppNorm(w);
     if(v.has(t)||GRAN_APP_STOP.has(t)||fora.test(t)||!(t.length>=4||/^[A-Z]{2,}$/.test(w)||/^\d{3,}$/.test(t))||/^(19|20)\d\d$/.test(t))return false;v.add(t);return true;})
     .sort((a,b)=>b.length-a.length).slice(0,4).join(' ');
 }
@@ -18034,7 +18034,10 @@ function granAbre(sub,topic,kn,disc){
   const man=(db.granVinc||{})[sub.id];if(man&&man!=='-')return{ids:man.split(','),q:''};
   const t=granLkAchar(sub.name,topic?topic.name:'');if(t)return t;
   const l=topic?granVincAuto(sub,topic,kn):'';if(l&&l!=='-')return{ids:l.split(','),q:''};
-  return granAbreMateria(sub.name,disc);
+  // resolução do Cofen só com o número no nome: o número solto na Enfermagem inteira acharia qualquer coisa, então fica na legislação
+  const o=granAbreMateria(sub.name,disc);
+  if(o&&/^\d+$/.test(o.q)&&/cofen/i.test(sub.name))return{ids:['405860','428159','394857'],q:o.q};
+  return o;
 }
 function granAbreMateria(nome,disc){const q=granPalavras(nome),r=disc?(disc[2]||'x-1083').match(/(\d+)$/)[1]:'';return r&&q?{ids:[r],q,mat:disc[3]}:null;}
 // Assunto inteiro (chefão): o nome dele na tabela ou, na falta, os códigos dos tópicos que têm assunto próprio no Gran
@@ -18377,7 +18380,7 @@ const GRAN_APP_BASE='https://questoes.grancursosonline.com.br/questoes-de-concur
 // /aluno/filtro/concursos?assunto=ID1,ID2 aplica disciplina+assunto sozinho, e resolucao=NAORESOLVI = "Não resolvidas".
 // Assim o link cai só em questões que ainda não foram respondidas, sem depender da página de assunto redirecionar certo.
 // Banca/cargo ficam livres de propósito (o usuário muda lá se quiser).
-// `q` = palavras a procurar dentro dos assuntos (v404); acento e espaço vão codificados.
+// `q` = palavras a procurar dentro dos assuntos (v405); acento e espaço vão codificados.
 function granFiltroUrl(slugs,q){
   const ids=[...new Set((slugs||[]).map(s=>(String(s).match(/-(\d+)$/)||[])[1]).filter(Boolean))];
   if(!ids.length)return null;
