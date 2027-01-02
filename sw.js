@@ -2,7 +2,7 @@
 // (HTML/manifest/ícones). NUNCA intercepta o Firebase Realtime Database:
 // os dados em tempo real trafegam por WebSocket, que passa por fora do
 // evento 'fetch' de qualquer forma, então a sincronização não é afetada.
-const CACHE_NAME = 'vdn-shell-v400';
+const CACHE_NAME = 'vdn-shell-v401';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -40,6 +40,7 @@ self.addEventListener('fetch', (event) => {
   // de extensões do navegador injetando suas próprias requisições) — deixa
   // o navegador lidar com elas normalmente, sem passar pelo cache.
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (url.hostname.endsWith('firebaseio.com')) return; // dado da conta nunca fica guardado aqui
   const isSameOrigin = url.origin === self.location.origin;
   const isAppDoc = req.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/')
     || url.pathname.includes('/novidades/'); // o que o Seu Dário traz precisa ser o de hoje, não o guardado
