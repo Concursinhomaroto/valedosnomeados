@@ -14221,7 +14221,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v399';
+const APP_VERSION='v400';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -17091,15 +17091,53 @@ function e3Apagar(id){
   [['vdn_3d/'+x.f],['vdn_3d_prog/'+id]].forEach(([p])=>{const r=userRef(p);if(r)r.remove().catch(()=>{});});
   closeModal();renderEstudo3D();toast('Material apagado.','var(--muted)');
 }
-async function e3Texto(x){
-  let pk=null;try{pk=await idbLer(e3Chave(x.f));}catch(e){}
-  if(!pk||!pk.parts){
-    const r=userRef('vdn_3d/'+x.f);if(!r)return null;
-    const v=await noLerComTimeout(r,60000);const parts=v?crLista(v):[];
-    if(parts.length!==x.n)return null;
-    pk={parts};idbGravar(e3Chave(x.f),pk);
+// Baixa o material pedaço por pedaço (v400). Antes vinha inteiro num pedido só, com 60 s de prazo: logo depois de uma troca de versão, o iPad num
+// Wi-Fi lento estourava o prazo, jogava fora o que já tinha vindo e dizia "Não consegui abrir", sempre do zero. Agora cada pedaço que chega fica
+// guardado neste aparelho: se a internet cair, a próxima tentativa continua de onde parou.
+const e3Ped=(f,i)=>e3Chave('b_'+f+'_'+i);
+async function e3Baixar(x,diz,vale){
+  if(!userRef('vdn_3d'))return null;
+  const n=+x.n||0,partes=new Array(n).fill(null);let feitos=0,parou=null,veio=Date.now();
+  const mostra=()=>{if(diz)diz(`Baixando ${feitos} de ${n}…`);};
+  for(let i=0;i<n;i++){try{const g=await idbLer(e3Ped(x.f,i));if(typeof g==='string'&&g){partes[i]=g;feitos++;}}catch(e){}}
+  const fila=partes.map((p,i)=>p===null?i:-1).filter(i=>i>=0);mostra();
+  const busca=async()=>{while(fila.length&&!parou&&vale()){
+    const i=fila.shift();let v;
+    for(let k=0;k<3&&v===undefined&&!parou&&vale();k++){
+      // conexão que dormiu com o iPad não avisa que morreu: abre outra. Nunca se algo está chegando, nem com envio em curso (somaria em dobro)
+      if(k&&Date.now()-veio>40000&&!nuvemEnvios)try{veio=Date.now();firebaseDB.goOffline();firebaseDB.goOnline();}catch(e){}
+      v=await noLerComTimeout(userRef('vdn_3d/'+x.f+'/'+i),45000);
+    }
+    if(typeof v!=='string'){parou=parou||(v===undefined?'rede':'sumiu');return;}
+    partes[i]=v;feitos++;veio=Date.now();mostra();await idbGravar(e3Ped(x.f,i),v);
+  }};
+  await Promise.all([busca(),busca()]);
+  if(parou==='sumiu')return 'sumiu';
+  if(partes.some(p=>p===null))return null;
+  return partes;
+}
+async function e3Texto(x,diz,vale){
+  vale=vale||(()=>true);
+  for(let vez=0;vez<2;vez++){
+    let pk=null;try{pk=await idbLer(e3Chave(x.f));}catch(e){}
+    if(!pk||!pk.parts){
+      const r=await e3Baixar(x,diz,vale);
+      if(r==='sumiu'){
+        // a cidade foi trocada em outro aparelho e este ainda procurava o arquivo antigo: pergunta à conta qual é o de agora
+        const id=Object.keys(db.estudo3d||{}).find(k=>db.estudo3d[k]===x),rf=id&&userRef('vdn_v1/estudo3d/'+id),s=rf?await noLerComTimeout(rf,15000):null;
+        if(s&&s.f&&s.n&&s.f!==x.f){for(let i=0;i<x.n;i++)idbGravar(e3Ped(x.f,i),null);x.f=s.f;x.n=s.n;if(s.ts)x.ts=s.ts;continue;}
+        return null;
+      }
+      if(!r)return null;
+      pk={parts:r};
+      if(await idbGravar(e3Chave(x.f),pk))for(let i=0;i<x.n;i++)idbGravar(e3Ped(x.f,i),null);
+    }
+    if(diz)diz('Abrindo…');
+    try{const t=await zDescomprimirBytes(zDeB64(pk.parts.join('')));if(t)return t;}catch(e){console.warn('3d cópia',e);}
+    // cópia estragada neste aparelho: sem jogar fora, a cidade nunca mais abriria aqui
+    await idbGravar(e3Chave(x.f),null);for(let i=0;i<x.n;i++)await idbGravar(e3Ped(x.f,i),null);
   }
-  return await zDescomprimirBytes(zDeB64(pk.parts.join('')));
+  return null;
 }
 // ---- Progresso do jogo em dois aparelhos (v394). Antes valia o mais novo inteiro: quem estudasse na cidade com o iPad sem internet e também no
 // computador perdia um dos dois. Agora cada aparelho guarda o último ponto em comum e junta, com as mesmas regras de cidade.html.
@@ -17406,7 +17444,7 @@ async function e3Abrir(id,volta,ir){
   tela.innerHTML=`<div class="e3-barra"><button type="button" onclick="e3Fechar()">← Voltar</button><span class="e3-nome">${escapeHtml(x.nome)}</span><span id="e3-tempo" title="Tempo nesta aula"></span><button type="button" onclick="e3Cheia()" aria-label="Tela cheia">⛶</button></div><iframe id="e3-quadro" title="${escapeHtml(x.nome)}" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-pointer-lock" allow="fullscreen; autoplay; clipboard-write"></iframe>`;
   document.body.appendChild(tela);document.body.style.overflow='hidden';document.getElementById('e3-tempo').textContent='Abrindo…';
   try{
-    const [txt,prog,dario]=await Promise.all([e3Texto(x),e3Prog(id),e3EhCidade(x)?Promise.all([e3Dario(),e3Plantao(),e3MeuDia()]).then(l=>l.join('')):'']);
+    const [txt,prog,dario]=await Promise.all([e3Texto(x,s=>{const e=document.getElementById('e3-tempo');if(e&&e3Aberto===a)e.textContent=s;},()=>e3Aberto===a),e3Prog(id),e3EhCidade(x)?Promise.all([e3Dario(),e3Plantao(),e3MeuDia()]).then(l=>l.join('')):'']);
     if(e3Aberto!==a)return;
     if(!txt)throw new Error('sem conteúdo');
     a.lido=prog;const c=e3Calco(prog,ir)+dario,m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
@@ -17421,7 +17459,7 @@ async function e3Abrir(id,volta,ir){
       const e=document.getElementById('e3-tempo'),outro=ftRunning||Object.values(activeTimers).some(t=>t&&t.running);
       if(!outro){a.seg++;if(a.aula>=0)a.tp[a.aula]=(a.tp[a.aula]||0)+1;else a.espera++;if(a.seg%5===0)jogoTempoGuardar(a);}
       if(e)e.textContent=outro?'⏱ no cronômetro':'⏱ '+Math.floor(a.seg/60)+':'+String(a.seg%60).padStart(2,'0');},1000);
-  }catch(e){console.warn('3d',e);e3Fechar();toast('Não consegui abrir o material. Confira a internet e tente de novo.','var(--red)');}
+  }catch(e){console.warn('3d',e);if(e3Aberto!==a)return;erroAnotar('3d','não abriu: '+(e&&e.message||e),x.f);e3Fechar();toast('A internet parou antes de o material chegar inteiro. Toque em entrar de novo: ele continua de onde parou.','var(--red)');}
 }
 // já carregou inteiro: solta a cópia de vários MB que serviu para abrir
 function e3Soltar(a){if(a.ok&&a.leu&&a.url){URL.revokeObjectURL(a.url);a.url='';}}
@@ -29971,7 +30009,7 @@ async function zComprimirTexto(txt){
 }
 async function zDescomprimirBytes(u8){
   const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();
-  w.write(u8);w.close();
+  w.write(u8).catch(()=>{});w.close().catch(()=>{});   // dado estragado: quem avisa é a leitura abaixo
   return await new Response(ds.readable).text();
 }
 function zParaB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}

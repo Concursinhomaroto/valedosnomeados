@@ -157,6 +157,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   pedaço do título do tema; `E3_PONTE` traduz o nome do Gran para esse pedaço (sem tema = não manda). Repetição na lista = peso. Mudou título no hospital? Conferir a tabela.
   **v370:** o jogo ganhou a universidade (5º e 6º andar; na v371, 512 temas; a v373 já traz os 22 da Ebserh, 512 a 533). Matéria do Gran com tabela própria em `E3_PONTE_M` (por id da disciplina; vale a primeira linha que bater); `'= título'` casa só com o título inteiro.
   Os 3D avulsos (Informática, Português, RL, Constitucional) saíram da conta a pedido dele; o progresso antigo ficou em `users/{uid}/vdn_3d_antigos`.
+- **Material baixado em pedaços (v400):** `e3Baixar` busca fatia por fatia e guarda cada uma no aparelho (`b_<f>_<i>`); internet que cai continua de onde parou, cópia estragada é refeita e índice velho (cidade trocada em outro aparelho)
+  é perguntado à conta. Antes era um pedido só de 60 s, e o iPad não abria a cidade logo depois de uma troca. Falha fica em `vdn_erros` (tipo `3d`). Teste: `test_estudo3d_baixar.py`.
 - **Recarga com o 3D aberto (v369):** o iPad recarrega a página quando falta memória. `e3Marcar` guarda em `sessionStorage` o que estava aberto e `e3Voltar` reabre (até 3 min
   depois, no máximo 2 voltas seguidas, nunca se a pessoa já tocou na tela). `appConferirVersao` não recarrega com `e3Aberto`. Progresso: aparelho na hora, nuvem com 1,5 s.
 - **Estudou no jogo, marca aqui (v372):** o calço manda a lista de temas do jogo (`vdn3d:'temas'`) e `jogoLer` cruza com o progresso salvo (`S.t`). Tabela `#jogo-vinculos`: tema → matéria e
