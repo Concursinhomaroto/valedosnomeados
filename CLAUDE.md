@@ -135,6 +135,8 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 
 - **Revisar na cidade (v402, pedido dela):** toda revisão tem "Na cidade" (`revCidadeBt` → `revNaCidade` → `e3Abrir(id,null,temas,true)`): fila de Revisões, lista e passo do Painel, tela de revisão e as duas janelas do Gran. Só aparece se a conta tem a cidade
   e o assunto tem aula lá (`cidTemasDe`). No "Meu dia" da cidade, aba Revisões = a fila do dia (`rv`, a mesma do Painel, até o teto) com Aula e Questões, e em Próximas semanas cada dia traz as revisões já marcadas (`revMarcadas` e `agenda().s[].r`).
+- **Revisões do Roteiro e gerais (v403, pedido dela):** duas listas separadas na tela Revisões, no Painel e no "Meu dia" (`rv.o` e `rv.l`). `revSeparar()` decide: tópico com todas as aulas dentro de um tema do Roteiro que também venceu fica só na do Roteiro ("vale também para"),
+  e sai junto na baixa (`revBaixarJunto`, com "desfazer" em `db.granBaixas`, campo `rt`). Tema com 1 e 7 dias vencidos é uma linha e uma baixa só. A aba do Roteiro não mudou; "Feita" na cidade volta por `{vdn3d:'revRot',id}`.
 
 ## Painel (dashboard) — layout
 - **iPad (v387):** entre 769 e 1180 px, "Para fazer hoje" usa a largura toda com os botões em coluna à direita, Tempo e Rumo ficam lado a lado e o dia de hoje ocupa duas casas na semana; até 900 px (em pé),

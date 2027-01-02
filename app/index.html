@@ -12825,6 +12825,7 @@ body:has(#screen-kingdom.active) #nav-map .nav-icon{color:#4cc4f7;}
 @media(min-width:769px){.rt-troca,.sub-mais-b{display:none;}}
 /* Revisar na cidade (v402): com um botão a mais, as ações do iPad vão em duas linhas e, no celular, o nome vem antes dos botões */
 .bt-cid{white-space:nowrap}
+.rev-tit{margin:14px 0 6px;font-size:14px}.rev-tit span{font-size:12px;color:var(--muted)}
 @media(min-width:769px) and (max-width:1180px){#revisions-list .rev-acoes{max-width:330px}}
 @media(max-width:700px){.rev-lin{flex-wrap:wrap}.rev-lin>span{order:-1}.rev-lin>span:first-of-type{flex:1 0 75%!important}}
 </style>
@@ -14225,7 +14226,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v402';
+const APP_VERSION='v403';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15977,16 +15978,16 @@ function hojeRevisoesRender(){
   const el=document.getElementById('hoje-revisoes');if(!el)return;
   try{
     if(!p3Montado&&hojeAntigo()){el.innerHTML=`<div style="text-align:right"><a class="dash-verlink" onclick="hojeAntigoAlternar()">usar painel unificado →</a></div>`;return;}
-    const n=numerosDoDia(),teto=revPorDia();
-    const rr=p3RevRoteiro(teto),limite=(p3Montado&&!p3RevTodas)?5:teto;
-    const linR=rr.lista.map(x=>`<div class="rev-lin" style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
-      <button type="button" class="btn btn-xs btn-ghost" onclick="roteiroRevFeita('${x.id}',${x.n})">✓ Feita</button>
+    const sep=revSeparar(),n={...numerosDoDia(),fila:sep.gerais},teto=revPorDia();
+    const rr=p3RevRoteiro(teto),curto=p3Montado&&!p3RevTodas,limR=curto?3:sep.todas.length;
+    const linR=sep.todas.slice(0,limR).map(x=>`<div class="rev-lin" style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <button type="button" class="btn btn-xs btn-ghost" onclick="roteiroRevBaixa('${x.id}')">✓ Feita</button>
       <button type="button" class="btn btn-xs btn-ghost" title="Questões deste tema no Gran" onclick="roteiroGran('${x.id}')">🔗</button>
       ${revCidadeBt(roteiroGet().naCidade(x.id).map(z=>z[0]),'btn-xs btn-ghost')}
-      <span style="flex:1;min-width:0"><b>${escapeHtml(x.t)}</b><br><span style="font-size:11px;color:var(--muted)">🧭 Roteiro · ${escapeHtml(x.mn)} · revisão de ${x.n===1?'1 dia':x.n+' dias'}</span></span>
+      <span style="flex:1;min-width:0"><b>${escapeHtml(x.t)}</b><br><span style="font-size:11px;color:var(--muted)">${escapeHtml(x.mn)} · ${revRotDias(x)}: ${revRotComo(x)}${sep.de[x.id]?' · '+escapeHtml(revRotJunto(sep.de[x.id])):''}</span></span>
       ${x.atraso>0?`<span style="font-size:10px;font-weight:900;color:var(--red-t)">${x.atraso}d</span>`:''}</div>`).join('');
     const tetoSub=Math.max(0,teto-rr.lista.length);
-    const dia=n.fila.slice(0,Math.min(tetoSub,Math.max(0,limite-rr.lista.length)));
+    const noDiaG=Math.min(tetoSub,n.fila.length),dia=n.fila.slice(0,curto?Math.min(3,noDiaG):noDiaG),noDia=sep.todas.length+noDiaG,tit=(a,q,mais)=>`<div class="rev-tit"><b>${a}</b> <span>${q}${mais||''}</span></div>`;
     const atr=n.atrasadas;
     const lin=dia.map(c=>`<div class="rev-lin" style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
       <button type="button" class="btn btn-xs btn-ghost" onclick="showSubRevisions('${c.sub.id}','${c.topic.id}')">Revisar</button>
@@ -15995,15 +15996,14 @@ function hojeRevisoesRender(){
       <span style="flex:1;min-width:0"><b>${escapeHtml(c.sub.name)}</b><br><span style="font-size:11px;color:var(--muted)">${escapeHtml(c.kingdom.name)} › ${escapeHtml(c.topic.name)}</span></span>
       ${(c.atraso||0)>0?`<span style="font-size:10px;font-weight:900;color:var(--red-t)">${c.atraso}d</span>`:''}</div>`).join('');
     const resto=Math.max(0,n.fila.length-dia.length);
-    const noDia=Math.min(teto,n.fila.length+rr.lista.length);
     el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px">
       <b style="font-size:14px">🔁 Revisões do dia</b>
-      <span style="font-size:11px;color:var(--muted)">${noDia} no dia (teto ${teto})${n.fila.length+rr.lista.length>teto?` · +${n.fila.length+rr.lista.length-teto} esperando`:''}${atr?` · <span style="color:var(--red-t);font-weight:800">${atr} atrasadas</span>`:''}</span>
+      <span style="font-size:11px;color:var(--muted)">teto de ${teto} por dia${atr?` · <span style="color:var(--red-t);font-weight:800">${atr} atrasadas</span>`:''}</span>
       <button type="button" class="btn btn-xs btn-ghost" onclick="revTetoEditar()" title="Mudar o teto diário">teto ✎</button></div>
-    ${linR+lin||'<div style="font-size:12px;color:var(--muted);padding:4px 0">Nada para revisar hoje. 🎉</div>'}
+    ${(linR?tit('Do Roteiro',sep.todas.length)+linR:'')+(lin?tit('Gerais',noDiaG,n.fila.length>noDiaG?`, mais ${n.fila.length-noDiaG} esperando a vez`:'')+lin:'')||'<div style="font-size:12px;color:var(--muted);padding:4px 0">Nada para revisar hoje. 🎉</div>'}
     ${revFocoLinha()}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-      ${p3Montado&&noDia>5?`<button type="button" class="btn btn-xs btn-ghost" onclick="p3RevTodas=!p3RevTodas;hojeRevisoesRender()">${p3RevTodas?'mostrar menos':'ver as '+noDia}</button>`:''}
+      ${p3Montado&&(p3RevTodas?noDia>6:noDia>dia.length+Math.min(3,sep.todas.length))?`<button type="button" class="btn btn-xs btn-ghost" onclick="p3RevTodas=!p3RevTodas;hojeRevisoesRender()">${p3RevTodas?'mostrar menos':'ver as '+noDia}</button>`:''}
       ${atr>teto?`<button type="button" class="btn btn-xs btn-gold" onclick="revReorganizarAbrir()">Reorganizar ${atr} atrasadas (${teto}/dia)</button>`:''}
       ${db.revReorgUndo&&db.revReorgUndo.itens&&db.revReorgUndo.itens.length?`<button type="button" class="btn btn-xs btn-ghost" onclick="revReorganizarDesfazer()">Desfazer reorganização</button>`:''}
       ${n.cardsVencidos?`<button type="button" class="btn btn-xs btn-ghost" onclick="showScreen('flashcards')">🃏 ${n.cardsVencidos} flashcards vencidos</button>`:''}
@@ -16090,6 +16090,48 @@ let p3SemOff=0;
 function p3SemanaRender(){const el=document.getElementById('p3-semana');if(!el)return;try{el.innerHTML=roteiroGet().semanaHTML(p3SemOff);}catch(e){console.warn(e);}}
 function p3SemanaIr(o){p3SemOff=o;p3SemanaRender();}
 function p3RevRoteiro(teto){try{return roteiroGet().revsHoje(teto);}catch(e){return{total:0,feitas:0,lista:[]};}}
+// ---- AS DUAS FILAS DE REVISÃO (v403, pedido dela): as do Roteiro (1, 7 e 30 dias depois do tema) e as gerais (os tópicos). O Roteiro só é lido.
+// Tópico com todas as aulas dentro de um tema do Roteiro que também está na vez fica só na lista do Roteiro: é o mesmo assunto.
+function revTemasDoRoteiro(id){return new Set((jogoTabela().rot[id]||[]).flat().map(String));}
+function revCobre(tema,sub,topic){
+  if(tema.m.includes(sub.id))return true;
+  const l=cidTemasDe(sub,topic);return l.length>0&&l.every(n=>tema.g.has(String(n)));
+}
+function revSeparar(){return memoNoEscopo('revSeparar',()=>{
+  const fila=numerosDoDia().fila,rr=p3RevRoteiro(revPorDia()),todas=rr.todas||[],m=(db.roteiro||{}).m||{},de={};
+  const ts=todas.map(x=>({id:x.id,g:revTemasDoRoteiro(x.id),m:Array.isArray(m[x.id])?m[x.id]:[]}));
+  const gerais=fila.filter(f=>{const d=ts.find(x=>revCobre(x,f.sub,f.topic));if(!d)return true;(de[d.id]=de[d.id]||[]).push(f.sub);return false;});
+  return{todas,gerais,de};
+});}
+// Os tópicos que saem junto com a revisão do Roteiro. Ficam em db.granBaixas, com o mesmo "desfazer" das baixas por questões
+function revBaixarJunto(subs,tema){
+  const T=todayStr(),fez=[],t0=window.toast;if(!subs||!subs.length)return 0;
+  try{
+    window.toast=function(){};
+    subs.forEach(({id})=>{
+      const sub=simFindSub(id);if(!sub||!sub.studied)return;
+      const xp=db.xp||0,u=JSON.stringify({r:db.revisions[id]||[],s:sub.sm2||null});
+      const revs=db.revisions[id]=(db.revisions[id]||[]).filter(r=>r&&r.date&&typeof r.date==='string'&&r.date.length===10);
+      const pend=revs.map((r,i)=>i).filter(i=>!revs[i].completed&&revs[i].date<=T);
+      if(!pend.length){if(revs.some(r=>!r.completed))return;revs.push({date:T,completed:false});pend.push(revs.length-1);}
+      const idx=pend.pop();pend.forEach(i=>{revs[i].completed=true;revs[i].quality=4;revs[i].em=T;});
+      revs[idx].date=T;revPrazoEscolhido=revAntesDaProva(id,revEscadaSugerida(sub));completeRev(id,idx,'gran',4);
+      fez.push({i:id,d:T,rt:tema,q:0,a:0,p:(db.revisions[id]||[]).filter(r=>!r.completed).map(r=>r.date).sort()[0]||'',x:(db.xp||0)-xp,u});
+    });
+  }finally{window.toast=t0;}
+  if(!fez.length)return 0;
+  const guarda=addDays(T,-7);db.granBaixas=crLista(db.granBaixas||[]).filter(b=>b&&b.d>=guarda).concat(fez).slice(-40);saveDB();
+  return fez.length;
+}
+function roteiroRevBaixa(id){
+  const s=revSeparar(),x=s.todas.find(y=>y.id===id);if(!x)return false;
+  const junto=s.de[id]||[];roteiroGet().marcarRevs(id,x.ns);const n=revBaixarJunto(junto,id);
+  granTelaRevisoes();try{roteiroBadgeRender();roteiroCardRender();}catch(e){}
+  toast('✅ Revisão do Roteiro feita.'+(n?` ${n===1?'1 tópico igual saiu':n+' tópicos iguais saíram'} junto.`:''),'var(--green)');return true;
+}
+const revRotDias=x=>'revisão de '+x.ns.map(n=>n===1?'1 dia':n+' dias').join(' e ');
+const revRotComo=x=>{const n=Math.max(...x.ns);return n===1?'reler o resumo':n===7?'resumo e 5 questões':'resumo e 10 questões';};   // a mesma receita do cartão do Roteiro
+const revRotJunto=l=>l&&l.length?`vale também para ${l.slice(0,3).map(s=>s.name).join(', ')}${l.length>3?` e mais ${l.length-3}`:''}`:'';
 function roteiroRevFeita(id,n){try{roteiroGet().alternarRev(id,n);closeModal();toast('✅ Revisão feita.','var(--green)');if(document.querySelector('.screen.active')?.id==='screen-dashboard')renderDashboard();}catch(e){console.warn(e);}}
 function p3Hoje(){try{return roteiroGet().passos();}catch(e){console.warn('passos',e);return{l:[],total:0};}}
 const p3Min=m=>m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+' min';
@@ -16098,7 +16140,7 @@ function p3Marcar(id){roteiroGet().alternar(id);renderDashboard();}
 // Um passo do dia: título, onde fazer, para onde o botão leva e a linha do cartão. A mesma informação alimenta o AGORA.
 // Os passos de hoje, já com revisões e flashcards. Uma conta só para o Painel e para o "Meu dia" da cidade 3D: os dois nunca podem discordar
 function p3Dia(){
-  const hoje=p3Hoje(),n=numerosDoDia(),teto=revPorDia(),T=todayStr();
+  const hoje=p3Hoje(),sep=revSeparar(),n={...numerosDoDia(),fila:sep.gerais},teto=revPorDia(),T=todayStr();
   const rr=p3RevRoteiro(teto),filaRev=n.fila.length+rr.lista.length;
   const feitasRev=Math.min(((db.revsCompletedPerDay&&db.revsCompletedPerDay[T])||0)+rr.feitas,teto);
   const qh=(db.questoesPorDia||{})[T]||{},cid=e3Lista().find(e3EhCidade);
@@ -16108,7 +16150,7 @@ function p3Dia(){
   const iv=ps.findIndex(x=>x.vago);if(iv>=0&&ps.some(x=>x.tipo==='tema')){const [vg]=ps.splice(iv,1);let u=ps.length;while(u&&ps[u-1].tipo!=='tema')u--;ps.splice(u,0,vg);}
   if(!ps.some(x=>x.tipo==='rev')&&filaRev&&!ps.some(x=>x.k==='p')){const q=Math.min(3,feitasRev+filaRev);ps.push({tipo:'rev',min:q*10,q,ok:feitasRev>=q,extra:true});}
   if(n.cardsVencidos)ps.push({tipo:'cards',min:10,extra:true});
-  return{hoje,n,teto,T,rr,filaRev,feitasRev,qh,cid,ps};
+  return{hoje,n,teto,T,rr,sep,filaRev,feitasRev,qh,cid,ps};
 }
 function p3Passo(x,c){
   let t,onde,ir,bt='COMEÇAR',det='',bts='',marca='';
@@ -16774,7 +16816,7 @@ function granFilaHTML(fila){
 // No fim da lista, para não empurrar a fila para baixo
 function granSairamHTML(){
   const hj=crLista(db.granBaixas||[]).filter(b=>b&&b.d===todayStr());if(!hj.length)return '';
-  return `<div class="gran-fila" style="margin-top:14px"><div class="p3-sub">🔗 Saíram hoje pelas questões</div>${hj.map(b=>{const s=simFindSub(b.i);return s?`<div class="gran-saiu"><span>✓ <b>${escapeHtml(s.name)}</b> saiu com ${b.q} questões, ${granPc(b.a,b.q)}% de acerto${b.p?`. Volta em ${fmtDateBR(b.p)}`:''}</span><button type="button" class="btn btn-xs btn-ghost" onclick="granDesfazer('${b.i}')">desfazer</button></div>`:'';}).join('')}</div>`;
+  return `<div class="gran-fila" style="margin-top:14px"><div class="p3-sub">🔗 Saíram hoje sozinhas</div>${hj.map(b=>{const s=simFindSub(b.i);return s?`<div class="gran-saiu"><span>✓ <b>${escapeHtml(s.name)}</b> ${b.rt?'saiu junto com a revisão do Roteiro':`saiu com ${b.q} questões, ${granPc(b.a,b.q)}% de acerto`}${b.p?`. Volta em ${fmtDateBR(b.p)}`:''}</span><button type="button" class="btn btn-xs btn-ghost" onclick="granDesfazer('${b.i}')">desfazer</button></div>`:'';}).join('')}</div>`;
 }
 function granItemHTML(sub,m){
   const l=m[sub.id]||[],c=granContar(sub,l),lig=granLigado();
@@ -17498,16 +17540,20 @@ function revMarcadas(){
 function e3DiaDados(){
   const d=p3Dia(),g=roteiroGet().agenda(),nc=l=>[...new Set((l||[]).map(Number))].slice(0,6);
   // as revisões na mesma ordem do Painel: primeiro as do Roteiro, depois a fila dos tópicos
-  const cabe=Math.max(0,d.teto-d.rr.lista.length),mc=revMarcadas();
-  const fila=d.rr.lista.map(x=>[x.t,nc(roteiroGet().naCidade(x.id).map(z=>z[0])),x.mn,x.atraso||0]).concat(d.n.fila.slice(0,cabe).map(f=>[f.sub.name,nc(cidTemasDe(f.sub,f.topic)),f.kingdom.name,Math.max(0,f.atraso||0)]));
-  g.s.forEach(x=>{x.r=(x.r||[]).concat(mc[x.d]||[]).map(y=>[y[0],nc(y[1]),y[2]]);});
+  const cabe=Math.max(0,d.teto-d.rr.lista.length),mc=revMarcadas(),ct=id=>nc(roteiroGet().naCidade(id).map(z=>z[0]));
+  const rot=d.sep.todas.slice(0,60).map(x=>[x.t,ct(x.id),x.mn,x.atraso||0,x.id,revRotDias(x)+': '+revRotComo(x),revRotJunto(d.sep.de[x.id])]);
+  const ger=d.n.fila.slice(0,cabe).map(f=>[f.sub.name,nc(cidTemasDe(f.sub,f.topic)),f.kingdom.name,Math.max(0,f.atraso||0)]);
+  const fila=rot.slice(0,d.rr.lista.length).concat(ger);
+  // nas próximas semanas, o tópico que cai no mesmo dia do tema igual do Roteiro aparece uma vez só
+  g.s.forEach(x=>{const o=x.r||[],gs=o.map(y=>revTemasDoRoteiro(y[3]));
+    x.r=(mc[x.d]||[]).filter(y=>!(y[1].length&&gs.some(s=>y[1].every(n=>s.has(String(n)))))).map(y=>[y[0],nc(y[1]),y[2]]);x.o=o.map(y=>[y[0],nc(y[1]),y[2]]);});
   const p=d.ps.map(x=>{const b={k:x.tipo,ok:!!x.ok,min:x.min||0};
     if(x.tipo==='esc')return{...b,t:'Treino de escrita'};
     if(x.tipo==='cards')return{...b,t:`Flashcards: ${d.n.cardsVencidos.toLocaleString('pt-BR')} para hoje`};
     if(x.tipo==='rev'){const falta=Math.max(0,x.q-d.feitasRev);return{...b,t:x.q>1?`${x.q} revisões`:'1 revisão',falta,r:x.ok?[]:fila.slice(0,falta)};}
     if(x.tipo==='fraco')return{...b,t:x.vago?'Questões do que você estudou hoje':'Questões dos pontos fracos'};
     return{...b,t:x.t,m:x.mn,g:(x.cid||[]).map(z=>z[0]),kn:!!x.kn,f:x.k||'',d:x.como?x.como.charAt(0).toUpperCase()+x.como.slice(1):''};});
-  return{p,min:d.hoje.total||0,folga:!!d.hoje.folga,rq:granRevMin(),rp:granRevPct(),rv:{l:fila,f:d.feitasRev,mais:Math.max(0,d.filaRev-fila.length)},s:g.s,pv:g.prova,nota:g.nota};
+  return{p,min:d.hoje.total||0,folga:!!d.hoje.folga,rq:granRevMin(),rp:granRevPct(),rv:{o:rot,l:ger,fo:d.rr.feitas,f:(db.revsCompletedPerDay||{})[d.T]||0,mais:Math.max(0,d.n.fila.length-ger.length)},s:g.s,pv:g.prova,nota:g.nota};
 }
 function e3MandarDia(q){if(!q||!granPronto())return;try{q.contentWindow.postMessage({vdnDia:e3DiaDados()},'*');}catch(e){console.warn('meu dia',e);}}
 async function e3Abrir(id,volta,ir,rever){
@@ -17546,6 +17592,7 @@ window.addEventListener('message',e=>{
   if(!e.data.vdn3d)return;
   if(e.data.vdn3d==='pronto'){a.ok=true;e3Soltar(a);return;}
   if(e.data.vdn3d==='aula'){a.espera=0;a.ult=undefined;a.aula=Number.isInteger(e.data.i)?e.data.i:-1;return;}   // o que ficou em espera foi caminhada
+  if(e.data.vdn3d==='revRot'&&typeof e.data.id==='string'){if(roteiroRevBaixa(e.data.id))e3MandarDia(q);return;}   // 'Feita' no Meu dia da cidade
   if(e.data.vdn3d==='fez'&&Array.isArray(e.data.l)){jogoTempoFez(a,e.data.l);return;}
   if(e.data.vdn3d==='temas'&&Array.isArray(e.data.l)){a.temas=e.data.l.slice(0,3000).filter(t=>Array.isArray(t)&&typeof t[1]==='string');jogoLer(a);e3MandarDia(q);return;}
   if(e.data.vdn3d==='set'&&e.data.d&&typeof e.data.d==='object'){
@@ -17715,9 +17762,10 @@ function jogoLer(a){
     if(JSON.stringify(jd)!==JSON.stringify(db.jogoDias||{})){db.jogoDias=jd;mudou=true;}
     if(ro&&ro.s)Object.keys(T.rot).forEach(id=>{
       const s=ro.s[id];if(!s||!s.d)return;const l=[...new Set(T.rot[id].flat())];
+      const usados=Object.values((ro.r||{})[id]||{}).map(x=>x&&x.d);   // antes do laço: a de 1 e a de 7 dias vencidas saem com as mesmas questões
       (ro.k&&ro.k[id]?[7,30]:[1,7,30]).forEach(n=>{
         const vence=addDays(s.d,n);if(vence>hj||((ro.r||{})[id]||{})[n])return;
-        const usados=Object.values((ro.r||{})[id]||{}).map(x=>x&&x.d);let z=[0,0];
+        let z=[0,0];
         Object.keys(dias).forEach(d=>{if(d>=addDays(vence,-1)&&d>s.d&&!usados.includes(d)){const y=soma(d,l);z=[z[0]+y[0],z[1]+y[1]];}});
         if(z[0]<granRevMin()||z[1]*100<granRevPct()*z[0])return;
         if(!ro.r)ro.r={};if(!ro.r[id])ro.r[id]={};ro.r[id][n]={d:hj};mudou=true;novos.push('Revisão: '+jogoNomeRot(id));
@@ -18215,7 +18263,8 @@ function setQA(id,f,v,n){const vazio=v==='';v=Math.max(0,parseInt(v,10)||0);cons
  if(n){st.r[id]=st.r[id]||{};st.r[id][n]=st.r[id][n]||{d:today()};pôr(st.r[id][n])}
  else if(st.s[id])pôr(st.s[id]);
  else{const T=today(),g=st.g[id]=st.g[id]||{};g[T]=g[T]||{q:0,a:0};if(vazio)g[T][f]=0;else g[T][f]=v;if(!g[T].q&&!g[T].a)delete g[T]}save()}
-function toggleRev(id,n){st.r[id]=st.r[id]||{};if(st.r[id][n])delete st.r[id][n];else st.r[id][n]={d:today()};save();render()}
+function toggleRev(id,n){st.r[id]=st.r[id]||{};const junto=st.r[id][n]?[]:revSeparar().de[id]||[];   // o tópico igual a este tema saiu das revisões gerais: sai junto, para não revisar em dobro
+ if(st.r[id][n])delete st.r[id][n];else st.r[id][n]={d:today()};save();revBaixarJunto(junto,id);render()}
 // ---------- views
 const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const dur=m=>m>=60?(Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'')):m+' min';
@@ -18910,17 +18959,21 @@ ROOT.addEventListener('change',e=>{const t=e.target;rtSync();
 // o que está previsto de amanhã até a prova, para o "Meu dia" da cidade 3D
 function agenda(){
   rtSync();if(planoVelho())loadPlan();compute();const T=today(),s=[];
-  const rf={};revDue(END).forEach(x=>{if(x.due>T)(rf[x.due]=rf[x.due]||[]).push([x.s.t,naCidade(x.s.id).map(z=>z[0]),MAT[x.s.m][0]])});
+  const rf={};revDue(END).forEach(x=>{if(x.due>T)(rf[x.due]=rf[x.due]||[]).push([x.s.t,naCidade(x.s.id).map(z=>z[0]),MAT[x.s.m][0],x.s.id])});
   for(let d=addD(T<START?addD(START,-1):T,1),n=0;d<=END&&n<400;d=addD(d,1),n++){const it=itensDoDia(d);
     s.push({d,r:rf[d]||[],f:!!st.h&&!it.length,l:it.map(x=>x.s?[x.s.t,MAT[x.s.m][0],naCidade(x.s.id).map(z=>z[0]),x.s.k]:['Questões dos pontos fracos','Treino',[],'l'])});}
   const c=st.h?cabe():null;
   return{s,prova:FIXED.filter(x=>x.k==='p'&&x.d>=T).map(x=>[x.d,x.t.split(':')[0].split(' (')[0].replace(/^prova\s+(d[ao]\s+)?/i,'')]),
     nota:!c||!c.falta?'':c.fora?`Neste ritmo, ${c.fora} ${c.fora>1?'temas ficam':'tema fica'} de fora até a prova. Para caber, aumente as horas no Roteiro, aba Cronograma.`:`No seu ritmo cabe tudo. O último tema fica para ${fmt(c.fim)}.`};
 }
-function revsHoje(teto){rtSync();if(planoVelho())loadPlan();const T=today(),due=revDue(T),max=Math.max(1,Math.round(teto/3));
- let feitas=0;Object.values(st.r).forEach(r=>Object.values(r||{}).forEach(x=>{if(x&&x.d===T)feitas++}));
- return{total:due.length,feitas,lista:due.slice(0,Math.max(0,max-feitas)).map(x=>({id:x.s.id,n:x.n,t:x.s.t,mn:(MAT[x.s.m]||[''])[0],atraso:Math.max(0,daysDiff(x.due,T))}))}}
-return{render,cardHTML,revsHoje,agenda,barraHTML,semanaHTML,atrasadas,fecharDia,estudarAgora,gran,granLancar,auditoria,audOp,chefaoModal,hojeResumo,passos,naCidade,rumo,rede,
+// Um tema com a revisão de 1 e a de 7 dias vencidas é uma linha só: revisar uma vez vale pelas duas. 'todas' = a lista inteira do Roteiro; 'lista' = a parte dela que cabe no dia
+function revsHoje(teto){rtSync();if(planoVelho())loadPlan();const T=today(),max=Math.max(1,Math.round(teto/3)),por={},todas=[];
+ revDue(T).forEach(x=>{if(por[x.s.id]){por[x.s.id].ns.push(x.n);return}
+  todas.push(por[x.s.id]={id:x.s.id,n:x.n,ns:[x.n],t:x.s.t,mn:(MAT[x.s.m]||[''])[0],atraso:Math.max(0,daysDiff(x.due,T))})});
+ const feitas=Object.values(st.r).filter(r=>Object.values(r||{}).some(x=>x&&x.d===T)).length;
+ return{total:todas.length,feitas,todas,lista:todas.slice(0,Math.max(0,max-feitas))}}
+function marcarRevs(id,ns){rtSync();st.r[id]=st.r[id]||{};ns.forEach(n=>{if(!st.r[id][n])st.r[id][n]={d:today()}});save();render()}
+return{render,cardHTML,revsHoje,marcarRevs,agenda,barraHTML,semanaHTML,atrasadas,fecharDia,estudarAgora,gran,granLancar,auditoria,audOp,chefaoModal,hojeResumo,passos,naCidade,rumo,rede,
   aba(t){ui.tab=t;render()},escritaFeita(){rtSync();if(st.escd===today())delete st.escd;else st.escd=today();save()},
   alternar(id){rtSync();if(planoVelho())loadPlan();toggle(id)},
   alternarRev(id,n){rtSync();toggleRev(id,n)}};
@@ -38746,12 +38799,22 @@ function revAjustesHTML(todos,n){
   const x=revFocoLinha()+granFilaHTML(todos)+revBarraHTML();if(innerWidth>768)return x;
   return `<details class="rev-aj"${revAjAberto?' open':''} ontoggle="revAjAberto=this.open"><summary><span><b>${Math.min(n,todos.length)}</b> para hoje${todos.length>n?`, ${todos.length} na vez`:''}</span><span class="cel-bt">Ajustes ${ico('seta')}</span></summary>${x}</details>`;
 }
+let revRotTodas=false;
+function revRoteiroHTML(sep){
+  if(!sep.todas.length)return '';
+  const l=revRotTodas?sep.todas:sep.todas.slice(0,5);
+  return `<div id="rev-roteiro"><div class="rev-tit"><b>Revisões do Roteiro</b> <span>${sep.todas.length} para hoje</span></div>${l.map(x=>`<div class="rev-item" style="border-left:5px solid var(--accent)">
+      <div class="rev-info"><div class="rev-name">${escapeHtml(x.t)}</div>
+        <div class="rev-sub">${escapeHtml(x.mn)} · ${revRotDias(x)}: ${revRotComo(x)}${x.atraso>0?` · <b style="color:var(--red-t)">venceu há ${x.atraso} dia${x.atraso===1?'':'s'}</b>`:''}${sep.de[x.id]?`<br>${escapeHtml(revRotJunto(sep.de[x.id]))}`:''}</div></div>
+      <div class="rev-acoes"><button type="button" class="btn btn-sm btn-green-s" onclick="roteiroRevBaixa('${x.id}')">✓ Feita</button><button type="button" class="btn btn-sm btn-ghost" onclick="roteiroGran('${x.id}')">${ico('elo')} Questões</button>${revCidadeBt(roteiroGet().naCidade(x.id).map(z=>z[0]),'btn-sm btn-ghost')}</div></div>`).join('')}
+    ${sep.todas.length>5?`<button type="button" class="btn btn-xs btn-ghost" onclick="revRotTodas=!revRotTodas;renderRevisions()">${revRotTodas?'mostrar menos':'ver as '+sep.todas.length+' do Roteiro'}</button>`:''}</div>`;
+}
 let revFilaMat='';   // matéria escolhida nas abas da fila (só filtra a vista; a ordem e o teto do dia não mudam)
 function renderFilaRevisao(container){
-  const todos=revCandidatos();
+  const sep=revSeparar(),todos=sep.gerais;
   const n=revPorDia();
   const fila=todos.slice(0,n),granM=granLigado()?granVincMapa():{};
-  let html=revAjustesHTML(todos,n);
+  let html=revAjustesHTML(todos,n)+revRoteiroHTML(sep)+(sep.todas.length?`<div class="rev-tit"><b>Revisões gerais</b> <span>${Math.min(n,todos.length)} para hoje</span></div>`:'');
   if(!fila.length){
     const e=revEstado();
     html+=`<div class="empty"><i class="fa fa-check-double"></i><p>${

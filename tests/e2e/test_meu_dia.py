@@ -57,6 +57,24 @@ async def main():
         await f.wait_for_function("n=>window.aberto===n",arg=d[0][1][0],timeout=9000)
         # sem a cidade na conta, nenhum botão
         assert await page.evaluate("()=>{const g=db.estudo3d;db.estudo3d={};const r=revCidadeBt([14],'');db.estudo3d=g;return r}")==''
+        print('=== G) revisões do Roteiro: lista própria, uma linha por tema, e o tópico igual não repete nas gerais ===')
+        r=await page.evaluate("""()=>{const T=todayStr(),p=(id,d)=>{const s=simFindSub(id);s.studied=true;s.studiedAt=addDays(T,-20);db.jogo.f[id]=1;db.revisions[id]=[{date:d,completed:false}];};
+          db.roteiro.s.fenf04={d:addDays(T,-8)};p('crase',T);saveDB();renderRevisions();e3MandarDia(document.getElementById('e3-quadro'));const s=revSeparar();
+          return [s.todas.filter(x=>x.id==='fenf04').map(x=>x.ns),s.gerais.map(x=>x.sub.id),(s.de.fenf04||[]).map(x=>x.id),document.getElementById('rev-roteiro').innerText]}""")
+        assert r[0]==[[1,7]] and 'crase' in r[1] and 'etica' not in r[1] and r[2]==['etica'] and 'vale também para' in r[3],r
+        await f.wait_for_function("()=>__vdnMeuDia.dados.rv.o.some(x=>x[4]==='fenf04')",timeout=5000)
+        await f.evaluate("()=>{document.querySelector('.vd-q button').click();document.querySelector('[data-ab=r]').click()}")
+        t=await f.inner_text('#m');assert 'Crase' in t and '564' not in t,t
+        await f.evaluate("()=>document.querySelector('[data-ab=o]').click()")
+        t=await f.inner_text('#m');assert 'revisão de 1 dia e 7 dias' in t,t
+        n=await f.evaluate("()=>document.querySelectorAll('.vd-rv').length")
+        await f.evaluate("()=>document.querySelectorAll('.vd-rv')[__vdnMeuDia.dados.rv.o.findIndex(x=>x[4]==='fenf04')].querySelector('[data-f]').click()")
+        await page.wait_for_timeout(600)
+        r=await page.evaluate("()=>[Object.keys(db.roteiro.r.fenf04),db.revisions.etica.filter(x=>!x.completed).map(x=>x.date>todayStr()),db.granBaixas.find(b=>b.i==='etica').rt]")
+        assert r==[['1','7'],[True],'fenf04'],r
+        assert await f.evaluate("()=>document.querySelectorAll('.vd-rv').length")==n-1   # a tela se refaz sozinha
+        await page.evaluate("()=>granDesfazer('etica')")
+        assert await page.evaluate("()=>revSeparar().gerais.some(x=>x.sub.id==='etica')")
         assert not real_errors(errs),errs
         print('TUDO OK');await b.close()
 asyncio.run(main())
