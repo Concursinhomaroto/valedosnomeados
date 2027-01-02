@@ -58,7 +58,7 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   Contador novo que os dois aparelhos somam precisa entrar em `JUNTA_SOMA`; número lido de fora pelos dois (Gran, cidade), em `JUNTA_MAIOR`. Teste: `node tests/e2e/dois_aparelhos.cjs`
   (19 casos; com `EMU=pasta` usa o SDK de verdade e o emulador do banco: `db.jar` na porta 9000 e `package/firebase-*-compat.js` do npm).
 - **A vez (v394):** todo envio leva `syncVez` = o `lastModified` que este aparelho viu. A regra em `firebase.rules.json` recusa se outro gravou no meio (inclusive o envio que o Firebase repete sozinho quando o sinal cai), e `syncRecusou`
-  junta e tenta de novo. **Sem a regra publicada no console o campo não faz nada** e esse caso raro continua. Quem gravar em `vdn_v1` por fora do `syncGravarDoDb` e mudar o estudo precisa mudar o `lastModified`.
+  junta e tenta de novo. **Regra publicada no console em 02/01/2027** (e conferida: envio em dia entra, atrasado é recusado); mudou o arquivo, publicar lá à mão. Quem gravar em `vdn_v1` por fora do `syncGravarDoDb` e mudar o estudo precisa mudar o `lastModified`.
 - **Progresso do Estudo 3D (v394):** `e3Prog/e3Mudou/e3Subir` juntam os aparelhos com as regras de `cidade.html` (copiadas; `node tests/cidade/iguais.mjs` confere) e gravam por `transaction`.
 - Firebase não aceita `undefined`: apagar a chave em vez de gravar `undefined`.
 - Acervo de questões é salvo à parte (gzip em fatias, `vdn_acervoz`) e **não entra** no registro principal nem no backup.
