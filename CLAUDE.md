@@ -136,6 +136,12 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
 - **Revisar na cidade (v402, pedido dela):** toda revisão tem "Na cidade" (`revCidadeBt` → `revNaCidade` → `e3Abrir(id,null,temas,true)`): fila de Revisões, lista e passo do Painel, tela de revisão e as duas janelas do Gran. Só aparece se a conta tem a cidade
   e o assunto tem aula lá (`cidTemasDe`). No "Meu dia" da cidade, aba Revisões = a fila do dia (`rv`, a mesma do Painel, até o teto) com Aula e Questões, e em Próximas semanas cada dia traz as revisões já marcadas (`revMarcadas` e `agenda().s[].r`).
 
+## Editais: vínculo automático (v403)
+- `edVincular(e,ix)` roda a cada desenho da tela Editais. `edAchar` só liga com certeza, nesta ordem: o que já foi ligado à mão em outro edital (`a.manual`), nome igual, mesma norma (número e ano, `edNormas`; apelido de lei em `ED_LEIS`)
+  e mesmas palavras sem ordem, plural e palavra vazia (`ED_VAZIAS`), com siglas e sinônimos em `ED_SIN`. **Semelhança nunca liga**, vira palpite em "Conferir e ligar" (`edConferir`). Faltou um nome comum? Acrescentar em `ED_SIN`, não afrouxar a regra.
+- Item que cobra duas leis guarda a segunda em `a.mais`; use sempre `edSubsDe(a)`/`edRefs(a)`, nunca só `a.subId`. `a.nao` = desligado de propósito. A matéria feita para uma prova (Fiscal, Ebserh) só tem preferência no edital dela (`edDaProva`).
+- `edDaMateria`: edital vazio recebe uma matéria inteira como conteúdo (COFEN e COREN-SP; "(SP)"/"(COFEN)" no nome separa as provas; `a.fixo` não ensina os outros editais). Teste: `test_vinculo_auto.py`.
+
 ## Painel (dashboard) — layout
 - **iPad (v387):** entre 769 e 1180 px, "Para fazer hoje" usa a largura toda com os botões em coluna à direita, Tempo e Rumo ficam lado a lado e o dia de hoje ocupa duas casas na semana; até 900 px (em pé),
   a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.

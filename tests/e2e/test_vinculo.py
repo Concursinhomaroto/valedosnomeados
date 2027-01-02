@@ -93,7 +93,7 @@ async def main():
             print('\n=== 6) cobertura final ===')
             c=await page.evaluate("()=>edCobertura(edFind('e1'))")
             print('  ',c)
-            assert c=={'total':4,'estudados':1,'cadastrados':2,'faltam':1,'pct':25}, c
+            assert {k:c[k] for k in ('total','estudados','cadastrados','faltam','pct')}=={'total':4,'estudados':1,'cadastrados':2,'faltam':1,'pct':25}, c
             print('  ✓ 1 estudado, 2 cadastrados, 1 lacuna')
 
             print('\n=== 7) vincular a um CHEFÃO inteiro ===')
