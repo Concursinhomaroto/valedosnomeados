@@ -85,9 +85,9 @@ async def main():
         r=await page.evaluate("""()=>{db.roteiro.s.esp01={d:addDays(todayStr(),-8)};showScreen('dashboard');
           const fora=roteiroGet().revsHoje(15).lista.map(x=>x.id);
           db.roteiro.plan='ebserh';const a=roteiroGet().revsHoje(15);renderDashboard();roteiroRevFeita('esp01',1);
-          const o=[fora,a.lista.map(x=>x.id+x.n),document.getElementById('hoje-revisoes').innerText.includes('Semiologia'),db.roteiro.r.esp01];
+          const o=[fora,a.lista.map(x=>x.id+x.ns.join('+')),document.getElementById('hoje-revisoes').innerText.includes('Semiologia'),db.roteiro.r.esp01];
           db.roteiro.plan='fiscal';return o;}""")
-        assert r[0]==[] and r[1]==['esp011','esp017'] and r[2] and r[3]['1'],r
+        assert r[0]==[] and r[1]==['esp011+7'] and r[2] and r[3]['1'],r
         r=await page.evaluate("""()=>{const d=addDays(todayStr(),-3),dois=()=>revCandidatos().map(c=>c.sub.id).sort().join();
           const mk=(id,n)=>({id,name:n,icon:'x',subtopics:[{id:'s'+id,name:n+' a',studied:true,studiedAt:d}]});
           db.topics.k1=[mk('t1','Legislação de Enfermagem'),mk('t2','Pediatria e estética')];
