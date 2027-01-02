@@ -36,6 +36,27 @@ async def main():
         print('=== D) as telas abrem ===')
         await f.evaluate("()=>document.querySelector('.vd-q button').click()");assert 'passos feitos' in await f.inner_text('#m')
         await f.evaluate("()=>document.querySelector('[data-ab=s]').click()");assert await f.evaluate("()=>document.querySelectorAll('.vd-s').length")>0
+        print('=== E) as revisões: fila do dia e próximas no cronograma da cidade ===')
+        await page.evaluate("""()=>{const T=todayStr(),p=(id,d)=>{const s=simFindSub(id);s.studied=true;s.studiedAt=addDays(T,-20);(db.jogo=db.jogo||{}).f={...((db.jogo||{}).f||{}),[id]:1};db.revisions[id]=[{date:d,completed:false}];};
+          p('etica',addDays(T,-3));p('neg',addDays(T,2));saveDB();e3MandarDia(document.getElementById('e3-quadro'));}""")
+        await f.wait_for_function("()=>__vdnMeuDia.dados.rv.l.some(x=>/564/.test(x[0]))",timeout=5000)
+        d=await f.evaluate("()=>[__vdnMeuDia.dados.rv.l.find(x=>/564/.test(x[0])),__vdnMeuDia.dados.s.filter(x=>x.r.some(y=>/Negra/.test(y[0]))).map(x=>x.d)]")
+        assert d[0][1]==[14] or len(d[0][1])>0 and d[0][3]==3,d
+        assert d[1]==[await page.evaluate("()=>addDays(todayStr(),2)")],d
+        await f.evaluate("()=>{document.querySelector('.vd-q button').click();document.querySelector('[data-ab=r]').click()}")
+        t=await f.inner_text('#m');assert '564/2017' in t and 'atrasada há 3 dias' in t,t
+        await f.evaluate("()=>{window.aberto=null;[...document.querySelectorAll('.vd-rv')].find(x=>/564/.test(x.innerText)).querySelector('[data-l]').click()}")
+        assert await f.evaluate("()=>window.aberto")==d[0][1][0]
+        await f.evaluate("()=>document.querySelector('.vd-q button').click()");await f.evaluate("()=>document.querySelector('[data-ab=s]').click()")
+        assert 'Negra' in await f.evaluate("()=>[...document.querySelectorAll('.vd-rd')].map(x=>x.textContent).join()")
+        print('=== F) da fila da plataforma direto para a aula ===')
+        await page.evaluate("()=>{e3Fechar();closeModal();showScreen('revisions')}");await page.wait_for_timeout(400)
+        assert await page.evaluate("()=>{const e=[...document.querySelectorAll('#revisions-list .rev-item')].find(x=>/564/.test(x.innerText)).querySelector('.bt-cid');e.click();return !!e3Aberto}")
+        await page.wait_for_function("()=>e3Aberto&&e3Aberto.ok&&e3Aberto.temas",timeout=9000)
+        f=next(f for f in page.frames if f!=page.main_frame and f.url.startswith('blob:'))
+        await f.wait_for_function("n=>window.aberto===n",arg=d[0][1][0],timeout=9000)
+        # sem a cidade na conta, nenhum botão
+        assert await page.evaluate("()=>{const g=db.estudo3d;db.estudo3d={};const r=revCidadeBt([14],'');db.estudo3d=g;return r}")==''
         assert not real_errors(errs),errs
         print('TUDO OK');await b.close()
 asyncio.run(main())

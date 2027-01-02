@@ -133,6 +133,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   e `roteiroGet().agenda()` até a prova. **Nada é calculado na cidade**, para não haver dois planos; horas só se mudam na aba Cronograma. Teste: `test_meu_dia.py`. A Vila Cidadã v23 traz 816 questões (770 da FGV) e 2 cartões a mais, no fim das
   listas; `nv` e `q0` impedem que tema já concluído reabra. Fonte e regras: `hospital3d/cidade/` nos arquivos do projeto.
 
+- **Revisar na cidade (v402, pedido dela):** toda revisão tem "Na cidade" (`revCidadeBt` → `revNaCidade` → `e3Abrir(id,null,temas,true)`): fila de Revisões, lista e passo do Painel, tela de revisão e as duas janelas do Gran. Só aparece se a conta tem a cidade
+  e o assunto tem aula lá (`cidTemasDe`). No "Meu dia" da cidade, aba Revisões = a fila do dia (`rv`, a mesma do Painel, até o teto) com Aula e Questões, e em Próximas semanas cada dia traz as revisões já marcadas (`revMarcadas` e `agenda().s[].r`).
+
 ## Painel (dashboard) — layout
 - **iPad (v387):** entre 769 e 1180 px, "Para fazer hoje" usa a largura toda com os botões em coluna à direita, Tempo e Rumo ficam lado a lado e o dia de hoje ocupa duas casas na semana; até 900 px (em pé),
   a cabine vira uma coluna. Regras no fim de `#visual-futuro`. Botão com toque tem 36 px à vista e 44 px de área. O print do computador dela é o modelo.

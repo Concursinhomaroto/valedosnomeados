@@ -12823,6 +12823,10 @@ body:has(#screen-kingdom.active) #nav-map .nav-icon{color:#4cc4f7;}
 }
 @media(max-width:380px){.sub-actions:not(.sub-mais-on) [data-sempre] .fa{display:none;}}   /* em tela estreita, sem o ícone os três cabem numa linha */
 @media(min-width:769px){.rt-troca,.sub-mais-b{display:none;}}
+/* Revisar na cidade (v402): com um botão a mais, as ações do iPad vão em duas linhas e, no celular, o nome vem antes dos botões */
+.bt-cid{white-space:nowrap}
+@media(min-width:769px) and (max-width:1180px){#revisions-list .rev-acoes{max-width:330px}}
+@media(max-width:700px){.rev-lin{flex-wrap:wrap}.rev-lin>span{order:-1}.rev-lin>span:first-of-type{flex:1 0 75%!important}}
 </style>
 <script>
 // ===== CANVAS BG =====
@@ -14221,7 +14225,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aoVivoPen
 // iPad/Safari: ao dormir ou trocar de app, a conexão com o servidor costuma ficar "morta" sem
 // avisar, e o app deixa de receber o que o PC estudou. Ao voltar, reinicia a conexão e
 // confere o carimbo do servidor; se for de outro aparelho, baixa na hora.
-const APP_VERSION='v401';
+const APP_VERSION='v402';
 let syncEscondidoEm=0,syncRevalidando=false;
 // Atualização automática: o iPad (principalmente instalado na tela de início) pode ficar dias com
 // a página antiga aberta. Compara a versão que está rodando com a do servidor e recarrega.
@@ -15975,17 +15979,19 @@ function hojeRevisoesRender(){
     if(!p3Montado&&hojeAntigo()){el.innerHTML=`<div style="text-align:right"><a class="dash-verlink" onclick="hojeAntigoAlternar()">usar painel unificado →</a></div>`;return;}
     const n=numerosDoDia(),teto=revPorDia();
     const rr=p3RevRoteiro(teto),limite=(p3Montado&&!p3RevTodas)?5:teto;
-    const linR=rr.lista.map(x=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
+    const linR=rr.lista.map(x=>`<div class="rev-lin" style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
       <button type="button" class="btn btn-xs btn-ghost" onclick="roteiroRevFeita('${x.id}',${x.n})">✓ Feita</button>
       <button type="button" class="btn btn-xs btn-ghost" title="Questões deste tema no Gran" onclick="roteiroGran('${x.id}')">🔗</button>
+      ${revCidadeBt(roteiroGet().naCidade(x.id).map(z=>z[0]),'btn-xs btn-ghost')}
       <span style="flex:1;min-width:0"><b>${escapeHtml(x.t)}</b><br><span style="font-size:11px;color:var(--muted)">🧭 Roteiro · ${escapeHtml(x.mn)} · revisão de ${x.n===1?'1 dia':x.n+' dias'}</span></span>
       ${x.atraso>0?`<span style="font-size:10px;font-weight:900;color:var(--red-t)">${x.atraso}d</span>`:''}</div>`).join('');
     const tetoSub=Math.max(0,teto-rr.lista.length);
     const dia=n.fila.slice(0,Math.min(tetoSub,Math.max(0,limite-rr.lista.length)));
     const atr=n.atrasadas;
-    const lin=dia.map(c=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
+    const lin=dia.map(c=>`<div class="rev-lin" style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px">
       <button type="button" class="btn btn-xs btn-ghost" onclick="showSubRevisions('${c.sub.id}','${c.topic.id}')">Revisar</button>
       <button type="button" class="btn btn-xs btn-ghost" title="Questões deste assunto no Gran (só não resolvidas)" onclick="granAppDeSub('${c.sub.id}')">🔗</button>
+      ${revCidadeBt(cidTemasDe(c.sub,c.topic),'btn-xs btn-ghost')}
       <span style="flex:1;min-width:0"><b>${escapeHtml(c.sub.name)}</b><br><span style="font-size:11px;color:var(--muted)">${escapeHtml(c.kingdom.name)} › ${escapeHtml(c.topic.name)}</span></span>
       ${(c.atraso||0)>0?`<span style="font-size:10px;font-weight:900;color:var(--red-t)">${c.atraso}d</span>`:''}</div>`).join('');
     const resto=Math.max(0,n.fila.length-dia.length);
@@ -16110,9 +16116,10 @@ function p3Passo(x,c){
   if(x.tipo==='esc'){t='Treino de escrita';onde='uma frase, à mão';ir='escritaAbrir()';det='Uma frase por dia, para a discursiva.';bts=b(x.ok?'Ver de novo':'Escrever',ir,1);marca='escritaMarcar()';}
   else if(x.tipo==='rev'){
     const p=c.rr.lista[0],f=c.n.fila[0],espera=c.feitasRev+c.filaRev-x.q;t=x.q>1?`${x.q} revisões`:'1 revisão';onde='as mais urgentes primeiro';
+    const cf=revCidadeIr(p?roteiroGet().naCidade(p.id).map(z=>z[0]):f?cidTemasDe(f.sub,f.topic):[]);
     ir=p?`roteiroGran('${p.id}')`:f?`showSubRevisions('${f.sub.id}','${f.topic.id}')`:"showScreen('revisions')";bt='REVISAR';
     det=`${Math.min(c.feitasRev,x.q)} de ${x.q} feitas, umas 10 questões em cada${espera>0?`. Mais ${espera} esperando a vez`:''}.`;
-    bts=`<button type="button" class="btn btn-sm btn-ghost" id="p3-ver-rev" aria-expanded="${c.ab}" onclick="p3AbaSet('${c.ab?'rot':'rev'}')">${c.ab?'fechar lista':'ver lista'}</button>`+b('Revisar',ir,1);
+    bts=`<button type="button" class="btn btn-sm btn-ghost" id="p3-ver-rev" aria-expanded="${c.ab}" onclick="p3AbaSet('${c.ab?'rot':'rev'}')">${c.ab?'fechar lista':'ver lista'}</button>`+(cf?b('Na cidade',cf):'')+b('Revisar',ir,1);
   }
   else if(x.tipo==='cards'){t=`Flashcards`;onde=`${c.n.cardsVencidos.toLocaleString('pt-BR')} para hoje`;ir="showScreen('flashcards')";bt='ABRIR';det=onde+'.';bts=b('Estudar',ir);}
   else if(x.tipo==='fraco'){
@@ -17267,7 +17274,8 @@ function e3Subir(id){
   }).catch(e=>{g.indo=false;console.warn('3d progresso',e);});   // fica 'sujo': vai na próxima gravação ou abertura
 }
 // ir = números de temas: o jogo abre direto na aula do primeiro que ainda não foi concluído (__vdnAbre é a porta que os professores usam)
-function e3Calco(dados,ir){
+// rever = é revisão: vale o tema já estudado com menos questões hoje, para um assunto de várias aulas não abrir sempre na mesma
+function e3Calco(dados,ir,rever){
   const irs=JSON.stringify((ir||[]).map(Number).filter(n=>n>=0)),d=JSON.stringify(dados).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'');
   return `<${'script'}>(function(){var d=${d},m=function(o){try{parent.postMessage(o,'*')}catch(e){}};
 var s={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v);m({vdn3d:'set',d:d})},removeItem:function(k){delete d[String(k)];m({vdn3d:'set',d:d})},clear:function(){d={};m({vdn3d:'set',d:d})},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}};
@@ -17281,7 +17289,7 @@ var au=-2,vi=null;setInterval(function(){var A=window.__app;if(!A||!A.T||!A.S)re
 var D=A.S.dia||{},o={},e=[],d,t;for(d in D)for(t in D[d]){var n=0;(D[d][t]||[]).forEach(function(x,j){if(j!==1&&j!==4)n+=+x||0});o[d+'.'+t]=n;if(vi&&n>(vi[d+'.'+t]||0))e.push(+t)}vi=o;if(e.length)m({vdn3d:'fez',l:e})}catch(x){}},1000);
 var ir=${irs},k=0;if(ir.length)var iw=setInterval(function(){var A=window.__app;if(++k>240)return clearInterval(iw);if(!A||!A.T||!window.__vdnAbre)return;
 if(A.modo==='capa'){var b=document.getElementById('ent');if(b)b.click();return}if(A.modo!=='mundo')return;clearInterval(iw);
-try{var v=ir.filter(function(i){return A.T[i]}),f=v.filter(function(i){return!A.est(A.T[i]).pronto});if(v.length)window.__vdnAbre(f.length?f[0]:v[0])}catch(e){}},500)})()</${'script'}>`;   // a palavra vai separada: a etiqueta inteira aqui dentro confundiria o leitor de HTML do próprio app
+try{var v=ir.filter(function(i){return A.T[i]}),f=v.filter(function(i){return!A.est(A.T[i]).pronto});if(${rever?1:0}){var z=new Date(),p2=function(n){return String(n).padStart(2,'0')},o=(A.S.dia||{})[z.getFullYear()+'-'+p2(z.getMonth()+1)+'-'+p2(z.getDate())]||{},q=function(i){var x=o[i]||[];return(+x[0]||0)+(+x[3]||0)},j=v.filter(function(i){return A.est(A.T[i]).ini});f=(j.length?j:v).slice().sort(function(a,b){return q(a)-q(b)})}if(v.length)window.__vdnAbre(f.length?f[0]:v[0])}catch(e){}},500)})()</${'script'}>`;   // a palavra vai separada: a etiqueta inteira aqui dentro confundiria o leitor de HTML do próprio app
 }
 // ---- os temas em que a pessoa mais erra vão para o material 3D (o hospital-jogo puxa os chamados deles)
 // O jogo só reconhece um tema quando o nome vindo daqui é pedaço do título dele, e o Gran chama as coisas por outro nome
@@ -17457,20 +17465,52 @@ async function e3MeuDia(){
     return`<${'script'}>${t}</${'script'}>`;
   }catch(e){console.warn('meu dia',e);return'';}
 }
+// ---- REVISAR NA CIDADE (v402): cada revisão da fila abre a cidade já na aula do assunto
+// Tópico que a própria cidade criou não está na tabela: o número do tema fica em db.jogo.c
+function cidTemasDe(sub,topic){
+  const l=jogoTemasDe(sub,topic);if(l.length)return l;
+  const c=(db.jogo||{}).c||{};return Object.keys(c).filter(k=>c[k]===sub.id).map(k=>k.slice(1));
+}
+// '' quando a conta não tem a cidade ou o assunto não tem aula lá: o botão nem aparece
+function revCidadeIr(temas){
+  const l=[...new Set((temas||[]).map(Number))].filter(n=>Number.isInteger(n)&&n>=0);
+  return l.length&&e3Lista().some(e3EhCidade)?`revNaCidade([${l.join(',')}])`:'';
+}
+function revCidadeBt(temas,cls,estilo){
+  const f=revCidadeIr(temas);
+  return f?`<button type="button" class="btn ${cls} bt-cid" data-sempre${estilo?` style="${estilo}"`:''} title="Revisar este assunto na cidade: aula e questões" onclick="${f}">${ico('cubo')} Na cidade</button>`:'';
+}
+function revNaCidade(temas){
+  const c=e3Lista().find(e3EhCidade);if(!c)return;
+  // a tela de revisão tem relógio próprio: fecha por ela, para o tempo entrar e não correr junto com o da cidade
+  if(revAbertoEm)revFecharTela();else closeModal();
+  e3Abrir(c.id,null,temas,true);
+}
+// Revisões já marcadas para depois de hoje, por dia, com os mesmos filtros da fila (revCandidatos)
+function revMarcadas(){
+  const T=todayStr(),o={};
+  (db.kingdoms||[]).forEach(k=>{if(revReinoFora(k.id))return;(db.topics[k.id]||[]).forEach(t=>{const foco=revNoFoco(t,k);(t.subtopics||[]).forEach(s=>{
+    if(!s.studied||s.revDominado||(!foco&&!revSubNoFoco(s,t,k)))return;
+    const d=(db.revisions[s.id]||[]).filter(r=>r&&!r.completed&&r.date&&r.date.length===10).map(r=>r.date).sort()[0];
+    if(d&&d>T)(o[d]=o[d]||[]).push([s.name,cidTemasDe(s,t),k.name]);});});});
+  return o;
+}
 function e3DiaDados(){
   const d=p3Dia(),g=roteiroGet().agenda(),nc=l=>[...new Set((l||[]).map(Number))].slice(0,6);
   // as revisões na mesma ordem do Painel: primeiro as do Roteiro, depois a fila dos tópicos
-  const fila=d.rr.lista.map(x=>[x.t,nc(roteiroGet().naCidade(x.id))]).concat(d.n.fila.slice(0,20).map(f=>[f.sub.name,nc(jogoTemasDe(f.sub,f.topic))]));
+  const cabe=Math.max(0,d.teto-d.rr.lista.length),mc=revMarcadas();
+  const fila=d.rr.lista.map(x=>[x.t,nc(roteiroGet().naCidade(x.id).map(z=>z[0])),x.mn,x.atraso||0]).concat(d.n.fila.slice(0,cabe).map(f=>[f.sub.name,nc(cidTemasDe(f.sub,f.topic)),f.kingdom.name,Math.max(0,f.atraso||0)]));
+  g.s.forEach(x=>{x.r=(x.r||[]).concat(mc[x.d]||[]).map(y=>[y[0],nc(y[1]),y[2]]);});
   const p=d.ps.map(x=>{const b={k:x.tipo,ok:!!x.ok,min:x.min||0};
     if(x.tipo==='esc')return{...b,t:'Treino de escrita'};
     if(x.tipo==='cards')return{...b,t:`Flashcards: ${d.n.cardsVencidos.toLocaleString('pt-BR')} para hoje`};
     if(x.tipo==='rev'){const falta=Math.max(0,x.q-d.feitasRev);return{...b,t:x.q>1?`${x.q} revisões`:'1 revisão',falta,r:x.ok?[]:fila.slice(0,falta)};}
     if(x.tipo==='fraco')return{...b,t:x.vago?'Questões do que você estudou hoje':'Questões dos pontos fracos'};
     return{...b,t:x.t,m:x.mn,g:(x.cid||[]).map(z=>z[0]),kn:!!x.kn,f:x.k||'',d:x.como?x.como.charAt(0).toUpperCase()+x.como.slice(1):''};});
-  return{p,min:d.hoje.total||0,folga:!!d.hoje.folga,rq:granRevMin(),rp:granRevPct(),s:g.s,pv:g.prova,nota:g.nota};
+  return{p,min:d.hoje.total||0,folga:!!d.hoje.folga,rq:granRevMin(),rp:granRevPct(),rv:{l:fila,f:d.feitasRev,mais:Math.max(0,d.filaRev-fila.length)},s:g.s,pv:g.prova,nota:g.nota};
 }
 function e3MandarDia(q){if(!q||!granPronto())return;try{q.contentWindow.postMessage({vdnDia:e3DiaDados()},'*');}catch(e){console.warn('meu dia',e);}}
-async function e3Abrir(id,volta,ir){
+async function e3Abrir(id,volta,ir,rever){
   const x=(db.estudo3d||{})[id];if(!x||e3Aberto)return;
   const g=jogoTempoGuardado()[todayStr()],c0=g&&g.id===id?g:{seg:0,tp:{}};   // tempo de hoje que ainda não foi lançado: continua dele
   const a=e3Aberto={id,seg:c0.seg,tp:{...c0.tp},espera:0,aula:-1,dia:todayStr(),voltas:volta?volta.voltas:0,url:'',prog:null,t:null};a.seg0=a.seg;bqIdx=null;e3Marcar(a);
@@ -17483,7 +17523,7 @@ async function e3Abrir(id,volta,ir){
     const [txt,prog,dario]=await Promise.all([e3Texto(x,s=>{const e=document.getElementById('e3-tempo');if(e&&e3Aberto===a)e.textContent=s;},()=>e3Aberto===a,id).then(async t=>{if(t||e3Aberto!==a)return t;const g=await e3Guardada(id,x.f);if(g){erroAnotar('3d','abriu a guardada: '+e3Texto.motivo,x.f);toast('Abri a versão que estava guardada neste aparelho.','var(--muted)');}return g;}),e3Prog(id),e3EhCidade(x)?Promise.all([e3Dario(),e3Plantao(),e3MeuDia()]).then(l=>l.join('')):'']);
     if(e3Aberto!==a)return;
     if(!txt)throw new Error('sem conteúdo');
-    a.lido=prog;const c=e3Calco(prog,ir)+dario,m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
+    a.lido=prog;const c=e3Calco(prog,ir,rever)+dario,m=txt.match(/<head[^>]*>/i),h=m?txt.slice(0,m.index+m[0].length)+c+txt.slice(m.index+m[0].length):c+txt;
     a.url=URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
     const q=document.getElementById('e3-quadro');q.onload=()=>{a.leu=true;e3MandarFracos(q);bqAvisar(q);e3MandarDia(q);e3Soltar(a);};
     q.src=a.url;
@@ -17950,6 +17990,7 @@ function granAppModal(rs){
   const top=c.k&&disc&&disc[2]?null:lig.length?{s:'x-'+lig[0],t:granAssuntoNome(lig[0]),todos:lig.map(i=>'x-'+i)}:rs[0];   // reino inteiro: o botão principal é a disciplina toda
   openModal('🔗 Gran Questões — '+escapeHtml(c.nome),`<div style="font-size:13px;line-height:1.5">
     ${top?`<p style="margin:0 0 6px"><a href="${granFiltroUrl(top.todos||[top.s])}" target="_blank" rel="noopener" style="display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:10px">${c.sub&&granLigado()&&!lig.length?'Mais parecido':'▶ Questões de'}: ${escapeHtml(granAppRotulo(top))} ↗</a></p>`:(c.k&&disc&&disc[2]?'':'<p style="color:var(--muted)">Não achei um assunto parecido com esse nome. Tente outra palavra na busca abaixo.</p>')}
+    ${c.sub?(r=>r?`<p style="margin:0 0 6px">${r}</p>`:'')((x=>x&&x.sub?revCidadeBt(cidTemasDe(x.sub,x.topic),'btn-sm btn-ghost'):'')(findTopicKingdomBySubId(c.sub))):''}
     ${c.sub?granMaoHTML(c.sub):''}
     ${c.sub&&granLigado()?(lig.length?`<p class="q-m">🔗 No Gran, ele está ligado a ${lig.map(i=>'<b>'+escapeHtml(granAssuntoNome(i))+'</b>').filter((n,i,a)=>a.indexOf(n)===i).join(' ou ')}. <button type="button" class="btn btn-xs btn-ghost" onclick="granLigar('${c.sub}','')">desligar</button></p>`:`<p class="q-m">Este tópico ainda não está ligado ao Gran. Toque em <b>ligar</b> no assunto igual a ele, e a revisão passa a sair sozinha.</p>`):''}
     ${disc&&disc[2]?`<p style="margin:6px 0"><a href="${granFiltroUrl([disc[2]])}" target="_blank" rel="noopener" style="${c.k?'display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;':'color:var(--accent);'}font-weight:800">📚 Geral: todas as questões de ${disc[3]} ↗</a></p>`:''}
@@ -18397,6 +18438,7 @@ function gran(id){
   const lk=links.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">${esc(x.t)} ↗</a></li>`).join('');
   openModal('🔗 Gran Questões — '+esc(f.assunto),`<div class="rt-fd">
   <p style="margin:0 0 6px"><a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:10px">▶ Abrir as questões deste tema ↗</a></p>
+  ${(r=>r?`<p style="margin:0 0 6px">${r}</p>`:'')(revCidadeBt(naCidade(id).map(z=>z[0]),'btn-sm btn-ghost'))}
   ${lk?`<p style="margin:10px 0 2px"><b>Assuntos do Gran para este tema</b> <span class="rt-mini">(o botão acima junta todos; só questões não resolvidas)</span></p><ul>${lk}</ul>`:'<p class="rt-mini">Não achei um assunto equivalente; abra a disciplina e filtre pelo assunto.</p>'}
   <p style="margin:10px 0 4px"><b>Bancas para marcar lá:</b></p>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${GRAN_BANCAS.map(b=>`<button type="button" class="rt-kn rt-sm" ${cp(b)}>${b}</button>`).join('')}<button type="button" class="rt-kn rt-sm" ${cp(GRAN_BANCAS.join(', '))}>Copiar todas</button></div>
@@ -18868,8 +18910,9 @@ ROOT.addEventListener('change',e=>{const t=e.target;rtSync();
 // o que está previsto de amanhã até a prova, para o "Meu dia" da cidade 3D
 function agenda(){
   rtSync();if(planoVelho())loadPlan();compute();const T=today(),s=[];
+  const rf={};revDue(END).forEach(x=>{if(x.due>T)(rf[x.due]=rf[x.due]||[]).push([x.s.t,naCidade(x.s.id).map(z=>z[0]),MAT[x.s.m][0]])});
   for(let d=addD(T<START?addD(START,-1):T,1),n=0;d<=END&&n<400;d=addD(d,1),n++){const it=itensDoDia(d);
-    s.push({d,f:!!st.h&&!it.length,l:it.map(x=>x.s?[x.s.t,MAT[x.s.m][0],naCidade(x.s.id).map(z=>z[0]),x.s.k]:['Questões dos pontos fracos','Treino',[],'l'])});}
+    s.push({d,r:rf[d]||[],f:!!st.h&&!it.length,l:it.map(x=>x.s?[x.s.t,MAT[x.s.m][0],naCidade(x.s.id).map(z=>z[0]),x.s.k]:['Questões dos pontos fracos','Treino',[],'l'])});}
   const c=st.h?cabe():null;
   return{s,prova:FIXED.filter(x=>x.k==='p'&&x.d>=T).map(x=>[x.d,x.t.split(':')[0].split(' (')[0].replace(/^prova\s+(d[ao]\s+)?/i,'')]),
     nota:!c||!c.falta?'':c.fora?`Neste ritmo, ${c.fora} ${c.fora>1?'temas ficam':'tema fica'} de fora até a prova. Para caber, aumente as horas no Roteiro, aba Cronograma.`:`No seu ritmo cabe tudo. O último tema fica para ${fmt(c.fim)}.`};
@@ -38749,6 +38792,7 @@ function renderFilaRevisao(container){
       <div class="rev-acoes">
         <button class="btn btn-sm btn-primary rev-acao-principal" onclick="revAbrirTela('${it.sub.id}')"><i class="fa fa-book-open"></i> Revisar</button>
         <button class="btn btn-sm btn-ghost" style="order:3" title="Revisar por questões: abre o Gran já filtrado neste assunto, só não resolvidas" onclick="granAppDeSub('${it.sub.id}')"><i class="fa fa-link"></i> Questões</button>
+        ${revCidadeBt(cidTemasDe(it.sub,it.topic),'btn-sm btn-ghost','order:3')}
         <div class="rev-acoes-sec">
           <button class="btn btn-xs btn-green-s rev-acao-ok" title="Revisei agora — o próximo prazo é marcado sozinho" onclick="revConcluirDaFila('${it.sub.id}',4)">✓ Revisei</button>
           <button class="btn btn-xs rev-acao-denovo" title="Não lembrava — volta logo e sobe na fila" onclick="revConcluirDaFila('${it.sub.id}',1)">↺ Ver de novo</button>
@@ -38938,6 +38982,7 @@ function revTelaHTML(subId){
       <button class="btn btn-sm" onclick="revTelaResponder('${subId}',3)">😐 Com dificuldade</button>
       <button class="btn btn-sm" onclick="revTelaResponder('${subId}',1)">😵 Esqueci tudo</button>
       <button class="btn btn-sm btn-ghost" title="Sai da fila de revisão. Dá pra desfazer na aba Dominados." onclick="revDominar('${subId}',true);revFecharTela()">🏆 Dominado</button>
+      ${revCidadeBt(cidTemasDe(sub,topic),'btn-sm btn-ghost')}
       <button class="btn btn-sm btn-ghost" onclick="revIrAoMiniboss('${subId}')">
         <i class="fa fa-up-right-from-square"></i> Abrir o tópico</button>
       <span class="espaco">${revPassadasBoas(sub)+1}ª passada</span>
