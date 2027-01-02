@@ -113,6 +113,9 @@ fazer merge (squash) na branch base. Não crie PR sem que o trabalho esteja pron
   90; só sobe com baixas provadas, `revisions[].g`; se `custou`, repete o degrau) e `revAntesDaProva` puxa para 14 a 3 dias antes de `db.examDate` o que voltaria depois dela. Nenhum tópico some sozinho. Ligação em `granVincMapa`: `db.granVinc[sub]` (à mão, `'-'` = não) →
   tabela `#gran-vinculos` → nome idêntico. **Nunca ligar por semelhança** (crase não pode tirar os porquês); dois tópicos do mesmo assunto no mesmo
   código = nenhum. Desfazer: `db.granBaixas` (7 dias). `revisions[].em` = dia em que foi feita. Revisões do Roteiro não entram.
+- **Link para as questões (v404):** abrir é uma coisa, dar baixa é outra. `granAbre` decide o que o botão abre: ligação à mão, depois `#gran-links` (`tópico=códigos?palavras`, `#tema=` do Roteiro, `~código=nome`), depois a ligação certa e,
+  na falta, a matéria inteira com as palavras do nome. Nunca o nome mais parecido. O endereço do Gran aceita `&query=` (várias palavras = OU), e **assunto pai não traz as questões dos filhos**: escrever os filhos. Só `#gran-vinculos` tira da fila.
+  Conferir links no Gran um por vez: abrir muitas páginas juntas fez a lista de questões parar de carregar.
 - Tema ← assunto: calculado na hora (`granAuto()` no closure do Roteiro) pelo mapa `#roteiro-gran`; não é gravado. `qaOf` usa o maior por dia.
 - Tela `screen-questoes` (botão "Questões" do menu, id `nav-simgeral`). Treinar, Provas, Caderno, Acervo e Dicas continuam, com link lá embaixo.
   `bancoBaixarTudo` gera o banco inteiro em ZIP (texto por matéria/chefão + `banco-completo.json`), para infográficos e resumos.
